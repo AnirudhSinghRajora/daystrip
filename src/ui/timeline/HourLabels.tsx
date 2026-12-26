@@ -16,6 +16,7 @@ interface Props {
 }
 
 export function HourLabels({ now, metrics, format, theme }: Props) {
+  const height = LABEL_HEIGHT * metrics.scale;
   // Screen readers get the times from each task, so 23 loose labels would be noise.
   return (
     <View
@@ -29,7 +30,7 @@ export function HourLabels({ now, metrics, format, theme }: Props) {
           key={hour}
           style={[
             styles.label,
-            { top: hour * 60 * metrics.perMinute - LABEL_HEIGHT / 2, width: metrics.gutter - 9 },
+            { top: hour * 60 * metrics.perMinute - height / 2, height, width: metrics.gutter - 9 },
           ]}
         >
           <Text
@@ -48,7 +49,6 @@ export function HourLabels({ now, metrics, format, theme }: Props) {
 const styles = StyleSheet.create({
   label: {
     position: 'absolute',
-    height: LABEL_HEIGHT,
     alignItems: 'flex-end',
     justifyContent: 'center',
     overflow: 'visible',

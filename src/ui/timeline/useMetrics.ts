@@ -11,6 +11,8 @@ const INSET = 5;
 export const MAX_TEXT_SCALE = 1.5;
 
 export interface Metrics {
+  /** How much bigger than normal the text is. Use it for icons and fixed heights. */
+  scale: number;
   perMinute: number;
   dayHeight: number;
   /** Space for hour labels, left of the ribbon. */
@@ -29,6 +31,7 @@ export function useMetrics(): Metrics {
     const perMinute = (HOUR_HEIGHT * scale) / 60;
     const gutter = GUTTER * scale;
     return {
+      scale,
       perMinute,
       dayHeight: perMinute * DAY_MINUTES,
       gutter,

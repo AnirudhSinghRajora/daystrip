@@ -59,7 +59,7 @@ export const TaskBlock = memo(function TaskBlock({ task, lane, metrics, format, 
         style={[StyleSheet.absoluteFill, { backgroundColor: color, opacity: done ? 0.3 : 1 }]}
       />
       <View style={[styles.row, size === 'roomy' ? styles.top : styles.middle]}>
-        <Icon size={size === 'tiny' ? 14 : 20} color={ink} strokeWidth={2.2} />
+        <Icon size={(size === 'tiny' ? 14 : 20) * metrics.scale} color={ink} strokeWidth={2.2} />
         <View style={styles.text}>
           <Text
             numberOfLines={shared && duration >= 75 ? 2 : 1}
@@ -90,7 +90,9 @@ export const TaskBlock = memo(function TaskBlock({ task, lane, metrics, format, 
             {formatDuration(duration)}
           </Text>
         )}
-        {done && <Check size={size === 'tiny' ? 15 : 20} color={ink} strokeWidth={2.8} />}
+        {done && (
+          <Check size={(size === 'tiny' ? 15 : 20) * metrics.scale} color={ink} strokeWidth={2.8} />
+        )}
       </View>
     </View>
   );
