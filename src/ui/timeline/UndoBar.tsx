@@ -1,14 +1,14 @@
 import { useEffect } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, Text } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
-import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
 import { type Theme, type } from '../theme';
 
 const SHOWN_MS = 6000;
 
 interface Props {
-  task: Task;
+  /** What was just done. */
+  message: string;
   bottom: number;
   /** Space on the right for the add button. */
   right: number;
@@ -17,10 +17,8 @@ interface Props {
   onExpire: () => void;
 }
 
-/** Offers a deleted task back for a few seconds, instead of asking before every delete. */
-export function UndoBar({ task, bottom, right, theme, onUndo, onExpire }: Props) {
-  const message = strings.deleted(task.title);
-
+/** Offers to take something back for a few seconds, instead of asking first every time. */
+export function UndoBar({ message, bottom, right, theme, onUndo, onExpire }: Props) {
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(message);
     let timer: ReturnType<typeof setTimeout> | undefined;

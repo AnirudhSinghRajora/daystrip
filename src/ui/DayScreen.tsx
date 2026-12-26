@@ -1,13 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
-import type Animated from 'react-native-reanimated';
-import {
-  scrollTo,
-  useAnimatedRef,
-  useDerivedValue,
-  useScrollOffset,
-  useSharedValue,
-} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TaskStore } from '../data';
 import type { LocalDate } from '../domain/day';
@@ -15,8 +7,10 @@ import { DEFAULT_DURATION, nextFreeStart, startAt } from '../domain/schedule';
 import { type Draft, TASK_COLORS, type Task } from '../domain/task';
 import type { NewTask } from '../domain/taskList';
 import { DAY_MINUTES } from '../domain/time';
+import { strings } from '../strings';
 import { DayHeader } from './DayHeader';
 import { DayStrip } from './DayStrip';
+import { dateShort } from './dates';
 import { settle, tick } from './haptics';
 import { ADD_BUTTON_SIZE, AddButton } from './sheet/AddButton';
 import { TaskSheet } from './sheet/TaskSheet';
@@ -24,6 +18,7 @@ import { space, useTheme } from './theme';
 import { DayBar } from './timeline/DayBar';
 import { Timeline } from './timeline/Timeline';
 import { UndoBar } from './timeline/UndoBar';
+import { useDayScroll } from './timeline/useDayScroll';
 import { useDaySlide } from './timeline/useDaySlide';
 import { useMetrics } from './timeline/useMetrics';
 import { useClock } from './useClock';
@@ -31,8 +26,6 @@ import { useTasks } from './useTasks';
 import { useTimeFormat } from './useTimeFormat';
 import { useViewedDay } from './useViewedDay';
 
-/** Where the current time sits on screen when the app opens, from the top. */
-const NOW_POSITION = 0.33;
 /** Where the add button starts looking for free time on any day but today. */
 const MORNING = 9 * 60;
 
@@ -45,7 +38,8 @@ export function DayScreen({ store }: { store: TaskStore }) {
   const { date, show } = useViewedDay(today);
   const isToday = date === today;
   const passed = isToday ? now : date < today ? DAY_MINUTES : 0;
-  const { tasks: saved, add, toggleDone, edit, remove, ...undo } = useTasks(store, date);
+  const { tasks: saved, add, toggleDone, edit, remove, moveTo, ...undo } = useTasks(store, date);
+  const { departure } = undo;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [editing, setEditing] = useState<Task | null>(null);
@@ -90,10 +84,14 @@ export function DayScreen({ store }: { store: TaskStore }) {
     setDraft(null);
     setEditing(null);
   }, []);
-  const onSubmit = (task: NewTask) => {
+  const onSubmit = (task: NewTask, day: LocalDate) => {
     if (editing) {
-      settle();
-      edit(editing.id, task);
+      if (day === date) {
+        settle();
+        edit(editing.id, task);
+      } else {
+        moveTo(editing.id, task, day);
+      }
       setSelectedId(null);
     } else {
       add(task);
@@ -125,31 +123,9 @@ export function DayScreen({ store }: { store: TaskStore }) {
   }, [busy, draft, closeSheet]);
 
   const buttonBottom = insets.bottom + space.m;
-  const { perMinute } = metrics;
-  const scrollRef = useAnimatedRef<Animated.ScrollView>();
-  const scrollY = useScrollOffset(scrollRef);
-  const height = useSharedValue(0);
-  const visibleFrom = useDerivedValue(() => scrollY.value / perMinute);
-  const visibleTo = useDerivedValue(() => (scrollY.value + height.value) / perMinute);
-
-  const opened = useRef(false);
-  const onHeight = useCallback(
-    (value: number) => {
-      height.value = value;
-      if (opened.current) return;
-      opened.current = true;
-      const y = Math.max(0, now * perMinute - value * NOW_POSITION);
-      requestAnimationFrame(() => scrollRef.current?.scrollTo({ y, animated: false }));
-    },
-    [height, now, perMinute, scrollRef],
-  );
-
-  const onTravel = useCallback(
-    (minute: number) => {
-      'worklet';
-      scrollTo(scrollRef, 0, Math.max(0, minute * perMinute - height.value / 2), false);
-    },
-    [height, perMinute, scrollRef],
+  const { scrollRef, scrollY, visibleFrom, visibleTo, onHeight, onTravel } = useDayScroll(
+    metrics.perMinute,
+    now,
   );
 
   return (
@@ -206,20 +182,26 @@ export function DayScreen({ store }: { store: TaskStore }) {
           onPress={() => startDraft(nextFreeStart(tasks, isToday ? now : MORNING))}
         />
       )}
-      {undo.deleted && !busy && (
+      {departure && !busy && (
         <UndoBar
-          key={undo.deleted.id}
-          task={undo.deleted}
+          key={departure.task.id}
+          message={
+            departure.to
+              ? strings.moved(dateShort(departure.to))
+              : strings.deleted(departure.task.title)
+          }
           bottom={buttonBottom}
           right={ADD_BUTTON_SIZE + space.m + space.s}
           theme={theme}
-          onUndo={undo.undoRemove}
-          onExpire={undo.forgetDeleted}
+          onUndo={undo.undoDeparture}
+          onExpire={undo.forgetDeparture}
         />
       )}
       <TaskSheet
         draft={draft}
         editing={editing}
+        date={date}
+        today={today}
         format={format}
         theme={theme}
         bottomInset={insets.bottom}

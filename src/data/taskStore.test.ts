@@ -52,6 +52,14 @@ test('saving a task again updates it', () => {
   assert.deepEqual(store.tasksOn(today), [changed]);
 });
 
+test('saving a task on another day moves it there', () => {
+  const { store } = openStore();
+  store.save(today, [lunch]);
+  store.save('2026-12-27', [lunch]);
+  assert.deepEqual(store.tasksOn(today), []);
+  assert.deepEqual(store.tasksOn('2026-12-27'), [lunch]);
+});
+
 test('removing a task leaves the others', () => {
   const { store } = openStore();
   const other = { ...lunch, id: 'b' };

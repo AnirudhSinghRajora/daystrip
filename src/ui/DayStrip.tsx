@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-na
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { addDays, daysBetween, type LocalDate, noonOf } from '../domain/day';
 import { clamp } from '../domain/time';
+import { dateFull, weekdayShort } from './dates';
 import { SPRING, space, type Theme, type } from './theme';
 
 const HEIGHT = 50;
@@ -11,10 +12,6 @@ const VISIBLE = 7;
 const AROUND = 10;
 const OFFSETS = Array.from({ length: AROUND * 2 + 1 }, (_, index) => index - AROUND);
 const MAX_TEXT_SCALE = 1.3;
-
-// Creating one is slow, so they are kept.
-const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
-const full = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 
 interface DayProps {
   date: LocalDate;
@@ -28,13 +25,12 @@ interface DayProps {
 
 const Day = memo(function Day(props: DayProps) {
   const { date, left, width, selected, today, theme, onPick } = props;
-  const noon = noonOf(date);
   const color = selected ? theme.background : today ? theme.now : theme.ink;
   return (
     <Pressable
       onPress={() => onPick(date)}
       accessibilityRole="button"
-      accessibilityLabel={full.format(noon)}
+      accessibilityLabel={dateFull(date)}
       accessibilityState={{ selected }}
       style={[styles.day, { left, width }]}
     >
@@ -43,10 +39,10 @@ const Day = memo(function Day(props: DayProps) {
         maxFontSizeMultiplier={MAX_TEXT_SCALE}
         style={[type.label, { color: selected ? theme.background : theme.muted }]}
       >
-        {weekday.format(noon)}
+        {weekdayShort(date)}
       </Text>
       <Text maxFontSizeMultiplier={MAX_TEXT_SCALE} style={[type.block, { color }]}>
-        {noon.getDate()}
+        {noonOf(date).getDate()}
       </Text>
       {today && <View style={[styles.today, { backgroundColor: color }]} />}
     </Pressable>

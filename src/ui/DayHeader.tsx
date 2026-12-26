@@ -1,18 +1,15 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { type LocalDate, noonOf } from '../domain/day';
+import type { LocalDate } from '../domain/day';
 import { minutesAhead } from '../domain/layout';
 import type { Task } from '../domain/task';
 import { DAY_MINUTES } from '../domain/time';
 import { strings } from '../strings';
+import { dayAndMonth, weekday } from './dates';
 import { space, type Theme, type } from './theme';
 import { formatDuration } from './useTimeFormat';
 
 /** Beyond this, the header would push the timeline off small screens. */
 const MAX_TEXT_SCALE = 1.6;
-
-// Creating one is slow, so they are kept.
-const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'long' });
-const dayAndMonth = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long' });
 
 /** One line about the day. A past day only counts what got done. */
 function summarise(tasks: readonly Task[], passed: number, isToday: boolean): string {
@@ -34,7 +31,6 @@ interface Props {
 }
 
 export function DayHeader({ date, tasks, passed, isToday, theme, onToday }: Props) {
-  const noon = noonOf(date);
   const muted = [type.body, { color: theme.muted }];
   return (
     <View style={styles.header}>
@@ -45,10 +41,10 @@ export function DayHeader({ date, tasks, passed, isToday, theme, onToday }: Prop
           maxFontSizeMultiplier={MAX_TEXT_SCALE}
           style={[type.title, { color: theme.ink }]}
         >
-          {weekday.format(noon)}
+          {weekday(date)}
         </Text>
         <Text maxFontSizeMultiplier={MAX_TEXT_SCALE} style={muted}>
-          {dayAndMonth.format(noon)}
+          {dayAndMonth(date)}
         </Text>
       </View>
       <View style={styles.row}>

@@ -1,25 +1,26 @@
 import Minus from 'lucide-react-native/icons/minus';
 import Plus from 'lucide-react-native/icons/plus';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { strings } from '../../strings';
 import { type Theme, type } from '../theme';
 
-const STEP = 15;
-
 interface Props {
-  time: string;
+  value: string;
+  /** What the two buttons do, for screen readers. */
+  back: string;
+  forward: string;
   theme: Theme;
-  onStep: (minutes: number) => void;
+  onStep: (direction: -1 | 1) => void;
 }
 
-export function StartStepper({ time, theme, onStep }: Props) {
+/** A value with a button on each side to change it. */
+export function Stepper({ value, back, forward, theme, onStep }: Props) {
   return (
     <View style={[styles.stepper, { backgroundColor: theme.chip }]}>
       <Pressable
-        onPress={() => onStep(-STEP)}
+        onPress={() => onStep(-1)}
         style={styles.button}
         accessibilityRole="button"
-        accessibilityLabel={strings.earlier}
+        accessibilityLabel={back}
       >
         <Minus size={18} color={theme.ink} strokeWidth={2.6} />
       </Pressable>
@@ -28,13 +29,13 @@ export function StartStepper({ time, theme, onStep }: Props) {
         maxFontSizeMultiplier={1.4}
         style={[type.block, styles.time, { color: theme.ink }]}
       >
-        {time}
+        {value}
       </Text>
       <Pressable
-        onPress={() => onStep(STEP)}
+        onPress={() => onStep(1)}
         style={styles.button}
         accessibilityRole="button"
-        accessibilityLabel={strings.later}
+        accessibilityLabel={forward}
       >
         <Plus size={18} color={theme.ink} strokeWidth={2.6} />
       </Pressable>

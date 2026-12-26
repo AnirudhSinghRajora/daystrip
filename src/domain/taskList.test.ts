@@ -31,12 +31,9 @@ test('editing changes only what was edited', () => {
   ]);
 });
 
-test('a deleted task comes back exactly as it was', () => {
+test('deleting a task leaves the others', () => {
   const other = { ...lunch, id: 'b' };
-  const done = { ...lunch, done: true };
-  const without = updateTasks([done, other], { type: 'remove', id: 'a' });
-  assert.deepEqual(without, [other]);
-  assert.deepEqual(updateTasks(without, { type: 'restore', task: done }), [other, done]);
+  assert.deepEqual(updateTasks([lunch, other], { type: 'remove', id: 'a' }), [other]);
 });
 
 test('a new task starts unfinished', () => {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react';
-import { useWindowDimensions } from 'react-native';
+import { type LayoutChangeEvent, useWindowDimensions } from 'react-native';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import {
   Easing,
@@ -11,7 +11,8 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 
-const TRAVEL = 460;
+/** Until the sheet has been measured. */
+const TYPICAL_HEIGHT = 460;
 const PADDING = 16;
 /** Close enough for the first time. After that the real height is known. */
 const TYPICAL_KEYBOARD = 0.4;
@@ -30,6 +31,7 @@ export function useSheetMotion(open: boolean, typing: boolean, bottomInset: numb
   const keyboard = useReanimatedKeyboardAnimation();
   const { height: screen } = useWindowDimensions();
   const shown = useSharedValue(0);
+  const travel = useSharedValue(TYPICAL_HEIGHT);
   const expected = useSharedValue(screen * TYPICAL_KEYBOARD);
   const expecting = useSharedValue(0);
 
@@ -57,7 +59,7 @@ export function useSheetMotion(open: boolean, typing: boolean, bottomInset: numb
     const lift = Math.max(-keyboard.height.value, expected.value * shown.value * expecting.value);
     const resting = 1 - Math.min(lift / expected.value, 1);
     return {
-      transform: [{ translateY: (1 - shown.value) * TRAVEL - lift }],
+      transform: [{ translateY: (1 - shown.value) * travel.value - lift }],
       paddingBottom: PADDING + bottomInset * resting,
     };
   });
@@ -69,5 +71,12 @@ export function useSheetMotion(open: boolean, typing: boolean, bottomInset: numb
     expecting.value = withSequence(withTiming(1, { duration: 250 }), giveUp());
   }, [shown, expecting]);
 
-  return { sheet, backdrop, expectKeyboard };
+  const onLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      travel.value = event.nativeEvent.layout.height;
+    },
+    [travel],
+  );
+
+  return { sheet, backdrop, expectKeyboard, onLayout };
 }

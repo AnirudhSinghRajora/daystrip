@@ -1,20 +1,23 @@
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
+import { addDays, type LocalDate } from '../../domain/day';
 import { guessIcon } from '../../domain/guessIcon';
 import { fitStart } from '../../domain/schedule';
 import type { Draft, Task } from '../../domain/task';
 import type { NewTask } from '../../domain/taskList';
 import { strings } from '../../strings';
+import { dateShort } from '../dates';
 import { tick } from '../haptics';
 import { taskIcons } from '../taskIcons';
 import { blockColors, blockInk, space, type Theme, type } from '../theme';
 import { formatDuration, type TimeFormat } from '../useTimeFormat';
 import { ColorPicker } from './ColorPicker';
 import { OptionRow } from './OptionRow';
-import { StartStepper } from './StartStepper';
+import { Stepper } from './Stepper';
 import { useSheetMotion } from './useSheetMotion';
 
+const START_STEP = 15;
 const DURATIONS = [15, 30, 45, 60, 90, 120];
 const CLOSED = { draft: { start: 0, duration: 30, color: 'marigold' }, editing: null } as const;
 
@@ -23,23 +26,29 @@ interface Props {
   draft: Draft | null;
   /** The saved task being changed, or null when adding one. */
   editing: Task | null;
+  /** The day on screen. */
+  date: LocalDate;
+  today: LocalDate;
   format: TimeFormat;
   theme: Theme;
   bottomInset: number;
   onChange: (draft: Draft) => void;
-  onSubmit: (task: NewTask) => void;
+  /** The day may differ from the one on screen when a task was changed. */
+  onSubmit: (task: NewTask, day: LocalDate) => void;
   onClose: () => void;
 }
 
 /** Adds a task, or changes one that is already in the day. */
 export function TaskSheet(props: Props) {
-  const { draft, editing, format, theme, bottomInset, onChange, onSubmit, onClose } = props;
+  const { draft, editing, date, today, format, theme, bottomInset, onChange, onSubmit, onClose } =
+    props;
   const open = draft !== null;
   // Adding starts with a name. Changing is often about something else.
   const typing = open && editing === null;
   const motion = useSheetMotion(open, typing, bottomInset);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [title, setTitle] = useState('');
+  const [day, setDay] = useState(date);
 
   // Keeps showing the last task while the sheet slides away.
   const [last, setLast] = useState<{ draft: Draft; editing: Task | null }>(CLOSED);
@@ -49,13 +58,19 @@ export function TaskSheet(props: Props) {
   useEffect(() => {
     if (!open) return Keyboard.dismiss();
     setTitle(editing?.title ?? '');
+    setDay(date);
     if (!editing) input.current?.focus();
-  }, [open, editing]);
+  }, [open, editing, date]);
 
   const change = (part: Partial<Draft>) => {
     tick();
     const next = { ...shown, ...part };
     onChange({ ...next, start: fitStart(next.start, next.duration) });
+  };
+
+  const changeDay = (next: LocalDate) => {
+    tick();
+    setDay(next);
   };
 
   const name = title.trim();
@@ -69,7 +84,7 @@ export function TaskSheet(props: Props) {
     ? [...new Set([...DURATIONS, original.duration])].sort((a, b) => a - b)
     : DURATIONS;
   const submit = () => {
-    if (name) onSubmit({ ...shown, title: name, icon });
+    if (name) onSubmit({ ...shown, title: name, icon }, original ? day : date);
   };
 
   return (
@@ -88,7 +103,10 @@ export function TaskSheet(props: Props) {
           accessibilityLabel={strings.close}
         />
       </Animated.View>
-      <Animated.View style={[styles.sheet, { backgroundColor: theme.ribbon }, motion.sheet]}>
+      <Animated.View
+        onLayout={motion.onLayout}
+        style={[styles.sheet, { backgroundColor: theme.ribbon }, motion.sheet]}
+      >
         <View style={styles.row}>
           <View style={[styles.badge, { backgroundColor: blockColors[shown.color] }]}>
             <Animated.View key={icon} entering={ZoomIn.springify().damping(13).stiffness(280)}>
@@ -112,10 +130,12 @@ export function TaskSheet(props: Props) {
           />
         </View>
         <View style={[styles.row, styles.apart]}>
-          <StartStepper
-            time={format.time(shown.start)}
+          <Stepper
+            value={format.time(shown.start)}
+            back={strings.earlier}
+            forward={strings.later}
             theme={theme}
-            onStep={(minutes) => change({ start: shown.start + minutes })}
+            onStep={(direction) => change({ start: shown.start + direction * START_STEP })}
           />
           <ColorPicker selected={shown.color} onSelect={(color) => change({ color })} />
         </View>
@@ -126,6 +146,29 @@ export function TaskSheet(props: Props) {
           theme={theme}
           onSelect={(duration) => change({ duration })}
         />
+        {original && (
+          <View style={[styles.row, styles.apart]}>
+            <Stepper
+              value={dateShort(day)}
+              back={strings.dayBefore}
+              forward={strings.dayAfter}
+              theme={theme}
+              onStep={(direction) => changeDay(addDays(day, direction))}
+            />
+            {day !== today && (
+              <Pressable
+                onPress={() => changeDay(today)}
+                accessibilityRole="button"
+                hitSlop={8}
+                style={styles.today}
+              >
+                <Text maxFontSizeMultiplier={1.4} style={[type.block, { color: theme.now }]}>
+                  {strings.today}
+                </Text>
+              </Pressable>
+            )}
+          </View>
+        )}
         <Pressable
           onPress={submit}
           disabled={!name}
@@ -168,5 +211,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   input: { flex: 1, paddingVertical: 8 },
+  today: { paddingHorizontal: 12, paddingVertical: 10 },
   add: { height: 54, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
 });

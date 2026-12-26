@@ -10,6 +10,14 @@ import { celebrate, settle, tick } from './haptics';
 
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
+/** A task that was deleted, or moved to another day. */
+interface Departure {
+  /** As it was before. */
+  task: Task;
+  from: LocalDate;
+  to: LocalDate | null;
+}
+
 /** Says so if a change can't be saved. */
 function persist(work: () => void) {
   try {
@@ -74,26 +82,41 @@ export function useTasks(store: TaskStore, date: LocalDate) {
     [change],
   );
 
-  /** The last deleted task, for as long as it can still be brought back. */
-  const [deleted, setDeleted] = useState<{ date: LocalDate; task: Task } | null>(null);
+  /** The last task that left this day, for as long as it can still be brought back. */
+  const [departure, setDeparture] = useState<Departure | null>(null);
   const remove = useCallback(
     (task: Task) => {
       settle();
-      setDeleted({ date: latest.current.date, task });
+      setDeparture({ task, from: latest.current.date, to: null });
       change({ type: 'remove', id: task.id });
     },
     [change],
   );
-  const forgetDeleted = useCallback(() => setDeleted(null), []);
-  const undoRemove = useCallback(() => {
-    if (!deleted) return;
+  const moveTo = useCallback(
+    (id: string, changes: NewTask, to: LocalDate) => {
+      const { date: from, tasks } = latest.current;
+      const task = tasks.find((item) => item.id === id);
+      if (!task) return;
+      settle();
+      setDeparture({ task, from, to });
+      latest.current = { date: from, tasks: updateTasks(tasks, { type: 'remove', id }) };
+      setDay(latest.current);
+      persist(() => store.save(to, [{ ...task, ...changes }]));
+    },
+    [store],
+  );
+  const forgetDeparture = useCallback(() => setDeparture(null), []);
+  const undoDeparture = useCallback(() => {
+    if (!departure) return;
     settle();
-    setDeleted(null);
-    const { date, task } = deleted;
-    if (date === latest.current.date) change({ type: 'restore', task });
-    // Its day is no longer on screen, but that is still where it belongs.
-    else persist(() => store.save(date, [task]));
-  }, [deleted, change, store]);
+    setDeparture(null);
+    persist(() => {
+      store.save(departure.from, [departure.task]);
+      // Any day can be on screen by now, including the one the task was moved to.
+      const { date } = latest.current;
+      setDay({ date, tasks: store.tasksOn(date) });
+    });
+  }, [departure, store]);
 
   return {
     tasks: day.tasks,
@@ -101,8 +124,9 @@ export function useTasks(store: TaskStore, date: LocalDate) {
     toggleDone,
     edit,
     remove,
-    deleted: deleted?.task ?? null,
-    undoRemove,
-    forgetDeleted,
+    moveTo,
+    departure,
+    undoDeparture,
+    forgetDeparture,
   };
 }
