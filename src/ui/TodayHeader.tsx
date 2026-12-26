@@ -9,13 +9,16 @@ const MAX_TEXT_SCALE = 1.6;
 
 interface Props {
   date: LocalDate;
+  /** The day has no tasks at all. */
+  empty: boolean;
   /** Minutes of unfinished tasks still to come. */
   ahead: number;
   theme: Theme;
 }
 
-export function TodayHeader({ date, ahead, theme }: Props) {
+export function TodayHeader({ date, empty, ahead, theme }: Props) {
   const noon = noonOf(date);
+  const summary = ahead > 0 ? strings.plannedAhead(formatDuration(ahead)) : strings.nothingAhead;
   const muted = [type.body, { color: theme.muted }];
   return (
     <View style={styles.header}>
@@ -32,7 +35,7 @@ export function TodayHeader({ date, ahead, theme }: Props) {
         </Text>
       </View>
       <Text maxFontSizeMultiplier={MAX_TEXT_SCALE} style={muted}>
-        {ahead > 0 ? strings.plannedAhead(formatDuration(ahead)) : strings.nothingAhead}
+        {empty ? strings.emptyDay : summary}
       </Text>
     </View>
   );

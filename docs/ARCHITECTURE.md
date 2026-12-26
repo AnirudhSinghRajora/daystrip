@@ -2,19 +2,21 @@
 
 Daystrip is one Expo app written in TypeScript, with no server.
 
-| Layer                | Holds                                                                       | May import                                 |
-| -------------------- | --------------------------------------------------------------------------- | ------------------------------------------ |
-| `src/domain`         | Tasks, time, layout and repeat rules                                        | Nothing outside `domain`                   |
-| `src/data` (planned) | Storage, migrations, import and export                                      | `domain`                                   |
-| `src/ui`             | Screens, components, theme, haptics                                         | `domain`, and `data` through one interface |
-| `src/strings`        | All text people see, one file per language                                  | Nothing                                    |
-| `modules`            | Small native modules. `sounds` plays interface sounds. Reminders come next. | Nothing above                              |
+| Layer         | Holds                                                                       | May import                                             |
+| ------------- | --------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `src/domain`  | Tasks, time, layout and repeat rules                                        | Nothing outside `domain`                               |
+| `src/data`    | Saved tasks and format upgrades. Import and export come later.              | `domain`                                               |
+| `src/ui`      | Screens, components, theme, haptics                                         | `domain`, `strings`, and `data` through its `index.ts` |
+| `src/strings` | All text people see, one file per language                                  | Nothing                                                |
+| `modules`     | Small native modules. `sounds` plays interface sounds. Reminders come next. | Nothing above                                          |
 
-`npm run lint` fails if `domain` imports React, React Native or Expo.
+`npm run lint` fails if `domain` imports React, React Native or Expo, if `data` imports screens, or if `ui` goes around `data` to the database.
 
 ## Rules that shape the code
 
 - **Times are wall-clock.** A planned time is a local date plus minutes since midnight, never a UTC instant, so 7:00 stays 7:00 after travel or a clock change.
+- **Changes show first, then save.** `useTasks` applies a change with `updateTasks` and saves the tasks that differ. There is one path, so a new kind of change can't forget to save.
+- **Stored data is upgraded in steps.** To change the format, add a step to `src/data/migrations.ts` with a test. See [decision 2](decisions/0002-sqlite-storage.md).
 - **Routines are rules.** A routine is stored as a rule plus exceptions by date, not as endless rows.
 - **Drags run on the UI thread.** React state changes when a finger lifts, or when a snapped value changes, not on every frame.
 - **No internet access.** The release app can't go online, because `app.json` blocks the permission. Development builds get it back from `plugins/withDebugInternet.js`, to load code from your computer. The optional AI feature will need this decision revisited.

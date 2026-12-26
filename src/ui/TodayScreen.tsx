@@ -9,6 +9,7 @@ import {
   useSharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { TaskStore } from '../data';
 import { minutesAhead } from '../domain/layout';
 import { DEFAULT_DURATION, nextFreeStart, startAt } from '../domain/schedule';
 import { type Draft, TASK_COLORS } from '../domain/task';
@@ -28,13 +29,13 @@ import { useTimeFormat } from './useTimeFormat';
 /** Where the current time sits on screen when the app opens, from the top. */
 const NOW_POSITION = 0.33;
 
-export function TodayScreen() {
+export function TodayScreen({ store }: { store: TaskStore }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const metrics = useMetrics();
   const format = useTimeFormat();
   const { date, minutes: now } = useClock();
-  const { tasks, add, toggleDone, reschedule } = useTasks();
+  const { tasks, add, toggleDone, reschedule } = useTasks(store, date);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
 
@@ -99,7 +100,12 @@ export function TodayScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top }]}>
-      <TodayHeader date={date} ahead={minutesAhead(tasks, now)} theme={theme} />
+      <TodayHeader
+        date={date}
+        empty={tasks.length === 0}
+        ahead={minutesAhead(tasks, now)}
+        theme={theme}
+      />
       <View style={styles.bar}>
         <DayBar
           tasks={tasks}

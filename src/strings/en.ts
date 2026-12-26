@@ -36,6 +36,15 @@ export const en = {
       .join(' '),
   plannedAhead: (duration: string) => `${duration} planned ahead`,
   nothingAhead: 'Nothing left to do today',
+  emptyDay: 'Tap a time to plan something',
+  notSaved: {
+    title: 'That change isn’t saved',
+    body: 'You can see it now, but it may be gone next time. Check that your phone has free space, then make the change again.',
+  },
+  cannotOpen: {
+    title: 'Your tasks couldn’t be opened',
+    body: 'Nothing has been deleted. Close Daystrip and open it again. If that doesn’t help, install the newest version over this one, and don’t uninstall, because that removes your tasks.',
+  },
   timeRange: (from: string, to: string) => `${from} – ${to}`,
   now: (time: string) => `Now, ${time}`,
   taskSummary: (title: string, range: string, duration: string) =>
