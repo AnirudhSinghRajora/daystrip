@@ -1,7 +1,9 @@
 import { addDays, type LocalDate } from '../domain/day.ts';
+import type { InboxTask } from '../domain/inbox.ts';
 import { occursOn, type Routine, taskFor } from '../domain/routine.ts';
 import type { Task } from '../domain/task.ts';
 import { type Database, inTransaction } from './database.ts';
+import { dropFromInbox, inboxTasks, keepInInbox } from './inbox.ts';
 import {
   endRoutine,
   findRoutine,
@@ -33,6 +35,16 @@ export interface TaskStore {
    * to single days after that are dropped, but finished tasks stay. Returns how to undo it.
    */
   endRoutine(id: string, date: LocalDate, next: Routine | null): () => void;
+  /** Tasks with no time yet, newest first. */
+  inbox(): readonly InboxTask[];
+  /** Adds a task to the inbox, or updates it there. */
+  keep(item: InboxTask): void;
+  /** Removes a task from the inbox for good. */
+  drop(id: string): void;
+  /** Moves a task from the inbox onto a day. It keeps its id. */
+  plan(date: LocalDate, task: Task): void;
+  /** Moves a task off its day into the inbox. */
+  unplan(item: InboxTask): void;
 }
 
 const toTask = (row: Record<string, unknown>): Task => ({
@@ -65,6 +77,35 @@ export function createTaskStore(db: Database): TaskStore {
     }
   }
 
+  function saveTask(date: LocalDate, task: Task) {
+    const { id, title, icon, color, start, duration, done, remind, routine } = task;
+    if (routine) leaveOut(db, routine);
+    db.run(
+      `INSERT INTO tasks (id, date, title, icon, color, start, duration, done, remind,
+         routine_id, routine_date)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (id) DO UPDATE SET
+         date = excluded.date, title = excluded.title, icon = excluded.icon,
+         color = excluded.color, start = excluded.start,
+         duration = excluded.duration, done = excluded.done,
+         remind = excluded.remind, routine_id = excluded.routine_id,
+         routine_date = excluded.routine_date`,
+      [
+        id,
+        date,
+        title,
+        icon,
+        color,
+        start,
+        duration,
+        done ? 1 : 0,
+        remind,
+        routine?.id ?? null,
+        routine?.date ?? null,
+      ],
+    );
+  }
+
   return {
     tasksOn: (date) => {
       const rows = db.all('SELECT * FROM tasks WHERE date = ? ORDER BY start, id', [date]);
@@ -87,33 +128,7 @@ export function createTaskStore(db: Database): TaskStore {
     },
     save: (date, tasks) =>
       inTransaction(db, () => {
-        for (const { id, title, icon, color, start, duration, done, remind, routine } of tasks) {
-          if (routine) leaveOut(db, routine);
-          db.run(
-            `INSERT INTO tasks (id, date, title, icon, color, start, duration, done, remind,
-               routine_id, routine_date)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-             ON CONFLICT (id) DO UPDATE SET
-               date = excluded.date, title = excluded.title, icon = excluded.icon,
-               color = excluded.color, start = excluded.start,
-               duration = excluded.duration, done = excluded.done,
-               remind = excluded.remind, routine_id = excluded.routine_id,
-               routine_date = excluded.routine_date`,
-            [
-              id,
-              date,
-              title,
-              icon,
-              color,
-              start,
-              duration,
-              done ? 1 : 0,
-              remind,
-              routine?.id ?? null,
-              routine?.date ?? null,
-            ],
-          );
-        }
+        for (const task of tasks) saveTask(date, task);
       }),
     remove: (tasks) =>
       inTransaction(db, () => {
@@ -131,5 +146,18 @@ export function createTaskStore(db: Database): TaskStore {
       });
       return () => inTransaction(db, undo);
     },
+    inbox: () => inboxTasks(db),
+    keep: (item) => keepInInbox(db, item),
+    drop: (id) => dropFromInbox(db, id),
+    plan: (date, task) =>
+      inTransaction(db, () => {
+        dropFromInbox(db, task.id);
+        saveTask(date, task);
+      }),
+    unplan: (item) =>
+      inTransaction(db, () => {
+        db.run('DELETE FROM tasks WHERE id = ?', [item.id]);
+        keepInInbox(db, item);
+      }),
   };
 }

@@ -1,27 +1,35 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TaskStore } from '../data';
 import type { LocalDate } from '../domain/day';
-import { DEFAULT_DURATION, nextFreeStart, startAt } from '../domain/schedule';
-import { type Draft, TASK_COLORS, type Task } from '../domain/task';
+import type { InboxTask } from '../domain/inbox';
+import { nextFreeStart, startAt } from '../domain/schedule';
+import type { Task } from '../domain/task';
 import { DAY_MINUTES } from '../domain/time';
+import { strings } from '../strings';
+import { DayButtons } from './DayButtons';
 import { DayHeader } from './DayHeader';
 import { DayStrip } from './DayStrip';
-import { settle, tick } from './haptics';
+import { tick } from './haptics';
+import { CarriedTask } from './inbox/CarriedTask';
+import { InboxSheet } from './inbox/InboxSheet';
+import { useInbox } from './inbox/useInbox';
+import { useInboxDrag } from './inbox/useInboxDrag';
 import { RemindersSheet } from './reminders/RemindersSheet';
 import { useReminders } from './reminders/useReminders';
 import { DeleteSheet } from './routines/DeleteSheet';
-import { ADD_BUTTON_SIZE, AddButton } from './sheet/AddButton';
-import { type TaskChange, TaskSheet } from './sheet/TaskSheet';
+import { ADD_BUTTON_SIZE } from './sheet/AddButton';
+import { TaskSheet } from './sheet/TaskSheet';
 import { space, useTheme } from './theme';
 import { DayBar } from './timeline/DayBar';
 import { Timeline } from './timeline/Timeline';
-import { UndoBar } from './timeline/UndoBar';
 import { useDayScroll } from './timeline/useDayScroll';
 import { useDaySlide } from './timeline/useDaySlide';
 import { useMetrics } from './timeline/useMetrics';
+import { useBackButton } from './useBackButton';
 import { useClock } from './useClock';
+import { useTaskEditor } from './useTaskEditor';
 import { useTasks } from './useTasks';
 import { useTimeFormat } from './useTimeFormat';
 import { useViewedDay } from './useViewedDay';
@@ -41,46 +49,35 @@ export function DayScreen({ store }: { store: TaskStore }) {
   const reminders = useReminders(store, format);
   const [showReminders, setShowReminders] = useState(false);
   const day = useTasks(store, date, reminders.sync);
-  const { tasks: saved, toggleDone, edit, remove, removeFollowing, notice } = day;
+  const { toggleDone, edit, remove, removeFollowing, notice } = day;
+  const inbox = useInbox(store, date, day.commit);
+  const [showInbox, setShowInbox] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [draft, setDraft] = useState<Draft | null>(null);
-  const [editing, setEditing] = useState<Task | null>(null);
   /** A repeating task, while asking how much of it to delete. */
   const [deleting, setDeleting] = useState<Task | null>(null);
-  const savedRepeat = useMemo(
-    () => (editing?.routine && store.routine(editing.routine.id, date)?.repeat) || null,
-    [editing, store, date],
-  );
-  // While a task is open in the sheet, the day already shows it with the changes.
-  const tasks = useMemo(
-    () =>
-      editing && draft
-        ? saved.map((task) => (task.id === editing.id ? { ...task, ...draft } : task))
-        : saved,
-    [saved, editing, draft],
-  );
+  const editor = useTaskEditor({
+    store,
+    date,
+    day,
+    inbox,
+    onBackToInbox: useCallback(() => setShowInbox(true), []),
+    onRemind: reminders.ask,
+  });
+  const { draft, editing, tasks, startNew, openTask, close: closeSheet } = editor;
+  const freeStart = (duration?: number) => nextFreeStart(tasks, isToday ? now : MORNING, duration);
 
-  const startDraft = useCallback(
-    (start: number) => {
-      tick();
-      const color = TASK_COLORS[tasks.length % TASK_COLORS.length] ?? 'marigold';
-      setSelectedId(null);
-      setDraft({ start, duration: DEFAULT_DURATION, color });
-    },
-    [tasks.length],
-  );
   // With a task selected, a tap beside it just lets go of it.
   const onTapEmpty = useCallback(
-    (minute: number) => (selectedId ? setSelectedId(null) : startDraft(startAt(minute))),
-    [selectedId, startDraft],
+    (minute: number) => (selectedId ? setSelectedId(null) : startNew(startAt(minute))),
+    [selectedId, startNew],
   );
-  const onEdit = useCallback((task: Task) => {
-    tick();
-    const { start, duration, color } = task;
-    setSelectedId(task.id);
-    setEditing(task);
-    setDraft({ start, duration, color });
-  }, []);
+  const onEdit = useCallback(
+    (task: Task) => {
+      setSelectedId(task.id);
+      openTask(task);
+    },
+    [openTask],
+  );
   const onDelete = useCallback(
     (task: Task) => {
       tick();
@@ -92,25 +89,6 @@ export function DayScreen({ store }: { store: TaskStore }) {
     },
     [date, remove, store],
   );
-  const closeSheet = useCallback(() => {
-    setDraft(null);
-    setEditing(null);
-  }, []);
-  const onSubmit = ({ task, day: to, repeat, following }: TaskChange) => {
-    setSelectedId(null);
-    if (!editing) {
-      day.add(task, repeat);
-    } else if (to !== date) {
-      day.moveTo(editing, task, to);
-    } else if (following) {
-      day.editFollowing(editing, task, repeat);
-    } else {
-      settle();
-      edit(editing.id, task);
-    }
-    closeSheet();
-    if (task.remind !== null) reminders.ask();
-  };
 
   const { swipe, slideStyle, goTo } = useDaySlide(
     date,
@@ -124,24 +102,44 @@ export function DayScreen({ store }: { store: TaskStore }) {
     ),
   );
 
-  const busy = draft !== null || selectedId !== null || showReminders || deleting !== null;
-  useEffect(() => {
-    if (!busy) return;
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (showReminders) setShowReminders(false);
-      else if (deleting) setDeleting(null);
-      else if (draft) closeSheet();
-      else setSelectedId(null);
-      return true;
-    });
-    return () => back.remove();
-  }, [busy, draft, deleting, showReminders, closeSheet]);
-
   const buttonBottom = insets.bottom + space.m;
+  const bottomInset = buttonBottom + ADD_BUTTON_SIZE + space.m;
   const { scrollRef, scrollY, visibleFrom, visibleTo, onHeight, onTravel } = useDayScroll(
     metrics.perMinute,
     now,
   );
+  const plannedFor = useCallback(
+    (start: number) => strings.inbox.planned(format.time(start)),
+    [format],
+  );
+  const { plan } = inbox;
+  const { ask } = reminders;
+  const { landing, lifted, controls } = useInboxDrag({
+    metrics,
+    scrollRef,
+    scrollY,
+    bottomInset,
+    onGrab: useCallback(() => setShowInbox(false), []),
+    onDrop: useCallback(
+      (item: InboxTask, task: Task) => {
+        plan(item, task, plannedFor(task.start));
+        if (task.remind !== null) ask();
+      },
+      [plan, plannedFor, ask],
+    ),
+    onCancel: useCallback(() => setShowInbox(true), []),
+  });
+
+  const busy =
+    draft !== null || selectedId !== null || showReminders || showInbox || !!landing || !!deleting;
+  const closeTop = useCallback(() => {
+    if (showReminders) setShowReminders(false);
+    else if (showInbox) setShowInbox(false);
+    else if (deleting) setDeleting(null);
+    else if (draft) closeSheet();
+    else setSelectedId(null);
+  }, [draft, deleting, showReminders, showInbox, closeSheet]);
+  useBackButton(busy ? closeTop : null);
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top }]}>
@@ -173,6 +171,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
       <Timeline
         tasks={tasks}
         draft={editing ? null : draft}
+        landing={landing}
         openStart={draft?.start}
         selectedId={selectedId}
         date={date}
@@ -183,7 +182,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
         metrics={metrics}
         format={format}
         theme={theme}
-        bottomInset={buttonBottom + ADD_BUTTON_SIZE + space.m}
+        bottomInset={bottomInset}
         barBottom={buttonBottom}
         scrollRef={scrollRef}
         scrollY={scrollY}
@@ -195,38 +194,67 @@ export function DayScreen({ store }: { store: TaskStore }) {
         onEdit={onEdit}
         onDelete={onDelete}
       />
-      {!selectedId && (
-        <AddButton
-          bottom={buttonBottom}
-          theme={theme}
-          onPress={() => startDraft(nextFreeStart(tasks, isToday ? now : MORNING))}
-        />
-      )}
-      {notice && !busy && (
-        <UndoBar
-          key={notice.key}
-          message={notice.message}
-          bottom={buttonBottom}
-          right={ADD_BUTTON_SIZE + space.m + space.s}
-          theme={theme}
-          onUndo={notice.undo}
-          onExpire={day.dismissNotice}
-        />
-      )}
+      <DayButtons
+        visible={!selectedId && !landing}
+        notice={busy ? null : notice}
+        waiting={inbox.items.length}
+        bottom={buttonBottom}
+        theme={theme}
+        onInbox={() => {
+          tick();
+          setShowInbox(true);
+        }}
+        onAdd={() => startNew(freeStart())}
+        onNoticeExpire={day.dismissNotice}
+      />
       <TaskSheet
         draft={draft}
         editing={editing}
-        savedRepeat={savedRepeat}
+        item={editor.item}
+        savedRepeat={editor.savedRepeat}
         date={date}
         today={today}
         format={format}
         theme={theme}
         bottomInset={insets.bottom}
         canRemind={reminders.status !== null}
-        onChange={setDraft}
-        onSubmit={onSubmit}
+        onChange={editor.change}
+        onSubmit={(change) => {
+          setSelectedId(null);
+          editor.submit(change, plannedFor(change.task.start));
+        }}
+        onKeep={(task) => {
+          setSelectedId(null);
+          editor.keep(task);
+        }}
+        onDelete={editor.deleteItem}
         onClose={closeSheet}
       />
+      <InboxSheet
+        open={showInbox}
+        items={inbox.items}
+        carriedId={landing?.id}
+        theme={theme}
+        bottomInset={insets.bottom}
+        controls={controls}
+        onAdd={(task) => inbox.add(task, true)}
+        onPick={(item) => {
+          setShowInbox(false);
+          editor.openItem(item, freeStart(item.duration));
+        }}
+        onDelete={inbox.remove}
+        onClose={() => setShowInbox(false)}
+      />
+      {landing && (
+        <CarriedTask
+          task={landing}
+          others={tasks}
+          lifted={lifted}
+          metrics={metrics}
+          format={format}
+          theme={theme}
+        />
+      )}
       <DeleteSheet
         task={deleting}
         theme={theme}

@@ -41,6 +41,8 @@ interface Props {
   tasks: readonly Task[];
   /** A task being added. It isn't in `tasks` yet. */
   draft: Draft | null;
+  /** A task being dragged in from the inbox, with the times it would land on. */
+  landing: Task | null;
   /** Start of the task open in the sheet, which has to stay in view above it. */
   openStart: number | undefined;
   selectedId: string | null;
@@ -70,22 +72,22 @@ interface Props {
 }
 
 export function Timeline(props: Props) {
-  const { tasks, draft, openStart, metrics, format, theme, bottomInset, scrollRef } = props;
+  const { tasks, draft, landing, openStart, metrics, format, theme, bottomInset, scrollRef } =
+    props;
   const { selectedId, barBottom, scrollY, onSelect, onReschedule, onEdit, onDelete } = props;
   const { onHeight, onTapEmpty, onToggleDone } = props;
   const { date, passed, isToday, swipe, slideStyle } = props;
   const { perMinute } = metrics;
   const [dragged, setDragged] = useState<(Times & { id: string; grip: Grip }) | null>(null);
   // During a drag, everything makes room as if the task had already landed.
-  const arranged = useMemo(
-    () =>
-      tasks.map((task) =>
-        task.id === dragged?.id
-          ? { ...task, start: dragged.start, duration: dragged.duration }
-          : task,
-      ),
-    [tasks, dragged],
-  );
+  const arranged = useMemo(() => {
+    if (landing) return [...tasks, landing];
+    return tasks.map((task) =>
+      task.id === dragged?.id
+        ? { ...task, start: dragged.start, duration: dragged.duration }
+        : task,
+    );
+  }, [tasks, dragged, landing]);
   const lanes = useLanes(arranged);
   // Screen readers go through tasks in this order.
   const ordered = useMemo(() => [...tasks].sort((a, b) => a.start - b.start), [tasks]);
@@ -141,7 +143,8 @@ export function Timeline(props: Props) {
   );
 
   const selected = arranged.find((task) => task.id === selectedId);
-  const ends = selected ? [selected.start, selected.start + selected.duration] : [];
+  const held = landing ?? selected;
+  const ends = held ? [held.start, held.start + held.duration] : [];
   const taken = isToday ? [passed, ...ends] : ends;
   const nowCovered = ends.some((time) => Math.abs(time - passed) < CLEARANCE);
   const onNudge = (direction: Nudge) => {

@@ -44,6 +44,16 @@ export const migrations: readonly string[] = [
   ALTER TABLE tasks ADD COLUMN routine_id TEXT;
   ALTER TABLE tasks ADD COLUMN routine_date TEXT;
   CREATE INDEX tasks_by_routine ON tasks (routine_id);`,
+  // Tasks with no day or time yet. `added` is milliseconds since 1970, only for their order.
+  `CREATE TABLE inbox (
+    id TEXT PRIMARY KEY NOT NULL,
+    title TEXT NOT NULL,
+    icon TEXT NOT NULL,
+    color TEXT NOT NULL,
+    duration INTEGER NOT NULL,
+    remind INTEGER CHECK (remind >= 0),
+    added INTEGER NOT NULL
+  ) STRICT;`,
 ];
 
 /** Brings a new or older database up to date. Each step fully happens or not at all. */

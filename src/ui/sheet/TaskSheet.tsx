@@ -3,6 +3,7 @@ import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { addDays, type LocalDate } from '../../domain/day';
 import { guessIcon } from '../../domain/guessIcon';
+import type { InboxTask } from '../../domain/inbox';
 import { type Repeat, sameRepeat, weekdayOf } from '../../domain/routine';
 import { fitStart } from '../../domain/schedule';
 import type { Draft, Task } from '../../domain/task';
@@ -17,13 +18,24 @@ import { BottomSheet } from './BottomSheet';
 import { ColorPicker } from './ColorPicker';
 import { Extras } from './Extras';
 import { OptionRow } from './OptionRow';
-import { SheetButton } from './SheetButton';
+import { SheetActions, saveScopes } from './SheetActions';
 import { Stepper } from './Stepper';
 import { useSheetMotion } from './useSheetMotion';
 
 const START_STEP = 15;
 const DURATIONS = [15, 30, 45, 60, 90, 120];
-const CLOSED = { draft: { start: 0, duration: 30, color: 'marigold' }, editing: null } as const;
+const CLOSED: Shown = {
+  draft: { start: 0, duration: 30, color: 'marigold' },
+  editing: null,
+  item: null,
+};
+
+/** What the sheet is about: a new task, one on the day, or one from the inbox. */
+interface Shown {
+  draft: Draft;
+  editing: Task | null;
+  item: InboxTask | null;
+}
 
 export interface TaskChange {
   task: NewTask;
@@ -39,6 +51,8 @@ interface Props {
   draft: Draft | null;
   /** The saved task being changed, or null when adding one. */
   editing: Task | null;
+  /** The task from the inbox being planned, or null. */
+  item: InboxTask | null;
   /** How the task being changed repeats, or null if it doesn't. */
   savedRepeat: Repeat | null;
   /** The day on screen. */
@@ -51,38 +65,21 @@ interface Props {
   canRemind: boolean;
   onChange: (draft: Draft) => void;
   onSubmit: (change: TaskChange) => void;
+  /** Puts the task in the inbox instead, without its time. */
+  onKeep: (task: NewTask) => void;
+  /** Only for a task from the inbox. One on the day has its own delete button. */
+  onDelete: () => void;
   onClose: () => void;
-}
-
-interface Scope {
-  label: string;
-  following: boolean;
-}
-
-/** The ways to save, with the safest first. */
-function saveScopes(state: {
-  adding: boolean;
-  savedRepeat: Repeat | null;
-  /** The rule itself was changed. */
-  changed: boolean;
-  /** Only this one day can change. */
-  single: boolean;
-}): [Scope, ...Scope[]] {
-  if (state.adding) return [{ label: strings.addToDay, following: false }];
-  if (!state.savedRepeat) return [{ label: strings.save, following: state.changed }];
-  const only = { label: strings.repeat.saveOnlyThis, following: false };
-  const following = { label: strings.repeat.saveFollowing, following: true };
-  if (state.single) return [only];
-  return state.changed ? [following] : [only, following];
 }
 
 /** Adds a task, or changes one that is already in the day. */
 export function TaskSheet(props: Props) {
-  const { draft, editing, savedRepeat, date, today, format, theme, bottomInset, canRemind } = props;
-  const { onChange, onSubmit, onClose } = props;
+  const { draft, editing, item, savedRepeat, date, today, format, theme } = props;
+  const { bottomInset, canRemind } = props;
+  const { onChange, onSubmit, onKeep, onDelete, onClose } = props;
   const open = draft !== null;
   // Adding starts with a name. Changing is often about something else.
-  const typing = open && editing === null;
+  const typing = open && editing === null && item === null;
   const motion = useSheetMotion(open, typing, bottomInset);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [title, setTitle] = useState('');
@@ -91,18 +88,22 @@ export function TaskSheet(props: Props) {
   const [repeat, setRepeat] = useState<Repeat | null>(null);
 
   // Keeps showing the last task while the sheet slides away.
-  const [last, setLast] = useState<{ draft: Draft; editing: Task | null }>(CLOSED);
-  if (draft && (draft !== last.draft || editing !== last.editing)) setLast({ draft, editing });
-  const { draft: shown, editing: original } = last;
+  const [last, setLast] = useState(CLOSED);
+  if (draft && (draft !== last.draft || editing !== last.editing || item !== last.item)) {
+    setLast({ draft, editing, item });
+  }
+  const { draft: shown, editing: original, item: from } = last;
+  const before = original ?? from;
 
   useEffect(() => {
     if (!open) return Keyboard.dismiss();
-    setTitle(editing?.title ?? '');
+    const before = editing ?? item;
+    setTitle(before?.title ?? '');
     setDay(date);
-    setRemind(editing ? editing.remind : 0);
+    setRemind(before ? before.remind : 0);
     setRepeat(savedRepeat);
-    if (!editing) input.current?.focus();
-  }, [open, editing, savedRepeat, date]);
+    if (!before) input.current?.focus();
+  }, [open, editing, item, savedRepeat, date]);
 
   const change = (part: Partial<Draft>) => {
     tick();
@@ -118,23 +119,25 @@ export function TaskSheet(props: Props) {
   const name = title.trim();
   const guess = guessIcon(name, strings.iconKeywords);
   // A new name only changes the icon if it clearly suggests another one.
-  const keepIcon = original && (name === original.title || guess === 'circle');
-  const icon = keepIcon ? original.icon : guess;
+  const keepIcon = before && (name === before.title || guess === 'circle');
+  const icon = keepIcon ? before.icon : guess;
   const Icon = taskIcons[icon];
   // A task stretched by hand can have any length, so that joins the usual ones.
-  const durations = original
-    ? [...new Set([...DURATIONS, original.duration])].sort((a, b) => a - b)
+  const durations = before
+    ? [...new Set([...DURATIONS, before.duration])].sort((a, b) => a - b)
     : DURATIONS;
+  const task = { ...shown, title: name, icon, remind };
   const submit = (following: boolean) => {
     if (!name) return;
-    const task = { ...shown, title: name, icon, remind };
     onSubmit({ task, day: original ? day : date, repeat, following });
   };
 
   const moved = original !== null && day !== date;
   // A day that was moved has left its rule behind, so only that day can change.
   const strayed = original?.routine != null && original.routine.date !== date;
-  const canRepeat = !moved && !strayed;
+  const canRepeat = !moved && !strayed && !from;
+  // A finished task needs no new time, and a repeating one has its own.
+  const canKeep = !moved && !repeat && !original?.done && !original?.routine;
   const scopes = saveScopes({
     adding: original === null,
     savedRepeat,
@@ -207,7 +210,7 @@ export function TaskSheet(props: Props) {
         </View>
       )}
       <Extras
-        key={`${original?.id} ${open}`}
+        key={`${before?.id} ${open}`}
         remind={canRemind ? remind : undefined}
         repeat={canRepeat ? repeat : undefined}
         weekday={weekdayOf(date)}
@@ -221,18 +224,14 @@ export function TaskSheet(props: Props) {
           setRepeat(next);
         }}
       />
-      <View style={styles.buttons}>
-        {scopes.map(({ label, following }, index) => (
-          <SheetButton
-            key={label}
-            label={label}
-            theme={theme}
-            primary={index === 0}
-            disabled={!name}
-            onPress={() => submit(following)}
-          />
-        ))}
-      </View>
+      <SheetActions
+        scopes={scopes}
+        disabled={!name}
+        theme={theme}
+        onSave={submit}
+        onInbox={canKeep ? () => name && onKeep(task) : undefined}
+        onDelete={from ? onDelete : undefined}
+      />
     </BottomSheet>
   );
 }
@@ -249,5 +248,4 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, paddingVertical: 8 },
   today: { paddingHorizontal: 12, paddingVertical: 10 },
-  buttons: { gap: 8 },
 });

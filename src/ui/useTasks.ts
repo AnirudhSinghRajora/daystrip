@@ -10,7 +10,7 @@ import { strings } from '../strings';
 import { dateShort } from './dates';
 import { celebrate, settle, tick } from './haptics';
 
-const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+export const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 /** Says what just happened, with a way back for a few seconds. */
 export interface Notice {
@@ -18,6 +18,9 @@ export interface Notice {
   message: string;
   undo: () => void;
 }
+
+/** Saves a change that reaches beyond this day's list, and can offer to undo it. */
+export type Commit = (work: () => void, notice?: Omit<Notice, 'key'>) => void;
 
 /** Says so if a change can't be saved. */
 function persist(work: () => void) {
@@ -87,6 +90,16 @@ export function useTasks(store: TaskStore, date: LocalDate, onSaved: () => void)
       setNotice({ key: newId(), message, undo: back });
     },
     [save, reload],
+  );
+
+  const commit = useCallback<Commit>(
+    (work, notice) => {
+      settle();
+      save(work);
+      reload();
+      if (notice) offerUndo(notice.message, notice.undo);
+    },
+    [save, reload, offerUndo],
   );
 
   /** Says when a new rule starts, if that isn't today's screen, or it would seem lost. */
@@ -192,13 +205,13 @@ export function useTasks(store: TaskStore, date: LocalDate, onSaved: () => void)
 
   const moveTo = useCallback(
     (task: Task, changes: NewTask, to: LocalDate) => {
-      settle();
       const { date } = latest.current;
-      save(() => store.save(to, [{ ...task, ...changes }]));
-      reload();
-      offerUndo(strings.moved(dateShort(to)), () => store.save(date, [task]));
+      commit(() => store.save(to, [{ ...task, ...changes }]), {
+        message: strings.moved(dateShort(to)),
+        undo: () => store.save(date, [task]),
+      });
     },
-    [save, reload, offerUndo, store],
+    [commit, store],
   );
 
   return {
@@ -210,7 +223,9 @@ export function useTasks(store: TaskStore, date: LocalDate, onSaved: () => void)
     remove,
     removeFollowing,
     moveTo,
+    commit,
     notice,
     dismissNotice,
   };
 }
+export type DayTasks = ReturnType<typeof useTasks>;

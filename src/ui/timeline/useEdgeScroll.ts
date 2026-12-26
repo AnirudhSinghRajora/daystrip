@@ -10,7 +10,7 @@ import {
 import { clamp } from '../../domain/time';
 
 /** How close to the top or bottom a finger must be to start scrolling. */
-const ZONE = 90;
+export const EDGE_ZONE = 90;
 /** Points per second, right at the edge. */
 const TOP_SPEED = 800;
 
@@ -29,9 +29,9 @@ export function useEdgeScroll(scrollRef: AnimatedRef<Animated.ScrollView>, conte
     if (fingerY.value < 0) return;
     const box = measure(scrollRef);
     if (!box || !timeSincePreviousFrame) return;
-    const above = box.pageY + ZONE - fingerY.value;
-    const below = fingerY.value - (box.pageY + box.height - ZONE);
-    const push = clamp((above > 0 ? -above : Math.max(below, 0)) / ZONE, -1, 1);
+    const above = box.pageY + EDGE_ZONE - fingerY.value;
+    const below = fingerY.value - (box.pageY + box.height - EDGE_ZONE);
+    const push = clamp((above > 0 ? -above : Math.max(below, 0)) / EDGE_ZONE, -1, 1);
     if (push === 0) return;
     // Squared, so it starts gently and is easy to control.
     const speed = push * Math.abs(push) * TOP_SPEED;

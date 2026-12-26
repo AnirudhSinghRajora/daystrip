@@ -14,7 +14,7 @@ import { MIN_HEIGHT } from './blockGeometry';
 import type { Lifted } from './LiftedBlock';
 import type { Metrics } from './useMetrics';
 
-const LONG_PRESS_MS = 220;
+export const LONG_PRESS_MS = 220;
 
 interface Box {
   left: number;

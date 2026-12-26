@@ -10,15 +10,13 @@ interface Props {
   /** What was just done. */
   message: string;
   bottom: number;
-  /** Space on the right for the add button. */
-  right: number;
   theme: Theme;
   onUndo: () => void;
   onExpire: () => void;
 }
 
 /** Offers to take something back for a few seconds, instead of asking first every time. */
-export function UndoBar({ message, bottom, right, theme, onUndo, onExpire }: Props) {
+export function UndoBar({ message, bottom, theme, onUndo, onExpire }: Props) {
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(message);
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -38,7 +36,7 @@ export function UndoBar({ message, bottom, right, theme, onUndo, onExpire }: Pro
     <Animated.View
       entering={FadeInDown.springify().damping(18).stiffness(240)}
       exiting={FadeOutDown.duration(130)}
-      style={[styles.bar, { bottom, right, backgroundColor: theme.raised }]}
+      style={[styles.bar, { bottom, backgroundColor: theme.raised }]}
     >
       <Text
         numberOfLines={1}
@@ -64,6 +62,7 @@ const styles = StyleSheet.create({
   bar: {
     position: 'absolute',
     left: 14,
+    right: 14,
     height: 62,
     paddingLeft: 18,
     borderRadius: 21,
