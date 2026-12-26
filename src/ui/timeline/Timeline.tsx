@@ -9,8 +9,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { type Grip, type Nudge, nudge, type Times } from '../../domain/adjust';
 import { minutesInto } from '../../domain/schedule';
-import type { Task } from '../../domain/task';
-import type { Draft } from '../add/AddSheet';
+import type { Draft, Task } from '../../domain/task';
 import { lift, settle, tick } from '../haptics';
 import { TAP_SLOP, type Theme } from '../theme';
 import type { TimeFormat } from '../useTimeFormat';

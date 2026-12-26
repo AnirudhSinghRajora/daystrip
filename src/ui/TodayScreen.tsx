@@ -11,10 +11,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { minutesAhead } from '../domain/layout';
 import { DEFAULT_DURATION, nextFreeStart, startAt } from '../domain/schedule';
-import { TASK_COLORS } from '../domain/task';
+import { type Draft, TASK_COLORS } from '../domain/task';
 import type { NewTask } from '../domain/taskList';
 import { ADD_BUTTON_SIZE, AddButton } from './add/AddButton';
-import { AddSheet, type Draft } from './add/AddSheet';
+import { AddSheet } from './add/AddSheet';
 import { tick } from './haptics';
 import { TodayHeader } from './TodayHeader';
 import { space, useTheme } from './theme';

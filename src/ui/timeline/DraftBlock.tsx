@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import Animated, { FadeOut, ZoomIn } from 'react-native-reanimated';
-import type { Draft } from '../add/AddSheet';
+import type { Draft } from '../../domain/task';
 import { blockColors, type Theme } from '../theme';
 import type { Metrics } from './useMetrics';
 

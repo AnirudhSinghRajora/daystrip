@@ -30,3 +30,6 @@ export interface Task {
   duration: number;
   done: boolean;
 }
+
+/** A task being added, before it has a name. */
+export type Draft = Pick<Task, 'start' | 'duration' | 'color'>;

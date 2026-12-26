@@ -3,7 +3,7 @@ import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { guessIcon } from '../../domain/guessIcon';
 import { fitStart } from '../../domain/schedule';
-import type { TaskColor } from '../../domain/task';
+import type { Draft } from '../../domain/task';
 import type { NewTask } from '../../domain/taskList';
 import { strings } from '../../strings';
 import { tick } from '../haptics';
@@ -16,12 +16,6 @@ import { StartStepper } from './StartStepper';
 import { useSheetMotion } from './useSheetMotion';
 
 const DURATIONS = [15, 30, 45, 60, 90, 120];
-
-export interface Draft {
-  start: number;
-  duration: number;
-  color: TaskColor;
-}
 
 interface Props {
   /** The task being added, or null when the sheet is closed. */
