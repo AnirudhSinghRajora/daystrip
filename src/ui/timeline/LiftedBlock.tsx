@@ -13,8 +13,8 @@ import { SPRING, type Theme } from '../theme';
 import type { TimeFormat } from '../useTimeFormat';
 import { BlockFace } from './BlockFace';
 import { blockBox } from './blockGeometry';
-import { DragTimes } from './DragTimes';
 import { GripMark } from './ResizeHandle';
+import { RulerTimes } from './RulerTimes';
 import type { Metrics } from './useMetrics';
 
 /** A lifted copy that takes over from the block in the timeline. */
@@ -87,7 +87,7 @@ export function LiftedBlock({ task, lane, grip, lifted, metrics, format, theme }
     >
       <Animated.View style={[styles.edge, edge]}>
         <Animated.View style={[styles.row, grip === 'end' ? { bottom: 0 } : { top: 0 }, tall]}>
-          <DragTimes color={task.color} times={task} metrics={metrics} format={format} />
+          <RulerTimes color={task.color} times={task} metrics={metrics} format={format} />
           <Animated.View style={[styles.block, place]}>
             <BlockFace
               task={task}

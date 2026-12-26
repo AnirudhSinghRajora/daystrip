@@ -7,7 +7,7 @@ import { MAX_TEXT_SCALE, type Metrics } from './useMetrics';
 /** Every half hour, leaving out midnight at both ends. */
 const MARKS = Array.from({ length: 47 }, (_, index) => (index + 1) * 30);
 /** Leaves out a label this many minutes from one that would cover it. */
-const CLEARANCE = 14;
+export const CLEARANCE = 14;
 const LABEL_HEIGHT = 20;
 
 interface Props {

@@ -14,8 +14,8 @@ interface Props {
   format: TimeFormat;
 }
 
-/** Exact times on the ruler, at both ends of the dragged task it is placed in. */
-export function DragTimes({ color, times, metrics, format }: Props) {
+/** Exact times on the ruler, at both ends of the row it fills. For a selected or dragged task. */
+export function RulerTimes({ color, times, metrics, format }: Props) {
   const height = HEIGHT * metrics.scale;
   // Short tasks would put one label on top of the other.
   const push = Math.max(height + 2 - times.duration * metrics.perMinute, 0);

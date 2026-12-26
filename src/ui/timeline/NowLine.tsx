@@ -9,12 +9,14 @@ const INDENT = 5;
 
 interface Props {
   now: number;
+  /** Leaves only the line, when a task's own time needs the space. */
+  bare: boolean;
   metrics: Metrics;
   format: TimeFormat;
   theme: Theme;
 }
 
-export function NowLine({ now, metrics, format, theme }: Props) {
+export function NowLine({ now, bare, metrics, format, theme }: Props) {
   return (
     <View
       pointerEvents="none"
@@ -22,7 +24,12 @@ export function NowLine({ now, metrics, format, theme }: Props) {
       accessibilityLabel={strings.now(format.time(now))}
       style={[styles.row, { top: now * metrics.perMinute - HEIGHT / 2, right: metrics.margin }]}
     >
-      <View style={[styles.pill, { width: metrics.gutter - INDENT, backgroundColor: theme.now }]}>
+      <View
+        style={[
+          styles.pill,
+          { width: metrics.gutter - INDENT, backgroundColor: theme.now, opacity: bare ? 0 : 1 },
+        ]}
+      >
         <Text
           numberOfLines={1}
           maxFontSizeMultiplier={MAX_TEXT_SCALE}

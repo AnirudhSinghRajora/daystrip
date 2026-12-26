@@ -23,10 +23,11 @@ import type { TimeFormat } from '../useTimeFormat';
 import { AdjustBar } from './AdjustBar';
 import { Confetti } from './Confetti';
 import { DraftBlock } from './DraftBlock';
-import { HourLabels } from './HourLabels';
+import { CLEARANCE, HourLabels } from './HourLabels';
 import { type Lifted, LiftedBlock } from './LiftedBlock';
 import { NowLine } from './NowLine';
 import { Ribbon } from './Ribbon';
+import { SelectedTimes } from './SelectedTimes';
 import { type BlockControls, TaskBlock } from './TaskBlock';
 import { useBursts } from './useBursts';
 import { useDraftScroll } from './useDraftScroll';
@@ -139,11 +140,10 @@ export function Timeline(props: Props) {
     [scrollY, dragScroll, lifted, fingerY, onSelect, onReschedule, onEdit, onDelete, setEdgeScroll],
   );
 
-  const taken = [
-    ...(isToday ? [passed] : []),
-    ...(dragged ? [dragged.start, dragged.start + dragged.duration] : []),
-  ];
   const selected = arranged.find((task) => task.id === selectedId);
+  const ends = selected ? [selected.start, selected.start + selected.duration] : [];
+  const taken = isToday ? [passed, ...ends] : ends;
+  const nowCovered = ends.some((time) => Math.abs(time - passed) < CLEARANCE);
   const onNudge = (direction: Nudge) => {
     if (!selected) return;
     tick();
@@ -183,7 +183,24 @@ export function Timeline(props: Props) {
           <View style={{ height: metrics.dayHeight }}>
             <HourLabels taken={taken} metrics={metrics} format={format} theme={theme} />
             <Ribbon passed={passed} metrics={metrics} theme={theme} />
-            {isToday && <NowLine now={passed} metrics={metrics} format={format} theme={theme} />}
+            {isToday && (
+              <NowLine
+                now={passed}
+                bare={nowCovered}
+                metrics={metrics}
+                format={format}
+                theme={theme}
+              />
+            )}
+            {selected && (
+              <SelectedTimes
+                key={selected.id}
+                task={selected}
+                lifted={lifted}
+                metrics={metrics}
+                format={format}
+              />
+            )}
             <LayoutAnimationConfig key={date} skipExiting>
               <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, slideStyle]}>
                 {ordered.map((task) => (
