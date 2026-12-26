@@ -3,7 +3,8 @@ import { type Theme, type } from '../theme';
 import type { TimeFormat } from '../useTimeFormat';
 import { MAX_TEXT_SCALE, type Metrics } from './useMetrics';
 
-const HOURS = Array.from({ length: 23 }, (_, index) => index + 1);
+/** Every half hour, leaving out midnight at both ends. */
+const MARKS = Array.from({ length: 47 }, (_, index) => (index + 1) * 30);
 /** Leaves out an hour label that the current-time label would cover. */
 const NOW_CLEARANCE = 14;
 const LABEL_HEIGHT = 20;
@@ -17,7 +18,7 @@ interface Props {
 
 export function HourLabels({ now, metrics, format, theme }: Props) {
   const height = LABEL_HEIGHT * metrics.scale;
-  // Screen readers get the times from each task, so 23 loose labels would be noise.
+  // Screen readers get the times from each task, so loose labels would be noise.
   return (
     <View
       pointerEvents="none"
@@ -25,20 +26,20 @@ export function HourLabels({ now, metrics, format, theme }: Props) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      {HOURS.filter((hour) => Math.abs(hour * 60 - now) >= NOW_CLEARANCE).map((hour) => (
+      {MARKS.filter((mark) => Math.abs(mark - now) >= NOW_CLEARANCE).map((mark) => (
         <View
-          key={hour}
+          key={mark}
           style={[
             styles.label,
-            { top: hour * 60 * metrics.perMinute - height / 2, height, width: metrics.gutter - 9 },
+            { top: mark * metrics.perMinute - height / 2, height, width: metrics.gutter - 9 },
           ]}
         >
           <Text
             numberOfLines={1}
             maxFontSizeMultiplier={MAX_TEXT_SCALE}
-            style={[type.small, { color: theme.muted }]}
+            style={[type.small, mark % 60 !== 0 && styles.half, { color: theme.muted }]}
           >
-            {format.hour(hour)}
+            {mark % 60 === 0 ? format.hour(mark / 60) : format.bare(mark)}
           </Text>
         </View>
       ))}
@@ -47,6 +48,7 @@ export function HourLabels({ now, metrics, format, theme }: Props) {
 }
 
 const styles = StyleSheet.create({
+  half: { fontSize: 11 },
   label: {
     position: 'absolute',
     alignItems: 'flex-end',
