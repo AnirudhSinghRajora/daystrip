@@ -7,6 +7,7 @@ Daystrip is one Expo app written in TypeScript, with no server.
 | `src/domain`         | Tasks, time, layout and repeat rules         | Nothing outside `domain`                   |
 | `src/data` (planned) | Storage, migrations, import and export       | `domain`                                   |
 | `src/ui`             | Screens, components, theme, haptics          | `domain`, and `data` through one interface |
+| `src/strings`        | All text people see, one file per language   | Nothing                                    |
 | `modules` (planned)  | Native code, starting with Android reminders | Nothing above                              |
 
 `npm run lint` fails if `domain` imports React, React Native or Expo.

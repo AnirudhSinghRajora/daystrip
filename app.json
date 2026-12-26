@@ -76,7 +76,9 @@
         }
       ],
       "expo-status-bar",
-      "./plugins/withDebugInternet"
+      "./plugins/withDebugInternet",
+      "expo-sqlite",
+      "expo-localization"
     ]
   }
 }

@@ -15,9 +15,3 @@ export function noonOf(date: LocalDate): Date {
   const [year = 0, month = 1, day = 1] = date.split('-').map(Number);
   return new Date(year, month - 1, day, 12);
 }
-
-/** Real time left until the next day starts. Not always what the clock suggests. */
-export function msUntilTomorrow(now: Date): number {
-  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  return tomorrow.getTime() - now.getTime();
-}

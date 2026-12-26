@@ -1,35 +1,51 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { type LocalDate, noonOf } from '../domain/day';
+import { strings } from '../strings';
 import { space, type Theme, type } from './theme';
+import { formatDuration } from './useTimeFormat';
+
+/** Beyond this, the header would push the timeline off small screens. */
+const MAX_TEXT_SCALE = 1.6;
 
 interface Props {
   date: LocalDate;
+  /** Minutes of unfinished tasks still to come. */
+  ahead: number;
   theme: Theme;
 }
 
-export function TodayHeader({ date, theme }: Props) {
+export function TodayHeader({ date, ahead, theme }: Props) {
   const noon = noonOf(date);
+  const muted = [type.body, { color: theme.muted }];
   return (
     <View style={styles.header}>
-      <Text accessibilityRole="header" style={[type.title, { color: theme.ink }]}>
-        {noon.toLocaleDateString(undefined, { weekday: 'long' })}
-      </Text>
-      <Text style={[type.body, { color: theme.muted }]}>
-        {noon.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}
+      <View style={styles.row}>
+        <Text
+          accessibilityRole="header"
+          maxFontSizeMultiplier={MAX_TEXT_SCALE}
+          style={[type.title, { color: theme.ink }]}
+        >
+          {noon.toLocaleDateString(undefined, { weekday: 'long' })}
+        </Text>
+        <Text maxFontSizeMultiplier={MAX_TEXT_SCALE} style={muted}>
+          {noon.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}
+        </Text>
+      </View>
+      <Text maxFontSizeMultiplier={MAX_TEXT_SCALE} style={muted}>
+        {ahead > 0 ? strings.plannedAhead(formatDuration(ahead)) : strings.nothingAhead}
       </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  header: { paddingHorizontal: space.m, paddingVertical: space.s },
   // Wraps the date onto its own line when large text leaves no room beside the day.
-  header: {
+  row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'baseline',
     justifyContent: 'space-between',
     columnGap: space.m,
-    paddingHorizontal: space.m,
-    paddingVertical: space.s,
   },
 });
