@@ -59,6 +59,9 @@ export const type = {
   label: { fontFamily, fontWeight: '700', fontSize: 11.5, fontVariant: ['tabular-nums'] },
 } satisfies Record<string, TextStyle>;
 
+/** How blocks move: quick, with a slight overshoot. */
+export const SPRING = { mass: 0.7, damping: 19, stiffness: 240 } as const;
+
 /** Without a limit, a quick flick to scroll also counts as a tap. */
 export const TAP_SLOP = 10;
 

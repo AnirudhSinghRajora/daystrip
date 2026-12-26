@@ -5,18 +5,19 @@ import { MAX_TEXT_SCALE, type Metrics } from './useMetrics';
 
 /** Every half hour, leaving out midnight at both ends. */
 const MARKS = Array.from({ length: 47 }, (_, index) => (index + 1) * 30);
-/** Leaves out an hour label that the current-time label would cover. */
-const NOW_CLEARANCE = 14;
+/** Leaves out a label this many minutes from one that would cover it. */
+const CLEARANCE = 14;
 const LABEL_HEIGHT = 20;
 
 interface Props {
-  now: number;
+  /** Times with a label of their own, such as the current time. */
+  taken: number[];
   metrics: Metrics;
   format: TimeFormat;
   theme: Theme;
 }
 
-export function HourLabels({ now, metrics, format, theme }: Props) {
+export function HourLabels({ taken, metrics, format, theme }: Props) {
   const height = LABEL_HEIGHT * metrics.scale;
   // Screen readers get the times from each task, so loose labels would be noise.
   return (
@@ -26,23 +27,25 @@ export function HourLabels({ now, metrics, format, theme }: Props) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      {MARKS.filter((mark) => Math.abs(mark - now) >= NOW_CLEARANCE).map((mark) => (
-        <View
-          key={mark}
-          style={[
-            styles.label,
-            { top: mark * metrics.perMinute - height / 2, height, width: metrics.gutter - 9 },
-          ]}
-        >
-          <Text
-            numberOfLines={1}
-            maxFontSizeMultiplier={MAX_TEXT_SCALE}
-            style={[type.small, mark % 60 !== 0 && styles.half, { color: theme.muted }]}
+      {MARKS.filter((mark) => taken.every((time) => Math.abs(mark - time) >= CLEARANCE)).map(
+        (mark) => (
+          <View
+            key={mark}
+            style={[
+              styles.label,
+              { top: mark * metrics.perMinute - height / 2, height, width: metrics.gutter - 9 },
+            ]}
           >
-            {mark % 60 === 0 ? format.hour(mark / 60) : format.bare(mark)}
-          </Text>
-        </View>
-      ))}
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={MAX_TEXT_SCALE}
+              style={[type.small, mark % 60 !== 0 && styles.half, { color: theme.muted }]}
+            >
+              {mark % 60 === 0 ? format.hour(mark / 60) : format.bare(mark)}
+            </Text>
+          </View>
+        ),
+      )}
     </View>
   );
 }

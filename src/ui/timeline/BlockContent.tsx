@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, type TextStyle, View } from 'react-native';
+import type { Times } from '../../domain/adjust';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
 import { taskIcons } from '../taskIcons';
@@ -12,6 +13,8 @@ const textStyle = { normal: type.block, small: type.blockSmall, tiny: type.label
 
 interface Props {
   task: Task;
+  /** Where the task is now, which differs from the task itself during a drag. */
+  times: Times;
   shape: BlockShape;
   format: TimeFormat;
   scale: number;
@@ -20,8 +23,9 @@ interface Props {
   ring: ReactNode;
 }
 
-export function BlockContent({ task, shape, format, scale, ink, ring }: Props) {
-  const { start, duration, done } = task;
+export function BlockContent({ task, times, shape, format, scale, ink, ring }: Props) {
+  const { start, duration } = times;
+  const { done } = task;
   const Icon = taskIcons[task.icon];
   const icon = shape.icon && (
     <Icon size={(shape.smallRing ? 14 : 20) * scale} color={ink} strokeWidth={2.2} />

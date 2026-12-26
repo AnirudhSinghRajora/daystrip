@@ -1,5 +1,6 @@
 import { useCallback, useReducer } from 'react';
 import { playDone } from '../../modules/sounds';
+import type { Times } from '../domain/adjust';
 import { type NewTask, updateTasks } from '../domain/taskList';
 import { celebrate, settle, tick } from './haptics';
 import { sampleDay } from './sampleDay';
@@ -24,5 +25,9 @@ export function useTasks() {
     dispatch({ type: 'toggleDone', id });
   }, []);
 
-  return { tasks, add, toggleDone };
+  const reschedule = useCallback((id: string, times: Times) => {
+    dispatch({ type: 'reschedule', id, times });
+  }, []);
+
+  return { tasks, add, toggleDone, reschedule };
 }

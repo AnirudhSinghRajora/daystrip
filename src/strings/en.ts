@@ -1,3 +1,4 @@
+import type { Nudge } from '../domain/adjust';
 import type { IconKeywords } from '../domain/guessIcon';
 import type { TaskColor } from '../domain/task';
 
@@ -47,6 +48,18 @@ export const en = {
   close: 'Close',
   earlier: '15 minutes earlier',
   later: '15 minutes later',
+  nudge: {
+    earlier: 'Move 5 minutes earlier',
+    later: 'Move 5 minutes later',
+    shorter: 'Make 5 minutes shorter',
+    longer: 'Make 5 minutes longer',
+  } satisfies Record<Nudge, string>,
+  nudgeShort: {
+    earlier: 'Earlier',
+    later: 'Later',
+    shorter: 'Shorter',
+    longer: 'Longer',
+  } satisfies Record<Nudge, string>,
   colors,
   iconKeywords,
 };

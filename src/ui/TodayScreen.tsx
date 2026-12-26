@@ -34,33 +34,40 @@ export function TodayScreen() {
   const metrics = useMetrics();
   const format = useTimeFormat();
   const { date, minutes: now } = useClock();
-  const { tasks, add, toggleDone } = useTasks();
+  const { tasks, add, toggleDone, reschedule } = useTasks();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
 
   const startDraft = useCallback(
     (start: number) => {
       tick();
       const color = TASK_COLORS[tasks.length % TASK_COLORS.length] ?? 'marigold';
+      setSelectedId(null);
       setDraft({ start, duration: DEFAULT_DURATION, color });
     },
     [tasks.length],
   );
-  const onTapEmpty = useCallback((minute: number) => startDraft(startAt(minute)), [startDraft]);
+  // With a task selected, a tap beside it just lets go of it.
+  const onTapEmpty = useCallback(
+    (minute: number) => (selectedId ? setSelectedId(null) : startDraft(startAt(minute))),
+    [selectedId, startDraft],
+  );
   const closeDraft = useCallback(() => setDraft(null), []);
   const onAdd = (task: NewTask) => {
     add(task);
     closeDraft();
   };
 
-  const adding = draft !== null;
+  const busy = draft !== null || selectedId !== null;
   useEffect(() => {
-    if (!adding) return;
+    if (!busy) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       closeDraft();
+      setSelectedId(null);
       return true;
     });
     return () => back.remove();
-  }, [adding, closeDraft]);
+  }, [busy, closeDraft]);
 
   const buttonBottom = insets.bottom + space.m;
   const { perMinute } = metrics;
@@ -106,21 +113,28 @@ export function TodayScreen() {
       <Timeline
         tasks={tasks}
         draft={draft}
+        selectedId={selectedId}
         now={now}
         metrics={metrics}
         format={format}
         theme={theme}
         bottomInset={buttonBottom + ADD_BUTTON_SIZE + space.m}
+        barBottom={buttonBottom}
         scrollRef={scrollRef}
+        scrollY={scrollY}
         onHeight={onHeight}
         onTapEmpty={onTapEmpty}
         onToggleDone={toggleDone}
+        onSelect={setSelectedId}
+        onReschedule={reschedule}
       />
-      <AddButton
-        bottom={buttonBottom}
-        theme={theme}
-        onPress={() => startDraft(nextFreeStart(tasks, now))}
-      />
+      {!selectedId && (
+        <AddButton
+          bottom={buttonBottom}
+          theme={theme}
+          onPress={() => startDraft(nextFreeStart(tasks, now))}
+        />
+      )}
       <AddSheet
         draft={draft}
         format={format}

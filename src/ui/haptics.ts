@@ -12,6 +12,11 @@ const play = (android: Haptics.AndroidHaptics, ios: () => Promise<void>) => () =
 /** A light tick, for each step passed or option picked. */
 export const tick = play(AndroidHaptics.Segment_Frequent_Tick, () => Haptics.selectionAsync());
 
+/** Picked up, ready to drag. */
+export const lift = play(AndroidHaptics.Long_Press, () =>
+  Haptics.impactAsync(ImpactFeedbackStyle.Medium),
+);
+
 /** Something landed in place. */
 export const settle = play(AndroidHaptics.Gesture_End, () =>
   Haptics.impactAsync(ImpactFeedbackStyle.Soft),
