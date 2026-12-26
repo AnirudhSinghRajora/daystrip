@@ -1,35 +1,40 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { Times } from '../../domain/adjust';
-import { type Theme, type } from '../theme';
+import type { TaskColor } from '../../domain/task';
+import { blockColors, blockInk, type } from '../theme';
 import type { TimeFormat } from '../useTimeFormat';
 import { MAX_TEXT_SCALE, type Metrics } from './useMetrics';
 
 const HEIGHT = 24;
 
 interface Props {
+  color: TaskColor;
   times: Times;
   metrics: Metrics;
   format: TimeFormat;
-  theme: Theme;
 }
 
-/** Exact start and end times on the ruler, while a task is dragged. */
-export function DragTimes({ times, metrics, format, theme }: Props) {
+/** Exact times on the ruler, at both ends of the dragged task it is placed in. */
+export function DragTimes({ color, times, metrics, format }: Props) {
   const height = HEIGHT * metrics.scale;
-  const start = times.start * metrics.perMinute;
   // Short tasks would put one label on top of the other.
-  const end = Math.max(start + times.duration * metrics.perMinute, start + height + 2);
-  const label = (minutes: number, y: number) => (
+  const push = Math.max(height + 2 - times.duration * metrics.perMinute, 0);
+  const label = (minutes: number, edge: { top: number } | { bottom: number }) => (
     <View
       style={[
         styles.pill,
-        { top: y - height / 2, height, width: metrics.gutter - 7, backgroundColor: theme.ink },
+        {
+          ...edge,
+          height,
+          width: metrics.gutter - 7,
+          backgroundColor: blockColors[color],
+        },
       ]}
     >
       <Text
         numberOfLines={1}
         maxFontSizeMultiplier={MAX_TEXT_SCALE}
-        style={[type.label, { color: theme.ribbon }]}
+        style={[type.label, { color: blockInk }]}
       >
         {format.bare(minutes)}
       </Text>
@@ -42,8 +47,8 @@ export function DragTimes({ times, metrics, format, theme }: Props) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      {label(times.start, start)}
-      {label(times.start + times.duration, end)}
+      {label(times.start, { top: -height / 2 })}
+      {label(times.start + times.duration, { bottom: -height / 2 - push })}
     </View>
   );
 }

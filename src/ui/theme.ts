@@ -8,6 +8,8 @@ const light = {
   elapsed: '#D3DCD7',
   tick: '#B4C1BA',
   chip: '#E6EBE8',
+  /** Small panels floating over the timeline. */
+  raised: '#FFFFFF',
   ink: '#10201A',
   muted: '#54655D',
   now: '#D93A14',
@@ -24,6 +26,7 @@ const dark: Theme = {
   elapsed: '#131C18',
   tick: '#3C4C44',
   chip: '#2A3831',
+  raised: '#2A3831',
   ink: '#EAF2EE',
   muted: '#9AACA3',
   now: '#FF6B45',

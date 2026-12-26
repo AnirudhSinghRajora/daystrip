@@ -37,6 +37,14 @@ export function ResizeHandle({ gesture, at, outside, theme }: Props) {
   );
 }
 
+/** Just the look of the grip, for the lifted copy of a block. */
+export function GripMark({ at, theme }: Pick<Props, 'at' | 'theme'>) {
+  const colors = { backgroundColor: theme.ink, borderColor: theme.ribbon };
+  return (
+    <View style={[styles.grip, styles.mark, at === 'top' ? { top: -4 } : { bottom: -5 }, colors]} />
+  );
+}
+
 const styles = StyleSheet.create({
   touch: {
     position: 'absolute',
@@ -46,4 +54,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   grip: { width: 38, height: 9, borderRadius: 5, borderWidth: 2 },
+  mark: { position: 'absolute', alignSelf: 'center' },
 });

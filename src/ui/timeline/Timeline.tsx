@@ -1,10 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
-import Animated, { type AnimatedRef, type SharedValue } from 'react-native-reanimated';
+import Animated, {
+  type AnimatedRef,
+  type SharedValue,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { type Nudge, nudge, type Times } from '../../domain/adjust';
-import { assignLanes } from '../../domain/layout';
+import { type Grip, type Nudge, nudge, type Times } from '../../domain/adjust';
 import { minutesInto } from '../../domain/schedule';
 import type { Task } from '../../domain/task';
 import type { Draft } from '../add/AddSheet';
@@ -14,14 +17,15 @@ import type { TimeFormat } from '../useTimeFormat';
 import { AdjustBar } from './AdjustBar';
 import { Confetti } from './Confetti';
 import { DraftBlock } from './DraftBlock';
-import { DragTimes } from './DragTimes';
 import { HourLabels } from './HourLabels';
+import { type Lifted, LiftedBlock } from './LiftedBlock';
 import { NowLine } from './NowLine';
 import { Ribbon } from './Ribbon';
 import { type DragControls, TaskBlock } from './TaskBlock';
 import { useBursts } from './useBursts';
 import { useDraftScroll } from './useDraftScroll';
 import { useEdgeScroll } from './useEdgeScroll';
+import { useLanes } from './useLanes';
 import type { Metrics } from './useMetrics';
 
 const FULL_WIDTH = { lane: 0, lanes: 1, span: 1 };
@@ -52,7 +56,18 @@ export function Timeline(props: Props) {
   const { selectedId, barBottom, scrollY, onSelect, onReschedule } = props;
   const { onHeight, onTapEmpty, onToggleDone } = props;
   const { perMinute } = metrics;
-  const lanes = useMemo(() => assignLanes(tasks), [tasks]);
+  const [dragged, setDragged] = useState<(Times & { id: string; grip: Grip }) | null>(null);
+  // During a drag, everything makes room as if the task had already landed.
+  const arranged = useMemo(
+    () =>
+      tasks.map((task) =>
+        task.id === dragged?.id
+          ? { ...task, start: dragged.start, duration: dragged.duration }
+          : task,
+      ),
+    [tasks, dragged],
+  );
+  const lanes = useLanes(arranged);
   // Screen readers go through tasks in this order.
   const ordered = useMemo(() => [...tasks].sort((a, b) => a.start - b.start), [tasks]);
 
@@ -63,29 +78,36 @@ export function Timeline(props: Props) {
     scrollRef,
   });
 
-  const [dragged, setDragged] = useState<Times | null>(null);
-  const { fingerY, setEdgeScroll } = useEdgeScroll(
+  const { fingerY, dragScroll, setEdgeScroll } = useEdgeScroll(
     scrollRef,
-    scrollY,
     metrics.dayHeight + bottomInset,
+  );
+  const liftedY = useSharedValue(0);
+  const liftedHeight = useSharedValue(0);
+  const liftedShown = useSharedValue(0);
+  const lifted = useMemo<Lifted>(
+    () => ({ y: liftedY, height: liftedHeight, shown: liftedShown }),
+    [liftedY, liftedHeight, liftedShown],
   );
   const drag = useMemo<DragControls>(
     () => ({
       scrollY,
+      dragScroll,
+      lifted,
       fingerY,
       onSelect: (id) => {
         tick();
         onSelect(id);
       },
-      onGrab: (id, times) => {
+      onGrab: (id, times, grip) => {
         lift();
         onSelect(id);
-        setDragged(times);
+        setDragged({ id, grip, ...times });
         setEdgeScroll(true);
       },
       onStep: (times) => {
         tick();
-        setDragged(times);
+        setDragged((current) => current && { ...current, ...times });
       },
       onRelease: (id, times) => {
         settle();
@@ -94,11 +116,11 @@ export function Timeline(props: Props) {
         onReschedule(id, times);
       },
     }),
-    [scrollY, fingerY, onSelect, onReschedule, setEdgeScroll],
+    [scrollY, dragScroll, lifted, fingerY, onSelect, onReschedule, setEdgeScroll],
   );
 
   const taken = dragged ? [now, dragged.start, dragged.start + dragged.duration] : [now];
-  const selected = tasks.find((task) => task.id === selectedId);
+  const selected = arranged.find((task) => task.id === selectedId);
   const onNudge = (direction: Nudge) => {
     if (!selected) return;
     tick();
@@ -123,7 +145,7 @@ export function Timeline(props: Props) {
   });
 
   return (
-    <>
+    <View style={styles.fill}>
       <Animated.ScrollView
         ref={scrollRef}
         showsVerticalScrollIndicator={false}
@@ -153,16 +175,28 @@ export function Timeline(props: Props) {
               />
             ))}
             {draft && <DraftBlock draft={draft} metrics={metrics} theme={theme} />}
-            {dragged && (
-              <DragTimes times={dragged} metrics={metrics} format={format} theme={theme} />
-            )}
             {bursts.map(({ id, x, y }) => (
               <Confetti key={id} id={id} x={x} y={y} onEnd={endBurst} />
             ))}
           </View>
         </GestureDetector>
       </Animated.ScrollView>
-      {selected && !dragged && <AdjustBar bottom={barBottom} theme={theme} onNudge={onNudge} />}
-    </>
+      {dragged && selected && (
+        <LiftedBlock
+          task={selected}
+          lane={lanes.get(selected.id) ?? FULL_WIDTH}
+          grip={dragged.grip}
+          lifted={lifted}
+          metrics={metrics}
+          format={format}
+          theme={theme}
+        />
+      )}
+      {selected && !dragged && (
+        <AdjustBar color={selected.color} bottom={barBottom} theme={theme} onNudge={onNudge} />
+      )}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({ fill: { flex: 1 } });

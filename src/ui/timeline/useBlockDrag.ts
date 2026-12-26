@@ -10,6 +10,9 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 import { dragFreely, dragInSteps, type Grip, type Times } from '../../domain/adjust';
 import { SPRING, TAP_SLOP } from '../theme';
+import { MIN_HEIGHT } from './blockGeometry';
+import type { Lifted } from './LiftedBlock';
+import type { Metrics } from './useMetrics';
 
 const LONG_PRESS_MS = 220;
 
@@ -21,13 +24,15 @@ interface Box {
 interface Options {
   times: Times;
   box: Box;
-  perMinute: number;
-  minHeight: number;
+  metrics: Metrics;
+  lifted: Lifted;
   selected: boolean;
   scrollY: SharedValue<number>;
+  /** The scroll position while dragging. See useEdgeScroll. */
+  dragScroll: SharedValue<number>;
   fingerY: SharedValue<number>;
   onTap: () => void;
-  onGrab: () => void;
+  onGrab: (grip: Grip) => void;
   /** Runs each time the drag reaches a new step. */
   onStep: (times: Times) => void;
   onRelease: (times: Times) => void;
@@ -38,9 +43,10 @@ interface Options {
  * hears only about each five-minute step.
  */
 export function useBlockDrag(options: Options) {
-  const { times, box, perMinute, minHeight, selected, scrollY, fingerY } = options;
+  const { times, box, metrics, lifted, selected, scrollY, dragScroll, fingerY } = options;
   const { onTap, onGrab, onStep, onRelease } = options;
   const { start, duration } = times;
+  const { perMinute } = metrics;
 
   // In minutes. Between steps while a finger is down, on one otherwise.
   const from = useSharedValue(start);
@@ -67,12 +73,16 @@ export function useBlockDrag(options: Options) {
 
   useAnimatedReaction(
     // Counts scrolling too, so the block stays under a still finger near the edge.
-    () => (grip.value ? (moved.value + scrollY.value - scrollAtGrab.value) / perMinute : null),
+    () => (grip.value ? (moved.value + dragScroll.value - scrollAtGrab.value) / perMinute : null),
     (minutes) => {
       if (minutes === null || !grip.value) return;
       const free = dragFreely(origin.value, grip.value, minutes);
       from.value = free.start;
       length.value = free.duration;
+      const height = Math.max(free.duration * perMinute, MIN_HEIGHT) - 2;
+      const top = free.start * perMinute - dragScroll.value;
+      lifted.y.value = grip.value === 'end' ? top + height : top;
+      lifted.height.value = height;
       const next = dragInSteps(origin.value, grip.value, minutes);
       if (next.start === landing.value.start && next.duration === landing.value.duration) return;
       landing.value = next;
@@ -85,12 +95,13 @@ export function useBlockDrag(options: Options) {
       'worklet';
       origin.value = { start, duration };
       landing.value = { start, duration };
+      dragScroll.value = scrollY.value;
       scrollAtGrab.value = scrollY.value;
       moved.value = 0;
       fingerY.value = event.absoluteY;
       grip.value = part;
       lift.value = withSpring(1, SPRING);
-      scheduleOnRN(onGrab);
+      scheduleOnRN(onGrab, part);
     },
     onUpdate: (event: { translationY: number; absoluteY: number }) => {
       'worklet';
@@ -101,6 +112,8 @@ export function useBlockDrag(options: Options) {
       'worklet';
       if (!grip.value) return;
       grip.value = null;
+      fingerY.value = -1;
+      lifted.shown.value = 0;
       lift.value = withSpring(0, SPRING);
       from.value = withSpring(landing.value.start, SPRING);
       length.value = withSpring(landing.value.duration, SPRING);
@@ -147,6 +160,7 @@ export function useBlockDrag(options: Options) {
 
   // Position and size are kept apart, so moving a block doesn't lay it out again.
   const place = useAnimatedStyle(() => ({
+    opacity: grip.value && lifted.shown.value ? 0 : 1,
     zIndex: grip.value || lift.value > 0.01 ? 20 : selected ? 10 : 1,
     transform: [
       { translateX: left.value },
@@ -156,7 +170,7 @@ export function useBlockDrag(options: Options) {
   }));
   const size = useAnimatedStyle(() => ({
     width: width.value,
-    height: Math.max(length.value * perMinute, minHeight) - 2,
+    height: Math.max(length.value * perMinute, MIN_HEIGHT) - 2,
   }));
 
   return { body, startHandle, endHandle, place, size };
