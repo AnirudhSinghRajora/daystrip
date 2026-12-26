@@ -10,3 +10,16 @@ Daystrip shows your day as a timeline of coloured blocks, where a block's height
 - [Architecture](docs/ARCHITECTURE.md): how the code is organised
 - [Decisions](docs/decisions/): why big choices were made
 - [Publishing](docs/PUBLISHING.md): what each store needs, and when we'll do it
+
+## Building it
+
+You need Node 22.18 or later, JDK 17 and the Android SDK, with `JAVA_HOME` and `ANDROID_HOME` set.
+
+```bash
+npm ci
+npm run check
+npx expo prebuild --platform android
+cd android && ./gradlew :app:assembleRelease
+```
+
+The APK is written to `android/app/build/outputs/apk/release/`. It's signed with a debug key, so it's only for testing. If your computer has 16 GB of memory or less, add `--max-workers=4`.
