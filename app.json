@@ -7,11 +7,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.example.daystrip",
+      "bundleIdentifier": "io.github.anirudhsinghrajora.daystrip",
       "supportsTablet": true
     },
     "android": {
-      "package": "com.example.daystrip",
+      "package": "io.github.anirudhsinghrajora.daystrip",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
