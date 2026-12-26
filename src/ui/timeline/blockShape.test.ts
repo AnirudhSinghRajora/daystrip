@@ -13,17 +13,18 @@ test('a full-width task keeps everything on one line', () => {
     smallRing: false,
     titleLines: 1,
     range: true,
-    length: true,
+    length: 'beside',
   });
   assert.equal(blockShape(324, 46).range, false);
-  assert.equal(blockShape(324, 46).length, true);
+  assert.equal(blockShape(324, 46).length, 'beside');
 });
 
 test('narrow tasks give the title the full width', () => {
   const third = blockShape(104, HOUR);
   assert.equal(third.layout, 'stack');
   assert.equal(third.titleLines, 2);
-  assert.equal(third.length, true);
+  assert.equal(third.length, 'below');
+  assert.equal(blockShape(158, 62).length, 'beside');
 });
 
 test('short narrow tasks drop the icon before the title', () => {

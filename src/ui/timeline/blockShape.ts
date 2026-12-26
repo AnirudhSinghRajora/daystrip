@@ -7,8 +7,8 @@ export interface BlockShape {
   titleLines: number;
   /** Start and end time, on a line below the title. */
   range: boolean;
-  /** How long it takes. The ruler already shows when it starts. */
-  length: boolean;
+  /** Where to say how long it takes: beside the ring, or below the title. */
+  length: 'beside' | 'below' | null;
 }
 
 /** Line heights for each text size. */
@@ -34,7 +34,7 @@ export function blockShape(width: number, height: number): BlockShape {
       smallRing: height < 30,
       titleLines: 1,
       range: height >= 58,
-      length: width >= 240,
+      length: width >= 240 ? 'beside' : null,
     };
   }
 
@@ -52,12 +52,13 @@ export function blockShape(width: number, height: number): BlockShape {
       smallRing,
       titleLines,
       range: false,
-      length: false,
+      length: null,
     };
   }
 
-  const length = !compact && height >= header + line * 2 + DETAIL + PADDING;
-  const room = height - header - PADDING - (length ? DETAIL : 0);
+  const beside = width >= 130;
+  const below = !beside && !compact && height >= header + line * 2 + DETAIL + PADDING;
+  const room = height - header - PADDING - (below ? DETAIL : 0);
   return {
     layout: 'stack',
     icon: width >= 50,
@@ -65,6 +66,6 @@ export function blockShape(width: number, height: number): BlockShape {
     smallRing: compact,
     titleLines: Math.min(4, Math.max(1, Math.floor(room / line))),
     range: false,
-    length,
+    length: beside ? 'beside' : below ? 'below' : null,
   };
 }

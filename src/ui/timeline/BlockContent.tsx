@@ -52,10 +52,13 @@ export function BlockContent({ task, shape, format, scale, ink, ring }: Props) {
       <View style={[styles.stack, shape.smallRing && styles.compact]}>
         <View style={[styles.header, shape.smallRing && styles.compactHeader]}>
           {icon || <View />}
-          {ring}
+          <View style={styles.end}>
+            {shape.length === 'beside' && length}
+            {ring}
+          </View>
         </View>
         {title}
-        {length}
+        {shape.length === 'below' && length}
       </View>
     );
   }
@@ -80,15 +83,16 @@ const styles = StyleSheet.create({
   top: { alignItems: 'flex-start', paddingTop: 10 },
   middle: { alignItems: 'center' },
   text: { flex: 1 },
-  stack: { flex: 1, paddingHorizontal: 9, paddingTop: 9 },
+  stack: { flex: 1, paddingHorizontal: 9, paddingTop: 8 },
   compact: { paddingHorizontal: 6, paddingTop: 6 },
   compactHeader: { marginBottom: 3 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 4,
+    marginBottom: 2,
   },
+  end: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   struck: { textDecorationLine: 'line-through' },
   detail: { opacity: 0.8 },
   // Lines it up with the middle of the ring.
