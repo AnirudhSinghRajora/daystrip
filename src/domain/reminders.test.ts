@@ -13,6 +13,7 @@ const lunch: Task = {
   duration: 45,
   done: false,
   remind: 0,
+  routine: null,
 };
 const date = '2026-12-26';
 const times = (task: Task) => remindersFor(date, [task]).map(({ at, until }) => [at, until]);

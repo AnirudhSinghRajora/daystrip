@@ -1,3 +1,5 @@
+import type { LocalDate } from './day';
+
 export const TASK_COLORS = ['marigold', 'coral', 'sky', 'moss', 'rose', 'lagoon'] as const;
 export type TaskColor = (typeof TASK_COLORS)[number];
 
@@ -31,6 +33,8 @@ export interface Task {
   done: boolean;
   /** Minutes before the start for an early reminder, 0 for only at the start, null for none. */
   remind: number | null;
+  /** The routine that made it, and the day it was made for. It may have moved since. */
+  routine: { id: string; date: LocalDate } | null;
 }
 
 /** A task being added, before it has a name. */

@@ -1,4 +1,5 @@
-import { type LocalDate, noonOf } from '../domain/day';
+import { addDays, type LocalDate, noonOf } from '../domain/day';
+import type { Weekday } from '../domain/routine';
 
 // Creating a formatter is slow, so each is made once.
 const formatter = (options: Intl.DateTimeFormatOptions) => {
@@ -16,3 +17,7 @@ export const dayAndMonth = formatter({ day: 'numeric', month: 'long' });
 export const dateShort = formatter({ weekday: 'short', day: 'numeric', month: 'short' });
 /** Saturday, 26 December */
 export const dateFull = formatter({ weekday: 'long', day: 'numeric', month: 'long' });
+
+const SUNDAY = '2026-12-27';
+export const weekdayName = (day: Weekday) => weekday(addDays(SUNDAY, day));
+export const weekdayNameShort = (day: Weekday) => weekdayShort(addDays(SUNDAY, day));

@@ -1,5 +1,6 @@
+import Repeat from 'lucide-react-native/icons/repeat';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, type TextStyle, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import type { Times } from '../../domain/adjust';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
@@ -39,17 +40,21 @@ export function BlockContent({ task, times, shape, format, scale, ink, ring }: P
       {task.title}
     </Text>
   );
-  const small = (text: string, style?: TextStyle) => (
+  const small = (text: string) => (
     <Text
       numberOfLines={1}
       maxFontSizeMultiplier={MAX_TEXT_SCALE}
-      style={[type.small, styles.detail, { color: ink }, style]}
+      style={[type.small, styles.detail, { color: ink }]}
     >
       {text}
     </Text>
   );
-  const length =
-    shape.length && small(formatDuration(duration), shape.range ? styles.beside : undefined);
+  const length = shape.length && (
+    <View style={[styles.length, shape.range && styles.beside]}>
+      {task.routine && <Repeat size={12 * scale} color={ink} strokeWidth={2.4} opacity={0.8} />}
+      {small(formatDuration(duration))}
+    </View>
+  );
 
   if (shape.layout === 'stack') {
     return (
@@ -99,6 +104,7 @@ const styles = StyleSheet.create({
   end: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   struck: { textDecorationLine: 'line-through' },
   detail: { opacity: 0.8 },
+  length: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   // Lines it up with the middle of the ring.
   beside: { marginTop: 4 },
 });

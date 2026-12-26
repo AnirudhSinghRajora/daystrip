@@ -5,17 +5,15 @@ import type { TaskStore } from '../data';
 import type { LocalDate } from '../domain/day';
 import { DEFAULT_DURATION, nextFreeStart, startAt } from '../domain/schedule';
 import { type Draft, TASK_COLORS, type Task } from '../domain/task';
-import type { NewTask } from '../domain/taskList';
 import { DAY_MINUTES } from '../domain/time';
-import { strings } from '../strings';
 import { DayHeader } from './DayHeader';
 import { DayStrip } from './DayStrip';
-import { dateShort } from './dates';
 import { settle, tick } from './haptics';
 import { RemindersSheet } from './reminders/RemindersSheet';
 import { useReminders } from './reminders/useReminders';
+import { DeleteSheet } from './routines/DeleteSheet';
 import { ADD_BUTTON_SIZE, AddButton } from './sheet/AddButton';
-import { TaskSheet } from './sheet/TaskSheet';
+import { type TaskChange, TaskSheet } from './sheet/TaskSheet';
 import { space, useTheme } from './theme';
 import { DayBar } from './timeline/DayBar';
 import { Timeline } from './timeline/Timeline';
@@ -42,19 +40,17 @@ export function DayScreen({ store }: { store: TaskStore }) {
   const passed = isToday ? now : date < today ? DAY_MINUTES : 0;
   const reminders = useReminders(store, format);
   const [showReminders, setShowReminders] = useState(false);
-  const {
-    tasks: saved,
-    add,
-    toggleDone,
-    edit,
-    remove,
-    moveTo,
-    ...undo
-  } = useTasks(store, date, reminders.sync);
-  const { departure } = undo;
+  const day = useTasks(store, date, reminders.sync);
+  const { tasks: saved, toggleDone, edit, remove, removeFollowing, notice } = day;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [editing, setEditing] = useState<Task | null>(null);
+  /** A repeating task, while asking how much of it to delete. */
+  const [deleting, setDeleting] = useState<Task | null>(null);
+  const savedRepeat = useMemo(
+    () => (editing?.routine && store.routine(editing.routine.id, date)?.repeat) || null,
+    [editing, store, date],
+  );
   // While a task is open in the sheet, the day already shows it with the changes.
   const tasks = useMemo(
     () =>
@@ -87,26 +83,30 @@ export function DayScreen({ store }: { store: TaskStore }) {
   }, []);
   const onDelete = useCallback(
     (task: Task) => {
+      tick();
+      const { routine } = task;
+      // A day that was moved, or outlived its rule, has no following days to ask about.
+      if (routine?.date === date && store.routine(routine.id, date)) return setDeleting(task);
       setSelectedId(null);
       remove(task);
     },
-    [remove],
+    [date, remove, store],
   );
   const closeSheet = useCallback(() => {
     setDraft(null);
     setEditing(null);
   }, []);
-  const onSubmit = (task: NewTask, day: LocalDate) => {
-    if (editing) {
-      if (day === date) {
-        settle();
-        edit(editing.id, task);
-      } else {
-        moveTo(editing.id, task, day);
-      }
-      setSelectedId(null);
+  const onSubmit = ({ task, day: to, repeat, following }: TaskChange) => {
+    setSelectedId(null);
+    if (!editing) {
+      day.add(task, repeat);
+    } else if (to !== date) {
+      day.moveTo(editing, task, to);
+    } else if (following) {
+      day.editFollowing(editing, task, repeat);
     } else {
-      add(task);
+      settle();
+      edit(editing.id, task);
     }
     closeSheet();
     if (task.remind !== null) reminders.ask();
@@ -124,17 +124,18 @@ export function DayScreen({ store }: { store: TaskStore }) {
     ),
   );
 
-  const busy = draft !== null || selectedId !== null || showReminders;
+  const busy = draft !== null || selectedId !== null || showReminders || deleting !== null;
   useEffect(() => {
     if (!busy) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (showReminders) setShowReminders(false);
+      else if (deleting) setDeleting(null);
       else if (draft) closeSheet();
       else setSelectedId(null);
       return true;
     });
     return () => back.remove();
-  }, [busy, draft, showReminders, closeSheet]);
+  }, [busy, draft, deleting, showReminders, closeSheet]);
 
   const buttonBottom = insets.bottom + space.m;
   const { scrollRef, scrollY, visibleFrom, visibleTo, onHeight, onTravel } = useDayScroll(
@@ -201,24 +202,21 @@ export function DayScreen({ store }: { store: TaskStore }) {
           onPress={() => startDraft(nextFreeStart(tasks, isToday ? now : MORNING))}
         />
       )}
-      {departure && !busy && (
+      {notice && !busy && (
         <UndoBar
-          key={departure.task.id}
-          message={
-            departure.to
-              ? strings.moved(dateShort(departure.to))
-              : strings.deleted(departure.task.title)
-          }
+          key={notice.key}
+          message={notice.message}
           bottom={buttonBottom}
           right={ADD_BUTTON_SIZE + space.m + space.s}
           theme={theme}
-          onUndo={undo.undoDeparture}
-          onExpire={undo.forgetDeparture}
+          onUndo={notice.undo}
+          onExpire={day.dismissNotice}
         />
       )}
       <TaskSheet
         draft={draft}
         editing={editing}
+        savedRepeat={savedRepeat}
         date={date}
         today={today}
         format={format}
@@ -228,6 +226,18 @@ export function DayScreen({ store }: { store: TaskStore }) {
         onChange={setDraft}
         onSubmit={onSubmit}
         onClose={closeSheet}
+      />
+      <DeleteSheet
+        task={deleting}
+        theme={theme}
+        bottomInset={insets.bottom}
+        onDelete={(task, following) => {
+          setDeleting(null);
+          setSelectedId(null);
+          if (following) removeFollowing(task);
+          else remove(task);
+        }}
+        onClose={() => setDeleting(null)}
       />
       {reminders.status && (
         <RemindersSheet

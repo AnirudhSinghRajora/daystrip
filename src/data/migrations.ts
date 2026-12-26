@@ -19,6 +19,31 @@ export const migrations: readonly string[] = [
   CREATE INDEX tasks_by_date ON tasks (date);`,
   // Minutes before the start for an early reminder, 0 for only at the start, NULL for none.
   'ALTER TABLE tasks ADD COLUMN remind INTEGER DEFAULT 0 CHECK (remind >= 0);',
+  // A routine is a rule, not a row for every day. Each one repeats every so many days or on
+  // chosen weekdays, one bit each with Sunday lowest. An exception is a day the rule leaves
+  // out, because that day's task was deleted or saved as a task of its own.
+  `CREATE TABLE routines (
+    id TEXT PRIMARY KEY NOT NULL,
+    title TEXT NOT NULL,
+    icon TEXT NOT NULL,
+    color TEXT NOT NULL,
+    start INTEGER NOT NULL,
+    duration INTEGER NOT NULL,
+    remind INTEGER CHECK (remind >= 0),
+    every INTEGER CHECK (every > 0),
+    weekdays INTEGER CHECK (weekdays BETWEEN 1 AND 127),
+    first_date TEXT NOT NULL,
+    last_date TEXT,
+    CHECK ((every IS NULL) <> (weekdays IS NULL))
+  ) STRICT;
+  CREATE TABLE routine_exceptions (
+    routine_id TEXT NOT NULL,
+    date TEXT NOT NULL,
+    PRIMARY KEY (routine_id, date)
+  ) STRICT;
+  ALTER TABLE tasks ADD COLUMN routine_id TEXT;
+  ALTER TABLE tasks ADD COLUMN routine_date TEXT;
+  CREATE INDEX tasks_by_routine ON tasks (routine_id);`,
 ];
 
 /** Brings a new or older database up to date. Each step fully happens or not at all. */

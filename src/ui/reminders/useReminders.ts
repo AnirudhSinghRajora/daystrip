@@ -10,6 +10,14 @@ import { askPermission } from './askPermission';
 
 const text = strings.reminders;
 
+/**
+ * How far ahead the phone knows about repeating tasks. It starts over each time the
+ * app opens, so they only run out if nobody opens it for this long.
+ */
+const ROUTINE_DAYS = 60;
+/** Keeps a very full plan quick to hand over. */
+const MOST_REMINDERS = 400;
+
 /** Null where this phone can't have reminders yet. */
 const readStatus = (): ReminderStatus | null => nativeReminders?.status() ?? null;
 
@@ -20,17 +28,20 @@ export function useReminders(store: TaskStore, format: TimeFormat) {
   const sync = useCallback(() => {
     if (!nativeReminders) return;
     // From yesterday, because a task can run past midnight.
-    const days = store.daysFrom(addDays(toLocalDate(new Date()), -1));
-    const reminders = [...days].flatMap(([date, tasks]) =>
-      remindersFor(date, tasks).map(({ minutesBefore, ...reminder }) => {
+    const today = toLocalDate(new Date());
+    const days = store.daysFrom(addDays(today, -1), addDays(today, ROUTINE_DAYS));
+    const reminders = [...days]
+      .flatMap(([date, tasks]) => remindersFor(date, tasks))
+      .sort((a, b) => (a.date === b.date ? a.at - b.at : a.date < b.date ? -1 : 1))
+      .slice(0, MOST_REMINDERS)
+      .map(({ minutesBefore, ...reminder }) => {
         const start = format.time(reminder.at + minutesBefore);
         const body =
           minutesBefore > 0
             ? text.startsAt(start)
             : strings.timeRange(start, format.time(reminder.until));
         return { ...reminder, body };
-      }),
-    );
+      });
     nativeReminders.set(JSON.stringify(reminders), text.channel).catch(console.error);
   }, [store, format]);
 

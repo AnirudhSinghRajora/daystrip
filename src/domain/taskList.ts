@@ -1,6 +1,6 @@
 import type { Task } from './task';
 
-export type NewTask = Omit<Task, 'id' | 'done'>;
+export type NewTask = Omit<Task, 'id' | 'done' | 'routine'>;
 
 export type TaskAction =
   | { type: 'add'; id: string; task: NewTask }
@@ -12,7 +12,7 @@ export type TaskAction =
 export function updateTasks(tasks: readonly Task[], action: TaskAction): readonly Task[] {
   switch (action.type) {
     case 'add':
-      return [...tasks, { ...action.task, id: action.id, done: false }];
+      return [...tasks, { ...action.task, id: action.id, done: false, routine: null }];
     case 'edit':
       return tasks.map((task) => (task.id === action.id ? { ...task, ...action.changes } : task));
     case 'remove':

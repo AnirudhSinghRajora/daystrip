@@ -3,19 +3,20 @@ import { Alert } from 'react-native';
 import { playDone } from '../../modules/sounds';
 import type { TaskStore } from '../data';
 import type { LocalDate } from '../domain/day';
+import { nextDay, type Repeat, type Routine } from '../domain/routine';
 import type { Task } from '../domain/task';
 import { type NewTask, type TaskAction, updateTasks } from '../domain/taskList';
 import { strings } from '../strings';
+import { dateShort } from './dates';
 import { celebrate, settle, tick } from './haptics';
 
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
-/** A task that was deleted, or moved to another day. */
-interface Departure {
-  /** As it was before. */
-  task: Task;
-  from: LocalDate;
-  to: LocalDate | null;
+/** Says what just happened, with a way back for a few seconds. */
+export interface Notice {
+  key: string;
+  message: string;
+  undo: () => void;
 }
 
 /** Says so if a change can't be saved. */
@@ -65,12 +66,49 @@ export function useTasks(store: TaskStore, date: LocalDate, onSaved: () => void)
     [store, save],
   );
 
-  const add = useCallback(
-    (task: NewTask) => {
-      settle();
-      change({ type: 'add', id: newId(), task });
+  /** For changes that reach beyond this day, or that a routine has to work out. */
+  const reload = useCallback(() => {
+    const { date } = latest.current;
+    latest.current = { date, tasks: store.tasksOn(date) };
+    setDay(latest.current);
+  }, [store]);
+
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const dismissNotice = useCallback(() => setNotice(null), []);
+  /** Any day can be on screen by the time something is undone, so it is loaded again. */
+  const offerUndo = useCallback(
+    (message: string, undo: () => void) => {
+      const back = () => {
+        settle();
+        setNotice(null);
+        save(undo);
+        reload();
+      };
+      setNotice({ key: newId(), message, undo: back });
     },
-    [change],
+    [save, reload],
+  );
+
+  /** Says when a new rule starts, if that isn't today's screen, or it would seem lost. */
+  const sayStart = useCallback(
+    (routine: Routine, undo: () => void) => {
+      const first = nextDay(routine, routine.from);
+      if (first && first !== routine.from) offerUndo(strings.startsOn(dateShort(first)), undo);
+    },
+    [offerUndo],
+  );
+
+  const add = useCallback(
+    (task: NewTask, repeat: Repeat | null) => {
+      settle();
+      if (!repeat) return change({ type: 'add', id: newId(), task });
+      const { date } = latest.current;
+      const routine = { ...task, id: newId(), repeat, from: date, until: null };
+      save(() => store.addRoutine(routine));
+      reload();
+      sayStart(routine, () => store.endRoutine(routine.id, date, null));
+    },
+    [change, save, reload, sayStart, store],
   );
 
   const toggleDone = useCallback(
@@ -91,51 +129,88 @@ export function useTasks(store: TaskStore, date: LocalDate, onSaved: () => void)
     [change],
   );
 
-  /** The last task that left this day, for as long as it can still be brought back. */
-  const [departure, setDeparture] = useState<Departure | null>(null);
+  /** Changes a task and every one after it. Without `repeat`, this one is the last. */
+  const editFollowing = useCallback(
+    (task: Task, changes: NewTask, repeat: Repeat | null) => {
+      settle();
+      const { date } = latest.current;
+      const old = task.routine && store.routine(task.routine.id, date);
+      const next = repeat && {
+        ...changes,
+        id: newId(),
+        repeat,
+        from: date,
+        until: old?.until ?? null,
+      };
+      save(() => {
+        const undoRule = old ? store.endRoutine(old.id, date, next) : null;
+        if (!old && next) store.addRoutine(next);
+        // The rule makes this day's task again, unless it is done or no longer repeats.
+        if (task.done || !next) {
+          store.save(date, [{ ...task, ...changes, routine: next && { id: next.id, date } }]);
+        } else if (!old) {
+          store.remove([task]);
+        }
+        if (!next) return;
+        sayStart(next, () => {
+          if (undoRule) return undoRule();
+          store.endRoutine(next.id, date, null);
+          store.save(date, [task]);
+        });
+      });
+      reload();
+    },
+    [save, reload, sayStart, store],
+  );
+
   const remove = useCallback(
     (task: Task) => {
       settle();
-      setDeparture({ task, from: latest.current.date, to: null });
-      change({ type: 'remove', id: task.id });
-    },
-    [change],
-  );
-  const moveTo = useCallback(
-    (id: string, changes: NewTask, to: LocalDate) => {
-      const { date: from, tasks } = latest.current;
-      const task = tasks.find((item) => item.id === id);
-      if (!task) return;
-      settle();
-      setDeparture({ task, from, to });
-      latest.current = { date: from, tasks: updateTasks(tasks, { type: 'remove', id }) };
-      setDay(latest.current);
-      save(() => store.save(to, [{ ...task, ...changes }]));
-    },
-    [store, save],
-  );
-  const forgetDeparture = useCallback(() => setDeparture(null), []);
-  const undoDeparture = useCallback(() => {
-    if (!departure) return;
-    settle();
-    setDeparture(null);
-    save(() => {
-      store.save(departure.from, [departure.task]);
-      // Any day can be on screen by now, including the one the task was moved to.
       const { date } = latest.current;
-      setDay({ date, tasks: store.tasksOn(date) });
-    });
-  }, [departure, store, save]);
+      change({ type: 'remove', id: task.id });
+      offerUndo(strings.deleted(task.title), () => store.save(date, [task]));
+    },
+    [change, offerUndo, store],
+  );
+
+  /** Deletes a repeating task from this day on. */
+  const removeFollowing = useCallback(
+    (task: Task) => {
+      const { routine } = task;
+      if (!routine) return remove(task);
+      settle();
+      save(() => {
+        const undo = store.endRoutine(routine.id, routine.date, null);
+        // Finished tasks stay, but this one was asked for by name.
+        if (task.done) store.remove([task]);
+        offerUndo(strings.repeat.deletedFollowing(task.title), undo);
+      });
+      reload();
+    },
+    [remove, save, reload, offerUndo, store],
+  );
+
+  const moveTo = useCallback(
+    (task: Task, changes: NewTask, to: LocalDate) => {
+      settle();
+      const { date } = latest.current;
+      save(() => store.save(to, [{ ...task, ...changes }]));
+      reload();
+      offerUndo(strings.moved(dateShort(to)), () => store.save(date, [task]));
+    },
+    [save, reload, offerUndo, store],
+  );
 
   return {
     tasks: day.tasks,
     add,
     toggleDone,
     edit,
+    editFollowing,
     remove,
+    removeFollowing,
     moveTo,
-    departure,
-    undoDeparture,
-    forgetDeparture,
+    notice,
+    dismissNotice,
   };
 }

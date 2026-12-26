@@ -15,6 +15,7 @@ const lunch: Task = {
   duration: 45,
   done: false,
   remind: 0,
+  routine: null,
 };
 
 test('completing a task can be undone and leaves the others alone', () => {
@@ -38,8 +39,8 @@ test('deleting a task leaves the others', () => {
 });
 
 test('a new task starts unfinished', () => {
-  const { id, done, ...task } = lunch;
-  assert.deepEqual(updateTasks([], { type: 'add', id, task }), [{ ...lunch, done }]);
+  const { id, done, routine, ...task } = lunch;
+  assert.deepEqual(updateTasks([], { type: 'add', id, task }), [{ ...lunch, done, routine }]);
 });
 
 test('guesses icons from whole words only', () => {

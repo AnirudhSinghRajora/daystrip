@@ -31,6 +31,7 @@ If Google Play turns down `USE_EXACT_ALARM`, use `SCHEDULE_EXACT_ALARM` on every
 
 ## Known limits
 
+- Repeating tasks have reminders for the next 60 days, and at most 400 reminders are handed over. Opening the app starts both over, so they only run out if it stays closed for that long.
 - Force-stopping an app in Android's settings removes its alarms until it is opened again. No app can avoid that.
 - Xiaomi and some others stop background apps beyond what Android does. We can't read their settings, so the reminders panel explains them and has a test button.
 - With Autostart at its default on a Xiaomi 2311DRK48I (Android 16), the phone blocked `SystemReceiver` after an app update. The alarms survived the update. A restart clears them, so there they would stay lost until the app is opened. Not yet tried with a real restart, or with Autostart on.

@@ -18,6 +18,7 @@ const lunch: Task = {
   duration: 45,
   done: false,
   remind: 0,
+  routine: null,
 };
 const today = '2026-12-26';
 
@@ -84,7 +85,7 @@ test('finds every day from a date on', () => {
   store.save('2027-01-02', [{ ...lunch, id: 'c' }]);
   store.save(today, [late, early]);
   assert.deepEqual(
-    [...store.daysFrom(today)],
+    [...store.daysFrom(today, today)],
     [
       [today, [early, late]],
       ['2027-01-02', [{ ...lunch, id: 'c' }]],

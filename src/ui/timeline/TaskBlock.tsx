@@ -115,7 +115,10 @@ export const TaskBlock = memo(function TaskBlock(props: Props) {
         exiting={FadeOut.duration(160)}
         accessible
         accessibilityRole="checkbox"
-        accessibilityLabel={strings.taskSummary(task.title, range, formatDuration(duration))}
+        accessibilityLabel={
+          strings.taskSummary(task.title, range, formatDuration(duration)) +
+          (task.routine ? `, ${strings.repeat.spoken}` : '')
+        }
         accessibilityState={{ checked: done, selected }}
         accessibilityActions={[
           { name: 'activate', label: done ? strings.markNotDone : strings.markDone },
