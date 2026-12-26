@@ -20,7 +20,7 @@ import { HourLabels } from './HourLabels';
 import { type Lifted, LiftedBlock } from './LiftedBlock';
 import { NowLine } from './NowLine';
 import { Ribbon } from './Ribbon';
-import { type DragControls, TaskBlock } from './TaskBlock';
+import { type BlockControls, TaskBlock } from './TaskBlock';
 import { useBursts } from './useBursts';
 import { useDraftScroll } from './useDraftScroll';
 import { useEdgeScroll } from './useEdgeScroll';
@@ -31,7 +31,10 @@ const FULL_WIDTH = { lane: 0, lanes: 1, span: 1 };
 
 interface Props {
   tasks: readonly Task[];
+  /** A task being added. It isn't in `tasks` yet. */
   draft: Draft | null;
+  /** Start of the task open in the sheet, which has to stay in view above it. */
+  openStart: number | undefined;
   selectedId: string | null;
   now: number;
   metrics: Metrics;
@@ -48,11 +51,13 @@ interface Props {
   onToggleDone: (id: string, wasDone: boolean) => void;
   onSelect: (id: string | null) => void;
   onReschedule: (id: string, times: Times) => void;
+  onEdit: (task: Task) => void;
+  onDelete: (task: Task) => void;
 }
 
 export function Timeline(props: Props) {
-  const { tasks, draft, now, metrics, format, theme, bottomInset, scrollRef } = props;
-  const { selectedId, barBottom, scrollY, onSelect, onReschedule } = props;
+  const { tasks, draft, openStart, now, metrics, format, theme, bottomInset, scrollRef } = props;
+  const { selectedId, barBottom, scrollY, onSelect, onReschedule, onEdit, onDelete } = props;
   const { onHeight, onTapEmpty, onToggleDone } = props;
   const { perMinute } = metrics;
   const [dragged, setDragged] = useState<(Times & { id: string; grip: Grip }) | null>(null);
@@ -71,7 +76,7 @@ export function Timeline(props: Props) {
   const ordered = useMemo(() => [...tasks].sort((a, b) => a.start - b.start), [tasks]);
 
   const { paddingBottom, onViewport } = useDraftScroll({
-    start: draft?.start,
+    start: openStart,
     metrics,
     bottomInset,
     scrollRef,
@@ -88,7 +93,7 @@ export function Timeline(props: Props) {
     () => ({ y: liftedY, height: liftedHeight, shown: liftedShown }),
     [liftedY, liftedHeight, liftedShown],
   );
-  const drag = useMemo<DragControls>(
+  const drag = useMemo<BlockControls>(
     () => ({
       scrollY,
       dragScroll,
@@ -114,8 +119,10 @@ export function Timeline(props: Props) {
         setDragged(null);
         onReschedule(id, times);
       },
+      onEdit,
+      onDelete,
     }),
-    [scrollY, dragScroll, lifted, fingerY, onSelect, onReschedule, setEdgeScroll],
+    [scrollY, dragScroll, lifted, fingerY, onSelect, onReschedule, onEdit, onDelete, setEdgeScroll],
   );
 
   const taken = dragged ? [now, dragged.start, dragged.start + dragged.duration] : [now];
@@ -191,8 +198,15 @@ export function Timeline(props: Props) {
           theme={theme}
         />
       )}
-      {selected && !dragged && (
-        <AdjustBar color={selected.color} bottom={barBottom} theme={theme} onNudge={onNudge} />
+      {selected && !dragged && openStart === undefined && (
+        <AdjustBar
+          color={selected.color}
+          bottom={barBottom}
+          theme={theme}
+          onNudge={onNudge}
+          onEdit={() => onEdit(selected)}
+          onDelete={() => onDelete(selected)}
+        />
       )}
     </View>
   );

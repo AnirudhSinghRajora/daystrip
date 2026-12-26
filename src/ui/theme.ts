@@ -68,4 +68,7 @@ export const SPRING = { mass: 0.7, damping: 19, stiffness: 240 } as const;
 /** Without a limit, a quick flick to scroll also counts as a tap. */
 export const TAP_SLOP = 10;
 
+/** Six short buttons fit side by side up to this text size. Beyond it, use two rows. */
+export const ONE_ROW_TEXT = 1.1;
+
 export const space = { s: 8, m: 16 } as const;

@@ -23,10 +23,20 @@ test('completing a task can be undone and leaves the others alone', () => {
   assert.deepEqual(updateTasks(once, { type: 'toggleDone', id: 'a' }), [lunch, other]);
 });
 
-test('rescheduling changes only the times', () => {
-  const times = { start: 800, duration: 20 };
-  const moved = updateTasks([lunch], { type: 'reschedule', id: 'a', times });
-  assert.deepEqual(moved, [{ ...lunch, ...times }]);
+test('editing changes only what was edited', () => {
+  const done = { ...lunch, done: true };
+  const changes = { start: 800, duration: 20, title: 'Late lunch' };
+  assert.deepEqual(updateTasks([done], { type: 'edit', id: 'a', changes }), [
+    { ...done, ...changes },
+  ]);
+});
+
+test('a deleted task comes back exactly as it was', () => {
+  const other = { ...lunch, id: 'b' };
+  const done = { ...lunch, done: true };
+  const without = updateTasks([done, other], { type: 'remove', id: 'a' });
+  assert.deepEqual(without, [other]);
+  assert.deepEqual(updateTasks(without, { type: 'restore', task: done }), [other, done]);
 });
 
 test('a new task starts unfinished', () => {

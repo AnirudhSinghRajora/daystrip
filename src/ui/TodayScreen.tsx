@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import type Animated from 'react-native-reanimated';
 import {
@@ -12,15 +12,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TaskStore } from '../data';
 import { minutesAhead } from '../domain/layout';
 import { DEFAULT_DURATION, nextFreeStart, startAt } from '../domain/schedule';
-import { type Draft, TASK_COLORS } from '../domain/task';
+import { type Draft, TASK_COLORS, type Task } from '../domain/task';
 import type { NewTask } from '../domain/taskList';
-import { ADD_BUTTON_SIZE, AddButton } from './add/AddButton';
-import { AddSheet } from './add/AddSheet';
-import { tick } from './haptics';
+import { settle, tick } from './haptics';
+import { ADD_BUTTON_SIZE, AddButton } from './sheet/AddButton';
+import { TaskSheet } from './sheet/TaskSheet';
 import { TodayHeader } from './TodayHeader';
 import { space, useTheme } from './theme';
 import { DayBar } from './timeline/DayBar';
 import { Timeline } from './timeline/Timeline';
+import { UndoBar } from './timeline/UndoBar';
 import { useMetrics } from './timeline/useMetrics';
 import { useClock } from './useClock';
 import { useTasks } from './useTasks';
@@ -35,9 +36,18 @@ export function TodayScreen({ store }: { store: TaskStore }) {
   const metrics = useMetrics();
   const format = useTimeFormat();
   const { date, minutes: now } = useClock();
-  const { tasks, add, toggleDone, reschedule } = useTasks(store, date);
+  const { tasks: saved, add, toggleDone, edit, remove, ...undo } = useTasks(store, date);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [editing, setEditing] = useState<Task | null>(null);
+  // While a task is open in the sheet, the day already shows it with the changes.
+  const tasks = useMemo(
+    () =>
+      editing && draft
+        ? saved.map((task) => (task.id === editing.id ? { ...task, ...draft } : task))
+        : saved,
+    [saved, editing, draft],
+  );
 
   const startDraft = useCallback(
     (start: number) => {
@@ -53,22 +63,45 @@ export function TodayScreen({ store }: { store: TaskStore }) {
     (minute: number) => (selectedId ? setSelectedId(null) : startDraft(startAt(minute))),
     [selectedId, startDraft],
   );
-  const closeDraft = useCallback(() => setDraft(null), []);
-  const onAdd = (task: NewTask) => {
-    add(task);
-    closeDraft();
+  const onEdit = useCallback((task: Task) => {
+    tick();
+    const { start, duration, color } = task;
+    setSelectedId(task.id);
+    setEditing(task);
+    setDraft({ start, duration, color });
+  }, []);
+  const onDelete = useCallback(
+    (task: Task) => {
+      setSelectedId(null);
+      remove(task);
+    },
+    [remove],
+  );
+  const closeSheet = useCallback(() => {
+    setDraft(null);
+    setEditing(null);
+  }, []);
+  const onSubmit = (task: NewTask) => {
+    if (editing) {
+      settle();
+      edit(editing.id, task);
+      setSelectedId(null);
+    } else {
+      add(task);
+    }
+    closeSheet();
   };
 
   const busy = draft !== null || selectedId !== null;
   useEffect(() => {
     if (!busy) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      closeDraft();
-      setSelectedId(null);
+      if (draft) closeSheet();
+      else setSelectedId(null);
       return true;
     });
     return () => back.remove();
-  }, [busy, closeDraft]);
+  }, [busy, draft, closeSheet]);
 
   const buttonBottom = insets.bottom + space.m;
   const { perMinute } = metrics;
@@ -118,7 +151,8 @@ export function TodayScreen({ store }: { store: TaskStore }) {
       </View>
       <Timeline
         tasks={tasks}
-        draft={draft}
+        draft={editing ? null : draft}
+        openStart={draft?.start}
         selectedId={selectedId}
         now={now}
         metrics={metrics}
@@ -132,7 +166,9 @@ export function TodayScreen({ store }: { store: TaskStore }) {
         onTapEmpty={onTapEmpty}
         onToggleDone={toggleDone}
         onSelect={setSelectedId}
-        onReschedule={reschedule}
+        onReschedule={edit}
+        onEdit={onEdit}
+        onDelete={onDelete}
       />
       {!selectedId && (
         <AddButton
@@ -141,14 +177,26 @@ export function TodayScreen({ store }: { store: TaskStore }) {
           onPress={() => startDraft(nextFreeStart(tasks, now))}
         />
       )}
-      <AddSheet
+      {undo.deleted && !busy && (
+        <UndoBar
+          key={undo.deleted.id}
+          task={undo.deleted}
+          bottom={buttonBottom}
+          right={ADD_BUTTON_SIZE + space.m + space.s}
+          theme={theme}
+          onUndo={undo.undoRemove}
+          onExpire={undo.forgetDeleted}
+        />
+      )}
+      <TaskSheet
         draft={draft}
+        editing={editing}
         format={format}
         theme={theme}
         bottomInset={insets.bottom}
         onChange={setDraft}
-        onAdd={onAdd}
-        onClose={closeDraft}
+        onSubmit={onSubmit}
+        onClose={closeSheet}
       />
     </View>
   );

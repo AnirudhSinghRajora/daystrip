@@ -160,7 +160,6 @@ export function useBlockDrag(options: Options) {
 
   // Position and size are kept apart, so moving a block doesn't lay it out again.
   const place = useAnimatedStyle(() => ({
-    opacity: grip.value && lifted.shown.value ? 0 : 1,
     zIndex: grip.value || lift.value > 0.01 ? 20 : selected ? 10 : 1,
     transform: [
       { translateX: left.value },
@@ -173,5 +172,10 @@ export function useBlockDrag(options: Options) {
     height: Math.max(length.value * perMinute, MIN_HEIGHT) - 2,
   }));
 
-  return { body, startHandle, endHandle, place, size };
+  // Gives way to the lifted copy.
+  const hidden = useAnimatedStyle(() => ({
+    opacity: grip.value && lifted.shown.value ? 0 : 1,
+  }));
+
+  return { body, startHandle, endHandle, place, size, hidden };
 }

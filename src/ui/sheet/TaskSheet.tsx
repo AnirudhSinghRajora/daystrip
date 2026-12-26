@@ -3,7 +3,7 @@ import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { guessIcon } from '../../domain/guessIcon';
 import { fitStart } from '../../domain/schedule';
-import type { Draft } from '../../domain/task';
+import type { Draft, Task } from '../../domain/task';
 import type { NewTask } from '../../domain/taskList';
 import { strings } from '../../strings';
 import { tick } from '../haptics';
@@ -16,36 +16,41 @@ import { StartStepper } from './StartStepper';
 import { useSheetMotion } from './useSheetMotion';
 
 const DURATIONS = [15, 30, 45, 60, 90, 120];
+const CLOSED = { draft: { start: 0, duration: 30, color: 'marigold' }, editing: null } as const;
 
 interface Props {
-  /** The task being added, or null when the sheet is closed. */
+  /** What is being added or changed, or null when the sheet is closed. */
   draft: Draft | null;
+  /** The saved task being changed, or null when adding one. */
+  editing: Task | null;
   format: TimeFormat;
   theme: Theme;
   bottomInset: number;
   onChange: (draft: Draft) => void;
-  onAdd: (task: NewTask) => void;
+  onSubmit: (task: NewTask) => void;
   onClose: () => void;
 }
 
-export function AddSheet({ draft, format, theme, bottomInset, onChange, onAdd, onClose }: Props) {
+/** Adds a task, or changes one that is already in the day. */
+export function TaskSheet(props: Props) {
+  const { draft, editing, format, theme, bottomInset, onChange, onSubmit, onClose } = props;
   const open = draft !== null;
-  const motion = useSheetMotion(open, bottomInset);
+  // Adding starts with a name. Changing is often about something else.
+  const typing = open && editing === null;
+  const motion = useSheetMotion(open, typing, bottomInset);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [title, setTitle] = useState('');
 
-  // Keeps showing the last draft while the sheet slides away.
-  const [shown, setShown] = useState<Draft>({ start: 0, duration: 30, color: 'marigold' });
-  if (draft && draft !== shown) setShown(draft);
+  // Keeps showing the last task while the sheet slides away.
+  const [last, setLast] = useState<{ draft: Draft; editing: Task | null }>(CLOSED);
+  if (draft && (draft !== last.draft || editing !== last.editing)) setLast({ draft, editing });
+  const { draft: shown, editing: original } = last;
 
   useEffect(() => {
-    if (open) {
-      setTitle('');
-      input.current?.focus();
-    } else {
-      Keyboard.dismiss();
-    }
-  }, [open]);
+    if (!open) return Keyboard.dismiss();
+    setTitle(editing?.title ?? '');
+    if (!editing) input.current?.focus();
+  }, [open, editing]);
 
   const change = (part: Partial<Draft>) => {
     tick();
@@ -53,11 +58,18 @@ export function AddSheet({ draft, format, theme, bottomInset, onChange, onAdd, o
     onChange({ ...next, start: fitStart(next.start, next.duration) });
   };
 
-  const icon = guessIcon(title, strings.iconKeywords);
-  const Icon = taskIcons[icon];
   const name = title.trim();
+  const guess = guessIcon(name, strings.iconKeywords);
+  // A new name only changes the icon if it clearly suggests another one.
+  const keepIcon = original && (name === original.title || guess === 'circle');
+  const icon = keepIcon ? original.icon : guess;
+  const Icon = taskIcons[icon];
+  // A task stretched by hand can have any length, so that joins the usual ones.
+  const durations = original
+    ? [...new Set([...DURATIONS, original.duration])].sort((a, b) => a - b)
+    : DURATIONS;
   const submit = () => {
-    if (name) onAdd({ ...shown, title: name, icon });
+    if (name) onSubmit({ ...shown, title: name, icon });
   };
 
   return (
@@ -87,6 +99,7 @@ export function AddSheet({ draft, format, theme, bottomInset, onChange, onAdd, o
             ref={input}
             value={title}
             onChangeText={setTitle}
+            onFocus={motion.expectKeyboard}
             onSubmitEditing={submit}
             submitBehavior="submit"
             returnKeyType="done"
@@ -107,7 +120,7 @@ export function AddSheet({ draft, format, theme, bottomInset, onChange, onAdd, o
           <ColorPicker selected={shown.color} onSelect={(color) => change({ color })} />
         </View>
         <OptionRow
-          options={DURATIONS}
+          options={durations}
           selected={shown.duration}
           label={formatDuration}
           theme={theme}
@@ -121,7 +134,7 @@ export function AddSheet({ draft, format, theme, bottomInset, onChange, onAdd, o
           style={[styles.add, { backgroundColor: name ? theme.now : theme.chip }]}
         >
           <Text style={[type.block, { color: name ? theme.onNow : theme.muted }]}>
-            {strings.addToDay}
+            {original ? strings.save : strings.addToDay}
           </Text>
         </Pressable>
         <View style={[styles.below, { backgroundColor: theme.ribbon }]} />

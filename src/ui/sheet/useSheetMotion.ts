@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import {
@@ -7,6 +7,7 @@ import {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
+  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 
@@ -15,14 +16,17 @@ const PADDING = 16;
 /** Close enough for the first time. After that the real height is known. */
 const TYPICAL_KEYBOARD = 0.4;
 
+/** Settle down if no keyboard comes, such as with a hardware one. */
+const giveUp = () => withDelay(1500, withTiming(0, { duration: 200 }));
+
 /**
- * Slides a sheet up together with the keyboard.
+ * Slides a sheet up, together with the keyboard if it opens for `typing`.
  *
  * Some phones (seen on Xiaomi, Android 16) say nothing about the keyboard until it
  * is fully open, so a sheet that only follows it gets covered first. This one rises
  * straight to where the keyboard is expected to end, then follows the real thing.
  */
-export function useSheetMotion(open: boolean, bottomInset: number) {
+export function useSheetMotion(open: boolean, typing: boolean, bottomInset: number) {
   const keyboard = useReanimatedKeyboardAnimation();
   const { height: screen } = useWindowDimensions();
   const shown = useSharedValue(0);
@@ -32,14 +36,15 @@ export function useSheetMotion(open: boolean, bottomInset: number) {
   useEffect(() => {
     if (open) {
       shown.value = withTiming(1, { duration: 300, easing: Easing.out(Easing.cubic) });
-      expecting.value = 1;
-      // Settle down if no keyboard comes, such as with a hardware one.
-      expecting.value = withDelay(1500, withTiming(0, { duration: 200 }));
+      if (typing) {
+        expecting.value = 1;
+        expecting.value = giveUp();
+      }
     } else {
       shown.value = withTiming(0, { duration: 220, easing: Easing.in(Easing.quad) });
       expecting.value = withTiming(0, { duration: 220 });
     }
-  }, [open, shown, expecting]);
+  }, [open, typing, shown, expecting]);
 
   useAnimatedReaction(
     () => (keyboard.progress.value === 1 ? -keyboard.height.value : 0),
@@ -58,5 +63,11 @@ export function useSheetMotion(open: boolean, bottomInset: number) {
   });
   const backdrop = useAnimatedStyle(() => ({ opacity: shown.value * 0.32 }));
 
-  return { sheet, backdrop };
+  /** For when the keyboard is about to open and the sheet is already up. */
+  const expectKeyboard = useCallback(() => {
+    if (shown.value < 1) return;
+    expecting.value = withSequence(withTiming(1, { duration: 250 }), giveUp());
+  }, [shown, expecting]);
+
+  return { sheet, backdrop, expectKeyboard };
 }

@@ -7,6 +7,7 @@ export interface TaskStore {
   tasksOn(date: LocalDate): readonly Task[];
   /** Adds each task to the day, or updates it if it is already saved. */
   save(date: LocalDate, tasks: readonly Task[]): void;
+  remove(tasks: readonly Task[]): void;
 }
 
 /** A value this version doesn't know becomes the first choice, so the task still shows. */
@@ -41,6 +42,10 @@ export function createTaskStore(db: Database): TaskStore {
             [id, date, title, icon, color, start, duration, done ? 1 : 0],
           );
         }
+      }),
+    remove: (tasks) =>
+      inTransaction(db, () => {
+        for (const { id } of tasks) db.run('DELETE FROM tasks WHERE id = ?', [id]);
       }),
   };
 }

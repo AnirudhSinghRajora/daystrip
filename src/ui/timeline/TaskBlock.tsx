@@ -1,7 +1,7 @@
 import { memo, useState } from 'react';
 import { type AccessibilityActionEvent, AccessibilityInfo, StyleSheet } from 'react-native';
 import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
-import Animated, { type SharedValue } from 'react-native-reanimated';
+import Animated, { FadeOut, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { type Grip, type Nudge, nudge, type Times } from '../../domain/adjust';
 import type { Lane } from '../../domain/layout';
@@ -19,7 +19,7 @@ import type { Metrics } from './useMetrics';
 const NUDGES: Nudge[] = ['earlier', 'later', 'shorter', 'longer'];
 
 /** Shared by every block. Has to stay the same object, or they would all redraw. */
-export interface DragControls {
+export interface BlockControls {
   scrollY: SharedValue<number>;
   dragScroll: SharedValue<number>;
   lifted: Lifted;
@@ -29,6 +29,8 @@ export interface DragControls {
   onGrab: (id: string, times: Times, grip: Grip) => void;
   onStep: (times: Times) => void;
   onRelease: (id: string, times: Times) => void;
+  onEdit: (task: Task) => void;
+  onDelete: (task: Task) => void;
 }
 
 interface Props {
@@ -40,7 +42,7 @@ interface Props {
   metrics: Metrics;
   format: TimeFormat;
   theme: Theme;
-  drag: DragControls;
+  drag: BlockControls;
   /** Also gets the middle of the ring, as a place on the timeline. */
   onToggleDone: (task: Task, x: number, y: number) => void;
 }
@@ -55,7 +57,7 @@ export const TaskBlock = memo(function TaskBlock(props: Props) {
   const { left, width } = blockBox(lane, metrics);
   const { height, shape, ringSize } = blockGeometry({ start, duration }, width, metrics);
 
-  const { body, startHandle, endHandle, place, size } = useBlockDrag({
+  const { body, startHandle, endHandle, place, size, hidden } = useBlockDrag({
     times: { start: task.start, duration: task.duration },
     box: { left, width },
     metrics,
@@ -96,6 +98,8 @@ export const TaskBlock = memo(function TaskBlock(props: Props) {
 
   const range = strings.timeRange(format.time(start), format.time(start + duration));
   const onAction = ({ nativeEvent }: AccessibilityActionEvent) => {
+    if (nativeEvent.actionName === 'edit') return drag.onEdit(task);
+    if (nativeEvent.actionName === 'delete') return drag.onDelete(task);
     const direction = NUDGES.find((name) => name === nativeEvent.actionName);
     if (!direction) return toggle();
     const next = nudge({ start, duration }, direction);
@@ -108,34 +112,39 @@ export const TaskBlock = memo(function TaskBlock(props: Props) {
   return (
     <GestureDetector gesture={body}>
       <Animated.View
+        exiting={FadeOut.duration(160)}
         accessible
         accessibilityRole="checkbox"
         accessibilityLabel={strings.taskSummary(task.title, range, formatDuration(duration))}
         accessibilityState={{ checked: done, selected }}
         accessibilityActions={[
           { name: 'activate', label: done ? strings.markNotDone : strings.markDone },
+          { name: 'edit', label: strings.edit },
           ...NUDGES.map((name) => ({ name, label: strings.nudge[name] })),
+          { name: 'delete', label: strings.delete },
         ]}
         onAccessibilityAction={onAction}
         style={[styles.block, place, size]}
       >
-        <BlockFace
-          task={task}
-          times={{ start, duration }}
-          width={width}
-          elapsed={live ? 0 : elapsed}
-          outlined={selected}
-          metrics={metrics}
-          format={format}
-          theme={theme}
-          check={check}
-        />
-        {selected && (
-          <>
-            <ResizeHandle gesture={startHandle} at="top" outside={height < 56} theme={theme} />
-            <ResizeHandle gesture={endHandle} at="bottom" outside={height < 56} theme={theme} />
-          </>
-        )}
+        <Animated.View style={[StyleSheet.absoluteFill, hidden]}>
+          <BlockFace
+            task={task}
+            times={{ start, duration }}
+            width={width}
+            elapsed={live ? 0 : elapsed}
+            outlined={selected}
+            metrics={metrics}
+            format={format}
+            theme={theme}
+            check={check}
+          />
+          {selected && (
+            <>
+              <ResizeHandle gesture={startHandle} at="top" outside={height < 56} theme={theme} />
+              <ResizeHandle gesture={endHandle} at="bottom" outside={height < 56} theme={theme} />
+            </>
+          )}
+        </Animated.View>
       </Animated.View>
     </GestureDetector>
   );

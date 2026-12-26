@@ -52,6 +52,14 @@ test('saving a task again updates it', () => {
   assert.deepEqual(store.tasksOn(today), [changed]);
 });
 
+test('removing a task leaves the others', () => {
+  const { store } = openStore();
+  const other = { ...lunch, id: 'b' };
+  store.save(today, [lunch, other]);
+  store.remove([lunch]);
+  assert.deepEqual(store.tasksOn(today), [other]);
+});
+
 test('each day has its own tasks', () => {
   const { store } = openStore();
   store.save(today, [lunch]);

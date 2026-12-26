@@ -1,5 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { type Theme, type } from '../theme';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ONE_ROW_TEXT, type Theme, type } from '../theme';
 
 interface Props<T> {
   options: readonly T[];
@@ -11,6 +11,10 @@ interface Props<T> {
 
 export function OptionRow<T extends number | string>(props: Props<T>) {
   const { options, selected, label, theme, onSelect } = props;
+  const { fontScale } = useWindowDimensions();
+  // Two even rows when one is too tight, so no option is left stretched on its own.
+  const oneRow = options.length <= 6 && fontScale <= ONE_ROW_TEXT;
+  const minWidth = oneRow ? 48 : (`${100 / Math.ceil(options.length / 2) - 3}%` as const);
   return (
     <View style={styles.row} accessibilityRole="radiogroup">
       {options.map((option) => {
@@ -21,7 +25,7 @@ export function OptionRow<T extends number | string>(props: Props<T>) {
             onPress={() => onSelect(option)}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
-            style={[styles.option, { backgroundColor: on ? theme.ink : theme.chip }]}
+            style={[styles.option, { minWidth, backgroundColor: on ? theme.ink : theme.chip }]}
           >
             <Text
               maxFontSizeMultiplier={1.4}
@@ -37,11 +41,9 @@ export function OptionRow<T extends number | string>(props: Props<T>) {
 }
 
 const styles = StyleSheet.create({
-  // Wraps to a second line when large text needs the room.
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   option: {
     flexGrow: 1,
-    minWidth: 48,
     height: 46,
     paddingHorizontal: 6,
     borderRadius: 13,
