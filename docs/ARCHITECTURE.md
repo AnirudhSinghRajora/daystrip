@@ -18,5 +18,6 @@ Daystrip is one Expo app written in TypeScript, with no server.
 - **Changes show first, then save.** `useTasks` applies a change with `updateTasks` and saves the tasks that differ. There is one path, so a new kind of change can't forget to save.
 - **Stored data is upgraded in steps.** To change the format, add a step to `src/data/migrations.ts` with a test. See [decision 2](decisions/0002-sqlite-storage.md).
 - **Routines are rules.** A routine is stored as a rule plus exceptions by date, not as endless rows.
+- **The ruler stays, tasks move.** Changing the day slides only the tasks, because the hours are the same every day. The next day is loaded while the current one leaves.
 - **Drags run on the UI thread.** React state changes when a finger lifts, or when a snapped value changes, not on every frame.
 - **No internet access.** The release app can't go online, because `app.json` blocks the permission. Development builds get it back from `plugins/withDebugInternet.js`, to load code from your computer. The optional AI feature will need this decision revisited.

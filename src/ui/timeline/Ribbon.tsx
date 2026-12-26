@@ -1,5 +1,6 @@
-import { memo } from 'react';
+import { memo, useLayoutEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import type { Theme } from '../theme';
 import type { Metrics } from './useMetrics';
 
@@ -24,13 +25,22 @@ const Ticks = memo(function Ticks({ metrics, theme }: { metrics: Metrics; theme:
 });
 
 interface Props {
-  now: number;
+  /** Minutes of the day that have gone by. */
+  passed: number;
   metrics: Metrics;
   theme: Theme;
 }
 
 /** The day as one strip, marked like a ruler. The part that has passed is shaded. */
-export function Ribbon({ now, metrics, theme }: Props) {
+export function Ribbon({ passed, metrics, theme }: Props) {
+  const shaded = useSharedValue(passed);
+  useLayoutEffect(() => {
+    shaded.value = withTiming(passed, { duration: 260 });
+  }, [passed, shaded]);
+  const { dayHeight, perMinute } = metrics;
+  const shade = useAnimatedStyle(() => ({
+    transform: [{ translateY: shaded.value * perMinute - dayHeight }],
+  }));
   return (
     <View
       pointerEvents="none"
@@ -39,12 +49,7 @@ export function Ribbon({ now, metrics, theme }: Props) {
         { left: metrics.gutter, right: metrics.margin, backgroundColor: theme.ribbon },
       ]}
     >
-      <View
-        style={[
-          styles.elapsed,
-          { height: now * metrics.perMinute, backgroundColor: theme.elapsed },
-        ]}
-      />
+      <Animated.View style={[styles.elapsed, { backgroundColor: theme.elapsed }, shade]} />
       <Ticks metrics={metrics} theme={theme} />
     </View>
   );
@@ -52,6 +57,6 @@ export function Ribbon({ now, metrics, theme }: Props) {
 
 const styles = StyleSheet.create({
   ribbon: { position: 'absolute', top: 0, bottom: 0, borderRadius: RADIUS, overflow: 'hidden' },
-  elapsed: { position: 'absolute', left: 0, right: 0, top: 0 },
+  elapsed: { position: 'absolute', inset: 0 },
   tick: { position: 'absolute', left: 0, height: 1.5, borderRadius: 1 },
 });

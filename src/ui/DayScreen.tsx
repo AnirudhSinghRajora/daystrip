@@ -10,32 +10,41 @@ import {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TaskStore } from '../data';
-import { minutesAhead } from '../domain/layout';
+import type { LocalDate } from '../domain/day';
 import { DEFAULT_DURATION, nextFreeStart, startAt } from '../domain/schedule';
 import { type Draft, TASK_COLORS, type Task } from '../domain/task';
 import type { NewTask } from '../domain/taskList';
+import { DAY_MINUTES } from '../domain/time';
+import { DayHeader } from './DayHeader';
+import { DayStrip } from './DayStrip';
 import { settle, tick } from './haptics';
 import { ADD_BUTTON_SIZE, AddButton } from './sheet/AddButton';
 import { TaskSheet } from './sheet/TaskSheet';
-import { TodayHeader } from './TodayHeader';
 import { space, useTheme } from './theme';
 import { DayBar } from './timeline/DayBar';
 import { Timeline } from './timeline/Timeline';
 import { UndoBar } from './timeline/UndoBar';
+import { useDaySlide } from './timeline/useDaySlide';
 import { useMetrics } from './timeline/useMetrics';
 import { useClock } from './useClock';
 import { useTasks } from './useTasks';
 import { useTimeFormat } from './useTimeFormat';
+import { useViewedDay } from './useViewedDay';
 
 /** Where the current time sits on screen when the app opens, from the top. */
 const NOW_POSITION = 0.33;
+/** Where the add button starts looking for free time on any day but today. */
+const MORNING = 9 * 60;
 
-export function TodayScreen({ store }: { store: TaskStore }) {
+export function DayScreen({ store }: { store: TaskStore }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const metrics = useMetrics();
   const format = useTimeFormat();
-  const { date, minutes: now } = useClock();
+  const { date: today, minutes: now } = useClock();
+  const { date, show } = useViewedDay(today);
+  const isToday = date === today;
+  const passed = isToday ? now : date < today ? DAY_MINUTES : 0;
   const { tasks: saved, add, toggleDone, edit, remove, ...undo } = useTasks(store, date);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -92,6 +101,18 @@ export function TodayScreen({ store }: { store: TaskStore }) {
     closeSheet();
   };
 
+  const { swipe, slideStyle, goTo } = useDaySlide(
+    date,
+    useCallback(
+      (next: LocalDate) => {
+        tick();
+        setSelectedId(null);
+        show(next);
+      },
+      [show],
+    ),
+  );
+
   const busy = draft !== null || selectedId !== null;
   useEffect(() => {
     if (!busy) return;
@@ -133,16 +154,20 @@ export function TodayScreen({ store }: { store: TaskStore }) {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top }]}>
-      <TodayHeader
+      <DayHeader
         date={date}
-        empty={tasks.length === 0}
-        ahead={minutesAhead(tasks, now)}
+        tasks={tasks}
+        passed={passed}
+        isToday={isToday}
         theme={theme}
+        onToday={() => goTo(today)}
       />
+      <DayStrip date={date} today={today} theme={theme} onPick={goTo} />
       <View style={styles.bar}>
         <DayBar
           tasks={tasks}
-          now={now}
+          passed={passed}
+          isToday={isToday}
           theme={theme}
           visibleFrom={visibleFrom}
           visibleTo={visibleTo}
@@ -154,7 +179,11 @@ export function TodayScreen({ store }: { store: TaskStore }) {
         draft={editing ? null : draft}
         openStart={draft?.start}
         selectedId={selectedId}
-        now={now}
+        date={date}
+        passed={passed}
+        isToday={isToday}
+        swipe={swipe}
+        slideStyle={slideStyle}
         metrics={metrics}
         format={format}
         theme={theme}
@@ -174,7 +203,7 @@ export function TodayScreen({ store }: { store: TaskStore }) {
         <AddButton
           bottom={buttonBottom}
           theme={theme}
-          onPress={() => startDraft(nextFreeStart(tasks, now))}
+          onPress={() => startDraft(nextFreeStart(tasks, isToday ? now : MORNING))}
         />
       )}
       {undo.deleted && !busy && (

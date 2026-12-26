@@ -34,9 +34,13 @@ export const en = {
     [hours > 0 && `${hours}h`, (minutes > 0 || hours === 0) && `${minutes}m`]
       .filter(Boolean)
       .join(' '),
-  plannedAhead: (duration: string) => `${duration} planned ahead`,
+  plannedAhead: (duration: string, isToday: boolean) =>
+    isToday ? `${duration} planned ahead` : `${duration} planned`,
+  doneCount: (count: number) => (count > 0 ? `${count} done` : 'This day has passed'),
+  backToToday: 'Back to today',
   nothingAhead: 'Nothing left to do today',
   emptyDay: 'Tap a time to plan something',
+  emptyPast: 'Nothing was planned',
   notSaved: {
     title: 'That change isn’t saved',
     body: 'You can see it now, but it may be gone next time. Check that your phone has free space, then make the change again.',

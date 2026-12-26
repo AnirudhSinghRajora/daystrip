@@ -14,7 +14,9 @@ import { blockColors, type Theme } from '../theme';
 
 interface Props {
   tasks: readonly Task[];
-  now: number;
+  /** Minutes of the day that have gone by. */
+  passed: number;
+  isToday: boolean;
   theme: Theme;
   /** The part of the day on screen, in minutes. */
   visibleFrom: SharedValue<number>;
@@ -25,7 +27,7 @@ interface Props {
 
 /** The whole day at a glance. The frame marks what's on screen. Drag it to travel. */
 export const DayBar = memo(function DayBar(props: Props) {
-  const { tasks, now, theme, visibleFrom, visibleTo, onTravel } = props;
+  const { tasks, passed, isToday, theme, visibleFrom, visibleTo, onTravel } = props;
   const [width, setWidth] = useState(0);
   const hour = useSharedValue(-1);
 
@@ -69,7 +71,7 @@ export const DayBar = memo(function DayBar(props: Props) {
         accessibilityElementsHidden
       >
         <View style={[styles.bar, { backgroundColor: theme.ribbon }]}>
-          <View style={[styles.elapsed, { width: x(now), backgroundColor: theme.elapsed }]} />
+          <View style={[styles.elapsed, { width: x(passed), backgroundColor: theme.elapsed }]} />
           {tasks.map((task) => (
             <View
               key={task.id}
@@ -84,7 +86,9 @@ export const DayBar = memo(function DayBar(props: Props) {
               ]}
             />
           ))}
-          <View style={[styles.now, { left: x(now) - 1, backgroundColor: theme.now }]} />
+          {isToday && (
+            <View style={[styles.now, { left: x(passed) - 1, backgroundColor: theme.now }]} />
+          )}
         </View>
         <Animated.View style={[styles.frame, { borderColor: theme.ink }, frame]} />
       </View>

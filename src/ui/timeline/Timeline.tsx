@@ -1,13 +1,20 @@
-import { useCallback, useMemo, useState } from 'react';
+import { type ComponentProps, useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
+import {
+  GestureDetector,
+  useExclusiveGestures,
+  type usePanGesture,
+  useTapGesture,
+} from 'react-native-gesture-handler';
 import Animated, {
   type AnimatedRef,
+  LayoutAnimationConfig,
   type SharedValue,
   useSharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { type Grip, type Nudge, nudge, type Times } from '../../domain/adjust';
+import type { LocalDate } from '../../domain/day';
 import { minutesInto } from '../../domain/schedule';
 import type { Draft, Task } from '../../domain/task';
 import { lift, settle, tick } from '../haptics';
@@ -36,7 +43,13 @@ interface Props {
   /** Start of the task open in the sheet, which has to stay in view above it. */
   openStart: number | undefined;
   selectedId: string | null;
-  now: number;
+  date: LocalDate;
+  /** Minutes of the day that have gone by. */
+  passed: number;
+  isToday: boolean;
+  /** Changes the day. */
+  swipe: ReturnType<typeof usePanGesture>;
+  slideStyle: ComponentProps<typeof Animated.View>['style'];
   metrics: Metrics;
   format: TimeFormat;
   theme: Theme;
@@ -56,9 +69,10 @@ interface Props {
 }
 
 export function Timeline(props: Props) {
-  const { tasks, draft, openStart, now, metrics, format, theme, bottomInset, scrollRef } = props;
+  const { tasks, draft, openStart, metrics, format, theme, bottomInset, scrollRef } = props;
   const { selectedId, barBottom, scrollY, onSelect, onReschedule, onEdit, onDelete } = props;
   const { onHeight, onTapEmpty, onToggleDone } = props;
+  const { date, passed, isToday, swipe, slideStyle } = props;
   const { perMinute } = metrics;
   const [dragged, setDragged] = useState<(Times & { id: string; grip: Grip }) | null>(null);
   // During a drag, everything makes room as if the task had already landed.
@@ -125,7 +139,10 @@ export function Timeline(props: Props) {
     [scrollY, dragScroll, lifted, fingerY, onSelect, onReschedule, onEdit, onDelete, setEdgeScroll],
   );
 
-  const taken = dragged ? [now, dragged.start, dragged.start + dragged.duration] : [now];
+  const taken = [
+    ...(isToday ? [passed] : []),
+    ...(dragged ? [dragged.start, dragged.start + dragged.duration] : []),
+  ];
   const selected = arranged.find((task) => task.id === selectedId);
   const onNudge = (direction: Nudge) => {
     if (!selected) return;
@@ -149,6 +166,7 @@ export function Timeline(props: Props) {
       scheduleOnRN(onTapEmpty, event.y / perMinute);
     },
   });
+  const background = useExclusiveGestures(swipe, tap);
 
   return (
     <View style={styles.fill}>
@@ -161,25 +179,29 @@ export function Timeline(props: Props) {
         }}
         contentContainerStyle={{ paddingBottom }}
       >
-        <GestureDetector gesture={tap}>
+        <GestureDetector gesture={background}>
           <View style={{ height: metrics.dayHeight }}>
             <HourLabels taken={taken} metrics={metrics} format={format} theme={theme} />
-            <Ribbon now={now} metrics={metrics} theme={theme} />
-            <NowLine now={now} metrics={metrics} format={format} theme={theme} />
-            {ordered.map((task) => (
-              <TaskBlock
-                key={task.id}
-                task={task}
-                lane={lanes.get(task.id) ?? FULL_WIDTH}
-                elapsed={minutesInto(task, now)}
-                selected={task.id === selectedId}
-                metrics={metrics}
-                format={format}
-                theme={theme}
-                drag={drag}
-                onToggleDone={onToggle}
-              />
-            ))}
+            <Ribbon passed={passed} metrics={metrics} theme={theme} />
+            {isToday && <NowLine now={passed} metrics={metrics} format={format} theme={theme} />}
+            <LayoutAnimationConfig key={date} skipExiting>
+              <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, slideStyle]}>
+                {ordered.map((task) => (
+                  <TaskBlock
+                    key={task.id}
+                    task={task}
+                    lane={lanes.get(task.id) ?? FULL_WIDTH}
+                    elapsed={minutesInto(task, passed)}
+                    selected={task.id === selectedId}
+                    metrics={metrics}
+                    format={format}
+                    theme={theme}
+                    drag={drag}
+                    onToggleDone={onToggle}
+                  />
+                ))}
+              </Animated.View>
+            </LayoutAnimationConfig>
             {draft && <DraftBlock draft={draft} metrics={metrics} theme={theme} />}
             {bursts.map(({ id, x, y }) => (
               <Confetti key={id} id={id} x={x} y={y} onEnd={endBurst} />

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { type Theme, type } from '../theme';
 import type { TimeFormat } from '../useTimeFormat';
@@ -19,6 +20,15 @@ interface Props {
 
 export function HourLabels({ taken, metrics, format, theme }: Props) {
   const height = LABEL_HEIGHT * metrics.scale;
+  // Formatting a time is slow, and this redraws on every step of a drag.
+  const marks = useMemo(
+    () =>
+      MARKS.map((mark) => ({
+        mark,
+        text: mark % 60 === 0 ? format.hour(mark / 60) : format.bare(mark),
+      })),
+    [format],
+  );
   // Screen readers get the times from each task, so loose labels would be noise.
   return (
     <View
@@ -27,8 +37,9 @@ export function HourLabels({ taken, metrics, format, theme }: Props) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      {MARKS.filter((mark) => taken.every((time) => Math.abs(mark - time) >= CLEARANCE)).map(
-        (mark) => (
+      {marks
+        .filter(({ mark }) => taken.every((time) => Math.abs(mark - time) >= CLEARANCE))
+        .map(({ mark, text }) => (
           <View
             key={mark}
             style={[
@@ -41,11 +52,10 @@ export function HourLabels({ taken, metrics, format, theme }: Props) {
               maxFontSizeMultiplier={MAX_TEXT_SCALE}
               style={[type.small, mark % 60 !== 0 && styles.half, { color: theme.muted }]}
             >
-              {mark % 60 === 0 ? format.hour(mark / 60) : format.bare(mark)}
+              {text}
             </Text>
           </View>
-        ),
-      )}
+        ))}
     </View>
   );
 }

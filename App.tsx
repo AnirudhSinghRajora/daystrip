@@ -5,8 +5,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { openTaskStore } from './src/data';
+import { DayScreen } from './src/ui/DayScreen';
 import { StorageProblem } from './src/ui/StorageProblem';
-import { TodayScreen } from './src/ui/TodayScreen';
 
 function tryOpening() {
   try {
@@ -23,7 +23,7 @@ export default function App() {
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <KeyboardProvider>
-          {store ? <TodayScreen store={store} /> : <StorageProblem />}
+          {store ? <DayScreen store={store} /> : <StorageProblem />}
         </KeyboardProvider>
         <StatusBar style="auto" />
       </SafeAreaProvider>
