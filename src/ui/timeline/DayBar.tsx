@@ -13,7 +13,7 @@ import { tick } from '../haptics';
 import { blockColors, type Theme } from '../theme';
 
 interface Props {
-  tasks: Task[];
+  tasks: readonly Task[];
   now: number;
   theme: Theme;
   /** The part of the day on screen, in minutes. */

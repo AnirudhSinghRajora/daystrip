@@ -1,13 +1,23 @@
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 
-const ignore = () => {};
+const { AndroidHaptics, ImpactFeedbackStyle, NotificationFeedbackType } = Haptics;
 
-/** A light tick, for each step passed while dragging. */
-export function tick() {
-  if (Platform.OS === 'android') {
-    Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Segment_Frequent_Tick).catch(ignore);
-  } else {
-    Haptics.selectionAsync().catch(ignore);
-  }
-}
+const play = (android: Haptics.AndroidHaptics, ios: () => Promise<void>) => () => {
+  const effect = Platform.OS === 'android' ? Haptics.performAndroidHapticsAsync(android) : ios();
+  // Haptics are a nicety. A phone without them is fine.
+  effect.catch(() => {});
+};
+
+/** A light tick, for each step passed or option picked. */
+export const tick = play(AndroidHaptics.Segment_Frequent_Tick, () => Haptics.selectionAsync());
+
+/** Something landed in place. */
+export const settle = play(AndroidHaptics.Gesture_End, () =>
+  Haptics.impactAsync(ImpactFeedbackStyle.Soft),
+);
+
+/** A task was completed. */
+export const celebrate = play(AndroidHaptics.Confirm, () =>
+  Haptics.notificationAsync(NotificationFeedbackType.Success),
+);

@@ -1,3 +1,32 @@
+import type { IconKeywords } from '../domain/guessIcon';
+import type { TaskColor } from '../domain/task';
+
+const colors: Record<TaskColor, string> = {
+  marigold: 'Marigold',
+  coral: 'Coral',
+  sky: 'Sky',
+  moss: 'Moss',
+  rose: 'Rose',
+  lagoon: 'Lagoon',
+};
+
+/** Words in a task's title that pick its icon. Lower case, whole words. */
+const iconKeywords: IconKeywords = {
+  call: ['call', 'phone', 'ring', 'meeting', 'standup', 'interview'],
+  coffee: ['coffee', 'tea', 'chai', 'break'],
+  meal: ['breakfast', 'lunch', 'dinner', 'cook', 'eat', 'meal'],
+  exercise: ['gym', 'workout', 'exercise', 'yoga', 'run', 'stretch', 'training'],
+  walk: ['walk', 'dog', 'hike'],
+  study: ['study', 'read', 'class', 'lecture', 'homework', 'revise', 'exam'],
+  shopping: ['shop', 'shopping', 'groceries', 'buy'],
+  home: ['clean', 'laundry', 'tidy', 'dishes', 'chores'],
+  travel: ['drive', 'commute', 'bus', 'train', 'flight', 'travel'],
+  music: ['music', 'guitar', 'piano', 'practice', 'sing'],
+  sleep: ['sleep', 'nap', 'bed', 'wind'],
+  sun: ['morning', 'wake', 'shower', 'routine'],
+  work: ['work', 'code', 'write', 'email', 'emails', 'report', 'project', 'focus'],
+};
+
 /** English is the source language. Copy this file to add another one. */
 export const en = {
   duration: (hours: number, minutes: number) =>
@@ -10,6 +39,16 @@ export const en = {
   now: (time: string) => `Now, ${time}`,
   taskSummary: (title: string, range: string, duration: string) =>
     `${title}, ${range}, ${duration}`,
+  markDone: 'Mark as done',
+  markNotDone: 'Mark as not done',
+  addTask: 'Add task',
+  addToDay: 'Add to day',
+  titlePlaceholder: 'What are you doing?',
+  close: 'Close',
+  earlier: '15 minutes earlier',
+  later: '15 minutes later',
+  colors,
+  iconKeywords,
 };
 
 export type Strings = typeof en;

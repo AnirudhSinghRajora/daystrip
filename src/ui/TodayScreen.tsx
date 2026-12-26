@@ -1,5 +1,5 @@
-import { useCallback, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import type Animated from 'react-native-reanimated';
 import {
   scrollTo,
@@ -10,13 +10,19 @@ import {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { minutesAhead } from '../domain/layout';
-import { sampleDay } from './sampleDay';
+import { DEFAULT_DURATION, nextFreeStart, startAt } from '../domain/schedule';
+import { TASK_COLORS } from '../domain/task';
+import type { NewTask } from '../domain/taskList';
+import { ADD_BUTTON_SIZE, AddButton } from './add/AddButton';
+import { AddSheet, type Draft } from './add/AddSheet';
+import { tick } from './haptics';
 import { TodayHeader } from './TodayHeader';
 import { space, useTheme } from './theme';
 import { DayBar } from './timeline/DayBar';
 import { Timeline } from './timeline/Timeline';
 import { useMetrics } from './timeline/useMetrics';
 import { useClock } from './useClock';
+import { useTasks } from './useTasks';
 import { useTimeFormat } from './useTimeFormat';
 
 /** Where the current time sits on screen when the app opens, from the top. */
@@ -28,8 +34,35 @@ export function TodayScreen() {
   const metrics = useMetrics();
   const format = useTimeFormat();
   const { date, minutes: now } = useClock();
-  const tasks = sampleDay;
+  const { tasks, add, toggleDone } = useTasks();
+  const [draft, setDraft] = useState<Draft | null>(null);
 
+  const startDraft = useCallback(
+    (start: number) => {
+      tick();
+      const color = TASK_COLORS[tasks.length % TASK_COLORS.length] ?? 'marigold';
+      setDraft({ start, duration: DEFAULT_DURATION, color });
+    },
+    [tasks.length],
+  );
+  const onTapEmpty = useCallback((minute: number) => startDraft(startAt(minute)), [startDraft]);
+  const closeDraft = useCallback(() => setDraft(null), []);
+  const onAdd = (task: NewTask) => {
+    add(task);
+    closeDraft();
+  };
+
+  const adding = draft !== null;
+  useEffect(() => {
+    if (!adding) return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      closeDraft();
+      return true;
+    });
+    return () => back.remove();
+  }, [adding, closeDraft]);
+
+  const buttonBottom = insets.bottom + space.m;
   const { perMinute } = metrics;
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const scrollY = useScrollOffset(scrollRef);
@@ -72,13 +105,30 @@ export function TodayScreen() {
       </View>
       <Timeline
         tasks={tasks}
+        draft={draft}
         now={now}
         metrics={metrics}
         format={format}
         theme={theme}
-        bottomInset={insets.bottom + space.m}
+        bottomInset={buttonBottom + ADD_BUTTON_SIZE + space.m}
         scrollRef={scrollRef}
         onHeight={onHeight}
+        onTapEmpty={onTapEmpty}
+        onToggleDone={toggleDone}
+      />
+      <AddButton
+        bottom={buttonBottom}
+        theme={theme}
+        onPress={() => startDraft(nextFreeStart(tasks, now))}
+      />
+      <AddSheet
+        draft={draft}
+        format={format}
+        theme={theme}
+        bottomInset={insets.bottom}
+        onChange={setDraft}
+        onAdd={onAdd}
+        onClose={closeDraft}
       />
     </View>
   );

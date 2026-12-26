@@ -1,0 +1,62 @@
+import { useEffect } from 'react';
+import { useWindowDimensions } from 'react-native';
+import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
+import {
+  Easing,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
+
+const TRAVEL = 460;
+const PADDING = 16;
+/** Close enough for the first time. After that the real height is known. */
+const TYPICAL_KEYBOARD = 0.4;
+
+/**
+ * Slides a sheet up together with the keyboard.
+ *
+ * Some phones (seen on Xiaomi, Android 16) say nothing about the keyboard until it
+ * is fully open, so a sheet that only follows it gets covered first. This one rises
+ * straight to where the keyboard is expected to end, then follows the real thing.
+ */
+export function useSheetMotion(open: boolean, bottomInset: number) {
+  const keyboard = useReanimatedKeyboardAnimation();
+  const { height: screen } = useWindowDimensions();
+  const shown = useSharedValue(0);
+  const expected = useSharedValue(screen * TYPICAL_KEYBOARD);
+  const expecting = useSharedValue(0);
+
+  useEffect(() => {
+    if (open) {
+      shown.value = withTiming(1, { duration: 300, easing: Easing.out(Easing.cubic) });
+      expecting.value = 1;
+      // Settle down if no keyboard comes, such as with a hardware one.
+      expecting.value = withDelay(1500, withTiming(0, { duration: 200 }));
+    } else {
+      shown.value = withTiming(0, { duration: 220, easing: Easing.in(Easing.quad) });
+      expecting.value = withTiming(0, { duration: 220 });
+    }
+  }, [open, shown, expecting]);
+
+  useAnimatedReaction(
+    () => (keyboard.progress.value === 1 ? -keyboard.height.value : 0),
+    (height) => {
+      if (height > 0) expected.value = height;
+    },
+  );
+
+  const sheet = useAnimatedStyle(() => {
+    const lift = Math.max(-keyboard.height.value, expected.value * shown.value * expecting.value);
+    const resting = 1 - Math.min(lift / expected.value, 1);
+    return {
+      transform: [{ translateY: (1 - shown.value) * TRAVEL - lift }],
+      paddingBottom: PADDING + bottomInset * resting,
+    };
+  });
+  const backdrop = useAnimatedStyle(() => ({ opacity: shown.value * 0.32 }));
+
+  return { sheet, backdrop };
+}
