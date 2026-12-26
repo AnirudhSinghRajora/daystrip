@@ -14,7 +14,7 @@ test('a full-width task keeps everything on one line', () => {
     titleLines: 1,
     detail: 'range',
   });
-  assert.equal(blockShape(324, 46).detail, 'length');
+  assert.equal(blockShape(324, 46).detail, 'start');
 });
 
 test('narrow tasks give the title the full width', () => {

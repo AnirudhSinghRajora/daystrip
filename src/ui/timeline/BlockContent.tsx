@@ -4,7 +4,7 @@ import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
 import { taskIcons } from '../taskIcons';
 import { type } from '../theme';
-import { formatDuration, type TimeFormat } from '../useTimeFormat';
+import type { TimeFormat } from '../useTimeFormat';
 import type { BlockShape } from './blockShape';
 import { MAX_TEXT_SCALE } from './useMetrics';
 
@@ -25,7 +25,6 @@ export function BlockContent({ task, shape, format, scale, ink, ring }: Props) {
   const details = {
     range: () => strings.timeRange(format.time(start), format.time(start + duration)),
     start: () => format.time(start),
-    length: () => formatDuration(duration),
   };
   const Icon = taskIcons[task.icon];
   const icon = shape.icon && (

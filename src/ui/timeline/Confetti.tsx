@@ -12,7 +12,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { TASK_COLORS } from '../../domain/task';
 import { blockColors } from '../theme';
 
-const PIECES = 32;
+const PIECES = 18;
 const SECONDS = 1.25;
 const GRAVITY = 560;
 /** Air resistance. Pieces burst out fast, then flutter. */

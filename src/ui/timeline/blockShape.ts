@@ -5,7 +5,8 @@ export interface BlockShape {
   text: 'normal' | 'small' | 'tiny';
   smallRing: boolean;
   titleLines: number;
-  detail: 'range' | 'start' | 'length' | null;
+  /** Always a clock time. The block's height already shows how long it takes. */
+  detail: 'range' | 'start' | null;
 }
 
 /** Line heights for each text size. */
@@ -31,7 +32,7 @@ export function blockShape(width: number, height: number): BlockShape {
       text: height < 38 ? 'small' : 'normal',
       smallRing: height < 30,
       titleLines: 1,
-      detail: roomy ? 'range' : width >= 240 ? 'length' : null,
+      detail: roomy ? 'range' : width >= 240 ? 'start' : null,
     };
   }
 
