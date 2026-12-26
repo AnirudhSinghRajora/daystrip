@@ -64,7 +64,7 @@ export const TaskBlock = memo(function TaskBlock(props: Props) {
   const drain = useAnimatedStyle(() => ({ transform: [{ scaleX: 1 - doneness.value }] }));
 
   const toggle = () => {
-    const centred = shape.layout === 'row' && shape.detail !== 'range';
+    const centred = shape.layout === 'row' && !shape.range;
     const y = centred ? height / 2 : 10 + ringSize / 2;
     onToggleDone(task, left + width - 10 - ringSize / 2, top + y);
   };

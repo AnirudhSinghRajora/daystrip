@@ -5,8 +5,10 @@ export interface BlockShape {
   text: 'normal' | 'small' | 'tiny';
   smallRing: boolean;
   titleLines: number;
-  /** Always a clock time. The block's height already shows how long it takes. */
-  detail: 'range' | 'start' | null;
+  /** Start and end time, on a line below the title. */
+  range: boolean;
+  /** How long it takes. The ruler already shows when it starts. */
+  length: boolean;
 }
 
 /** Line heights for each text size. */
@@ -25,14 +27,14 @@ const PADDING = 6;
  */
 export function blockShape(width: number, height: number): BlockShape {
   if (width >= NARROW) {
-    const roomy = height >= 58;
     return {
       layout: 'row',
       icon: true,
       text: height < 38 ? 'small' : 'normal',
       smallRing: height < 30,
       titleLines: 1,
-      detail: roomy ? 'range' : width >= 240 ? 'start' : null,
+      range: height >= 58,
+      length: width >= 240,
     };
   }
 
@@ -43,17 +45,26 @@ export function blockShape(width: number, height: number): BlockShape {
   if (height < header + line) {
     const titleLines = height >= line * 2 + PADDING ? 2 : 1;
     const smallRing = compact || height < 30;
-    return { layout: 'row', icon: width >= 140, text, smallRing, titleLines, detail: null };
+    return {
+      layout: 'row',
+      icon: width >= 140,
+      text,
+      smallRing,
+      titleLines,
+      range: false,
+      length: false,
+    };
   }
 
-  const hasDetail = !compact && height >= header + line * 2 + DETAIL + PADDING;
-  const room = height - header - PADDING - (hasDetail ? DETAIL : 0);
+  const length = !compact && height >= header + line * 2 + DETAIL + PADDING;
+  const room = height - header - PADDING - (length ? DETAIL : 0);
   return {
     layout: 'stack',
     icon: width >= 50,
     text,
     smallRing: compact,
     titleLines: Math.min(4, Math.max(1, Math.floor(room / line))),
-    detail: hasDetail ? 'start' : null,
+    range: false,
+    length,
   };
 }

@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, type TextStyle, View } from 'react-native';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
 import { taskIcons } from '../taskIcons';
 import { type } from '../theme';
-import type { TimeFormat } from '../useTimeFormat';
+import { formatDuration, type TimeFormat } from '../useTimeFormat';
 import type { BlockShape } from './blockShape';
 import { MAX_TEXT_SCALE } from './useMetrics';
 
@@ -22,10 +22,6 @@ interface Props {
 
 export function BlockContent({ task, shape, format, scale, ink, ring }: Props) {
   const { start, duration, done } = task;
-  const details = {
-    range: () => strings.timeRange(format.time(start), format.time(start + duration)),
-    start: () => format.time(start),
-  };
   const Icon = taskIcons[task.icon];
   const icon = shape.icon && (
     <Icon size={(shape.smallRing ? 14 : 20) * scale} color={ink} strokeWidth={2.2} />
@@ -39,15 +35,17 @@ export function BlockContent({ task, shape, format, scale, ink, ring }: Props) {
       {task.title}
     </Text>
   );
-  const detail = shape.detail && (
+  const small = (text: string, style?: TextStyle) => (
     <Text
       numberOfLines={1}
       maxFontSizeMultiplier={MAX_TEXT_SCALE}
-      style={[type.small, styles.detail, { color: ink }]}
+      style={[type.small, styles.detail, { color: ink }, style]}
     >
-      {details[shape.detail]()}
+      {text}
     </Text>
   );
+  const length =
+    shape.length && small(formatDuration(duration), shape.range ? styles.beside : undefined);
 
   if (shape.layout === 'stack') {
     return (
@@ -57,19 +55,20 @@ export function BlockContent({ task, shape, format, scale, ink, ring }: Props) {
           {ring}
         </View>
         {title}
-        {detail}
+        {length}
       </View>
     );
   }
-  const twoLines = shape.detail === 'range';
   return (
-    <View style={[styles.row, twoLines ? styles.top : styles.middle, !shape.icon && styles.tight]}>
+    <View
+      style={[styles.row, shape.range ? styles.top : styles.middle, !shape.icon && styles.tight]}
+    >
       {icon}
       <View style={styles.text}>
         {title}
-        {twoLines && detail}
+        {shape.range && small(strings.timeRange(format.time(start), format.time(start + duration)))}
       </View>
-      {!twoLines && detail}
+      {length}
       {ring}
     </View>
   );
@@ -92,4 +91,6 @@ const styles = StyleSheet.create({
   },
   struck: { textDecorationLine: 'line-through' },
   detail: { opacity: 0.8 },
+  // Lines it up with the middle of the ring.
+  beside: { marginTop: 4 },
 });
