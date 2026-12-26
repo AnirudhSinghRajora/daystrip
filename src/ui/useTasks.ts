@@ -1,4 +1,5 @@
 import { useCallback, useReducer } from 'react';
+import { playDone } from '../../modules/sounds';
 import { type NewTask, updateTasks } from '../domain/taskList';
 import { celebrate, settle, tick } from './haptics';
 import { sampleDay } from './sampleDay';
@@ -14,8 +15,12 @@ export function useTasks() {
   }, []);
 
   const toggleDone = useCallback((id: string, wasDone: boolean) => {
-    if (wasDone) tick();
-    else celebrate();
+    if (wasDone) {
+      tick();
+    } else {
+      celebrate();
+      playDone();
+    }
     dispatch({ type: 'toggleDone', id });
   }, []);
 

@@ -1,0 +1,96 @@
+import type { ReactNode } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import type { Task } from '../../domain/task';
+import { strings } from '../../strings';
+import { taskIcons } from '../taskIcons';
+import { type } from '../theme';
+import { formatDuration, type TimeFormat } from '../useTimeFormat';
+import type { BlockShape } from './blockShape';
+import { MAX_TEXT_SCALE } from './useMetrics';
+
+const textStyle = { normal: type.block, small: type.blockSmall, tiny: type.label } as const;
+
+interface Props {
+  task: Task;
+  shape: BlockShape;
+  format: TimeFormat;
+  scale: number;
+  ink: string;
+  /** The ring that completes the task. */
+  ring: ReactNode;
+}
+
+export function BlockContent({ task, shape, format, scale, ink, ring }: Props) {
+  const { start, duration, done } = task;
+  const details = {
+    range: () => strings.timeRange(format.time(start), format.time(start + duration)),
+    start: () => format.time(start),
+    length: () => formatDuration(duration),
+  };
+  const Icon = taskIcons[task.icon];
+  const icon = shape.icon && (
+    <Icon size={(shape.smallRing ? 14 : 20) * scale} color={ink} strokeWidth={2.2} />
+  );
+  const title = (
+    <Text
+      numberOfLines={shape.titleLines}
+      maxFontSizeMultiplier={MAX_TEXT_SCALE}
+      style={[textStyle[shape.text], { color: ink }, done && styles.struck]}
+    >
+      {task.title}
+    </Text>
+  );
+  const detail = shape.detail && (
+    <Text
+      numberOfLines={1}
+      maxFontSizeMultiplier={MAX_TEXT_SCALE}
+      style={[type.small, styles.detail, { color: ink }]}
+    >
+      {details[shape.detail]()}
+    </Text>
+  );
+
+  if (shape.layout === 'stack') {
+    return (
+      <View style={[styles.stack, shape.smallRing && styles.compact]}>
+        <View style={[styles.header, shape.smallRing && styles.compactHeader]}>
+          {icon || <View />}
+          {ring}
+        </View>
+        {title}
+        {detail}
+      </View>
+    );
+  }
+  const twoLines = shape.detail === 'range';
+  return (
+    <View style={[styles.row, twoLines ? styles.top : styles.middle, !shape.icon && styles.tight]}>
+      {icon}
+      <View style={styles.text}>
+        {title}
+        {twoLines && detail}
+      </View>
+      {!twoLines && detail}
+      {ring}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flex: 1, flexDirection: 'row', paddingHorizontal: 11, gap: 9 },
+  tight: { paddingLeft: 9, paddingRight: 7, gap: 5 },
+  top: { alignItems: 'flex-start', paddingTop: 10 },
+  middle: { alignItems: 'center' },
+  text: { flex: 1 },
+  stack: { flex: 1, paddingHorizontal: 9, paddingTop: 9 },
+  compact: { paddingHorizontal: 6, paddingTop: 6 },
+  compactHeader: { marginBottom: 3 },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  struck: { textDecorationLine: 'line-through' },
+  detail: { opacity: 0.8 },
+});

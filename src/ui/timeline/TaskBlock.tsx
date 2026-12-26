@@ -1,5 +1,5 @@
 import { memo, useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
@@ -11,11 +11,12 @@ import { scheduleOnRN } from 'react-native-worklets';
 import type { Lane } from '../../domain/layout';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
-import { taskIcons } from '../taskIcons';
-import { blockColors, blockInk, TAP_SLOP, type Theme, type } from '../theme';
+import { blockColors, blockInk, TAP_SLOP, type Theme } from '../theme';
 import { formatDuration, type TimeFormat } from '../useTimeFormat';
+import { BlockContent } from './BlockContent';
+import { blockShape } from './blockShape';
 import { DoneCheck } from './DoneCheck';
-import { MAX_TEXT_SCALE, type Metrics } from './useMetrics';
+import type { Metrics } from './useMetrics';
 
 const LANE_GAP = 4;
 const MIN_HEIGHT = 22;
@@ -28,13 +29,8 @@ interface Props {
   metrics: Metrics;
   format: TimeFormat;
   theme: Theme;
-  onToggleDone: (id: string, wasDone: boolean) => void;
-}
-
-/** How much fits: `tiny` has a small title, `roomy` adds the time on a second line. */
-function sizeOf(duration: number): 'tiny' | 'snug' | 'roomy' {
-  if (duration < 25) return 'tiny';
-  return duration < 40 ? 'snug' : 'roomy';
+  /** Also gets the middle of the ring, as a place on the timeline. */
+  onToggleDone: (task: Task, x: number, y: number) => void;
 }
 
 /** 0 to 1 as a task is completed. Coming back is quicker. */
@@ -49,24 +45,29 @@ function useDoneness(done: boolean) {
 
 export const TaskBlock = memo(function TaskBlock(props: Props) {
   const { task, lane, elapsed, metrics, format, theme, onToggleDone } = props;
-  const { id, title, start, duration, done } = task;
-  const Icon = taskIcons[task.icon];
-  const size = sizeOf(duration);
-  const shared = lane.lanes > 1;
-  // With large text, the title needs the room more. The height still shows the length.
-  const showsLength = size !== 'roomy' && !shared && metrics.scale < 1.3;
+  const { start, duration, done } = task;
+  const { scale, perMinute } = metrics;
   const color = blockColors[task.color];
   const ink = done ? theme.doneInk : blockInk;
 
-  const range = strings.timeRange(format.time(start), format.time(start + duration));
-  const height = Math.max(duration * metrics.perMinute, MIN_HEIGHT) - 2;
-  const laneWidth = metrics.track / lane.lanes;
+  const column = metrics.track / lane.lanes;
+  const reachesEdge = lane.lane + lane.span === lane.lanes;
+  const top = start * perMinute;
+  const left = metrics.gutter + metrics.inset + lane.lane * column;
+  const width = column * lane.span - (reachesEdge ? 0 : LANE_GAP);
+  const height = Math.max(duration * perMinute, MIN_HEIGHT) - 2;
+  const shape = blockShape(width / scale, height / scale);
+  const ringSize = (shape.smallRing ? 16 : 24) * scale;
 
   const doneness = useDoneness(done);
   // The colour drains towards the check mark, leaving a pale block behind.
   const drain = useAnimatedStyle(() => ({ transform: [{ scaleX: 1 - doneness.value }] }));
 
-  const toggle = () => onToggleDone(id, done);
+  const toggle = () => {
+    const centred = shape.layout === 'row' && shape.detail !== 'range';
+    const y = centred ? height / 2 : 10 + ringSize / 2;
+    onToggleDone(task, left + width - 10 - ringSize / 2, top + y);
+  };
   const check = useTapGesture({
     hitSlop: 12,
     maxDistance: TAP_SLOP,
@@ -79,12 +80,13 @@ export const TaskBlock = memo(function TaskBlock(props: Props) {
   // Keeps a tap on a task from reaching the timeline, where it would add a new one.
   const body = useTapGesture({ maxDistance: TAP_SLOP });
 
+  const range = strings.timeRange(format.time(start), format.time(start + duration));
   return (
     <GestureDetector gesture={body}>
       <View
         accessible
         accessibilityRole="checkbox"
-        accessibilityLabel={strings.taskSummary(title, range, formatDuration(duration))}
+        accessibilityLabel={strings.taskSummary(task.title, range, formatDuration(duration))}
         accessibilityState={{ checked: done }}
         accessibilityActions={[
           { name: 'activate', label: done ? strings.markNotDone : strings.markDone },
@@ -93,9 +95,9 @@ export const TaskBlock = memo(function TaskBlock(props: Props) {
         style={[
           styles.block,
           {
-            top: start * metrics.perMinute,
-            left: metrics.gutter + metrics.inset + lane.lane * laneWidth,
-            width: laneWidth - (shared ? LANE_GAP : 0),
+            top,
+            left,
+            width,
             height,
             borderRadius: Math.min(14, height / 2.4),
             backgroundColor: theme.ribbon,
@@ -106,52 +108,26 @@ export const TaskBlock = memo(function TaskBlock(props: Props) {
         <Animated.View
           style={[StyleSheet.absoluteFill, styles.solid, { backgroundColor: color }, drain]}
         />
-        {elapsed > 0 && !done && (
-          <View style={[styles.elapsed, { height: elapsed * metrics.perMinute }]} />
-        )}
-        <View style={[styles.row, size === 'roomy' ? styles.top : styles.middle]}>
-          <Icon size={(size === 'tiny' ? 14 : 20) * metrics.scale} color={ink} strokeWidth={2.2} />
-          <View style={styles.text}>
-            <Text
-              numberOfLines={shared && duration >= 75 ? 2 : 1}
-              maxFontSizeMultiplier={MAX_TEXT_SCALE}
-              style={[
-                size === 'tiny' ? type.blockSmall : type.block,
-                { color: ink },
-                done && styles.struck,
-              ]}
-            >
-              {title}
-            </Text>
-            {size === 'roomy' && (
-              <Text
-                numberOfLines={1}
-                maxFontSizeMultiplier={MAX_TEXT_SCALE}
-                style={[type.small, styles.detail, { color: ink }]}
-              >
-                {shared ? format.time(start) : range}
-              </Text>
-            )}
-          </View>
-          {showsLength && (
-            <Text
-              maxFontSizeMultiplier={MAX_TEXT_SCALE}
-              style={[type.small, styles.detail, { color: ink }]}
-            >
-              {formatDuration(duration)}
-            </Text>
-          )}
-          <GestureDetector gesture={check}>
-            <View>
-              <DoneCheck
-                progress={doneness}
-                size={(size === 'tiny' ? 16 : 24) * metrics.scale}
-                ink={ink}
-                tint={theme.dark ? blockInk : color}
-              />
-            </View>
-          </GestureDetector>
-        </View>
+        {elapsed > 0 && !done && <View style={[styles.elapsed, { height: elapsed * perMinute }]} />}
+        <BlockContent
+          task={task}
+          shape={shape}
+          format={format}
+          scale={scale}
+          ink={ink}
+          ring={
+            <GestureDetector gesture={check}>
+              <View>
+                <DoneCheck
+                  progress={doneness}
+                  size={ringSize}
+                  ink={ink}
+                  tint={theme.dark ? blockInk : color}
+                />
+              </View>
+            </GestureDetector>
+          }
+        />
       </View>
     </GestureDetector>
   );
@@ -167,10 +143,4 @@ const styles = StyleSheet.create({
     top: 0,
     backgroundColor: 'rgba(16, 32, 26, 0.16)',
   },
-  row: { flex: 1, flexDirection: 'row', paddingHorizontal: 11, gap: 9 },
-  top: { alignItems: 'flex-start', paddingTop: 10 },
-  middle: { alignItems: 'center' },
-  text: { flex: 1 },
-  struck: { textDecorationLine: 'line-through' },
-  detail: { opacity: 0.8 },
 });

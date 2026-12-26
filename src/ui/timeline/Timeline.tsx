@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { View } from 'react-native';
 import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
 import Animated, { type AnimatedRef } from 'react-native-reanimated';
@@ -9,15 +9,17 @@ import type { Task } from '../../domain/task';
 import type { Draft } from '../add/AddSheet';
 import { TAP_SLOP, type Theme } from '../theme';
 import type { TimeFormat } from '../useTimeFormat';
+import { Confetti } from './Confetti';
 import { DraftBlock } from './DraftBlock';
 import { HourLabels } from './HourLabels';
 import { NowLine } from './NowLine';
 import { Ribbon } from './Ribbon';
 import { TaskBlock } from './TaskBlock';
+import { useBursts } from './useBursts';
 import { useDraftScroll } from './useDraftScroll';
 import type { Metrics } from './useMetrics';
 
-const FULL_WIDTH = { lane: 0, lanes: 1 };
+const FULL_WIDTH = { lane: 0, lanes: 1, span: 1 };
 
 interface Props {
   tasks: readonly Task[];
@@ -48,6 +50,15 @@ export function Timeline(props: Props) {
     bottomInset,
     scrollRef,
   });
+
+  const { bursts, burst, endBurst } = useBursts();
+  const onToggle = useCallback(
+    (task: Task, x: number, y: number) => {
+      if (!task.done) burst(x, y);
+      onToggleDone(task.id, task.done);
+    },
+    [burst, onToggleDone],
+  );
 
   const tap = useTapGesture({
     maxDistance: TAP_SLOP,
@@ -81,10 +92,13 @@ export function Timeline(props: Props) {
               metrics={metrics}
               format={format}
               theme={theme}
-              onToggleDone={onToggleDone}
+              onToggleDone={onToggle}
             />
           ))}
           {draft && <DraftBlock draft={draft} metrics={metrics} theme={theme} />}
+          {bursts.map(({ id, x, y }) => (
+            <Confetti key={id} id={id} x={x} y={y} onEnd={endBurst} />
+          ))}
         </View>
       </GestureDetector>
     </Animated.ScrollView>

@@ -11,15 +11,28 @@ const task = (id: string, start: number, duration: number, done = false) => ({
 
 test('separate and touching tasks keep full width', () => {
   const lanes = assignLanes([span('a', 540, 60), span('b', 600, 30)]);
-  assert.deepEqual(lanes.get('a'), { lane: 0, lanes: 1 });
-  assert.deepEqual(lanes.get('b'), { lane: 0, lanes: 1 });
+  assert.deepEqual(lanes.get('a'), { lane: 0, lanes: 1, span: 1 });
+  assert.deepEqual(lanes.get('b'), { lane: 0, lanes: 1, span: 1 });
 });
 
 test('overlapping tasks sit side by side and reuse free lanes', () => {
   const lanes = assignLanes([span('a', 540, 120), span('b', 560, 30), span('c', 600, 30)]);
-  assert.deepEqual(lanes.get('a'), { lane: 0, lanes: 2 });
-  assert.deepEqual(lanes.get('b'), { lane: 1, lanes: 2 });
-  assert.deepEqual(lanes.get('c'), { lane: 1, lanes: 2 });
+  assert.deepEqual(lanes.get('a'), { lane: 0, lanes: 2, span: 1 });
+  assert.deepEqual(lanes.get('b'), { lane: 1, lanes: 2, span: 1 });
+  assert.deepEqual(lanes.get('c'), { lane: 1, lanes: 2, span: 1 });
+});
+
+test('a task widens into columns that are free beside it', () => {
+  // Three at once early on, then d starts after b and c have ended.
+  const lanes = assignLanes([
+    span('a', 540, 180),
+    span('b', 540, 30),
+    span('c', 550, 30),
+    span('d', 600, 60),
+  ]);
+  assert.deepEqual(lanes.get('c'), { lane: 2, lanes: 3, span: 1 });
+  assert.deepEqual(lanes.get('d'), { lane: 1, lanes: 3, span: 2 });
+  assert.equal(lanes.get('a')?.span, 1);
 });
 
 test('lanes do not depend on input order', () => {
