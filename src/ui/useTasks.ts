@@ -28,8 +28,8 @@ function persist(work: () => void) {
   }
 }
 
-/** One day's tasks. Every change shows at once and is saved straight away. */
-export function useTasks(store: TaskStore, date: LocalDate) {
+/** One day's tasks. Every change shows at once, is saved straight away, then reported. */
+export function useTasks(store: TaskStore, date: LocalDate, onSaved: () => void) {
   const [day, setDay] = useState(() => ({ date, tasks: store.tasksOn(date) }));
   // Midnight has passed while the app was open.
   if (day.date !== date) setDay({ date, tasks: store.tasksOn(date) });
@@ -40,6 +40,15 @@ export function useTasks(store: TaskStore, date: LocalDate) {
     latest.current = day;
   }, [day]);
 
+  const save = useCallback(
+    (work: () => void) =>
+      persist(() => {
+        work();
+        onSaved();
+      }),
+    [onSaved],
+  );
+
   const change = useCallback(
     (action: TaskAction) => {
       const { date, tasks } = latest.current;
@@ -48,12 +57,12 @@ export function useTasks(store: TaskStore, date: LocalDate) {
       setDay(latest.current);
       const changed = next.filter((task) => !tasks.includes(task));
       const removed = tasks.filter((task) => !next.some(({ id }) => id === task.id));
-      persist(() => {
+      save(() => {
         if (changed.length > 0) store.save(date, changed);
         if (removed.length > 0) store.remove(removed);
       });
     },
-    [store],
+    [store, save],
   );
 
   const add = useCallback(
@@ -101,22 +110,22 @@ export function useTasks(store: TaskStore, date: LocalDate) {
       setDeparture({ task, from, to });
       latest.current = { date: from, tasks: updateTasks(tasks, { type: 'remove', id }) };
       setDay(latest.current);
-      persist(() => store.save(to, [{ ...task, ...changes }]));
+      save(() => store.save(to, [{ ...task, ...changes }]));
     },
-    [store],
+    [store, save],
   );
   const forgetDeparture = useCallback(() => setDeparture(null), []);
   const undoDeparture = useCallback(() => {
     if (!departure) return;
     settle();
     setDeparture(null);
-    persist(() => {
+    save(() => {
       store.save(departure.from, [departure.task]);
       // Any day can be on screen by now, including the one the task was moved to.
       const { date } = latest.current;
       setDay({ date, tasks: store.tasksOn(date) });
     });
-  }, [departure, store]);
+  }, [departure, store, save]);
 
   return {
     tasks: day.tasks,

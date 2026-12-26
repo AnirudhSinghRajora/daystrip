@@ -1,4 +1,7 @@
+import Bell from 'lucide-react-native/icons/bell';
+import BellOff from 'lucide-react-native/icons/bell-off';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { ReminderStatus } from '../../modules/reminders';
 import type { LocalDate } from '../domain/day';
 import { minutesAhead } from '../domain/layout';
 import type { Task } from '../domain/task';
@@ -27,10 +30,14 @@ interface Props {
   passed: number;
   isToday: boolean;
   theme: Theme;
+  /** Null where this phone can't have reminders. */
+  reminders: ReminderStatus | null;
   onToday: () => void;
+  onReminders: () => void;
 }
 
-export function DayHeader({ date, tasks, passed, isToday, theme, onToday }: Props) {
+export function DayHeader(props: Props) {
+  const { date, tasks, passed, isToday, theme, reminders, onToday, onReminders } = props;
   const muted = [type.body, { color: theme.muted }];
   return (
     <View style={styles.header}>
@@ -43,9 +50,27 @@ export function DayHeader({ date, tasks, passed, isToday, theme, onToday }: Prop
         >
           {weekday(date)}
         </Text>
-        <Text maxFontSizeMultiplier={MAX_TEXT_SCALE} style={muted}>
-          {dayAndMonth(date)}
-        </Text>
+        <View style={styles.side}>
+          <Text maxFontSizeMultiplier={MAX_TEXT_SCALE} style={muted}>
+            {dayAndMonth(date)}
+          </Text>
+          {reminders && (
+            <Pressable
+              onPress={onReminders}
+              accessibilityRole="button"
+              accessibilityLabel={
+                reminders.allowed ? strings.reminders.open : strings.reminders.openBlocked
+              }
+              hitSlop={14}
+            >
+              {reminders.allowed ? (
+                <Bell size={20} color={theme.muted} strokeWidth={2.4} />
+              ) : (
+                <BellOff size={20} color={theme.now} strokeWidth={2.4} />
+              )}
+            </Pressable>
+          )}
+        </View>
       </View>
       <View style={styles.row}>
         <Text maxFontSizeMultiplier={MAX_TEXT_SCALE} style={muted}>
@@ -76,5 +101,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     columnGap: space.m,
   },
+  side: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   link: { fontWeight: '700' },
 });

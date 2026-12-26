@@ -12,6 +12,8 @@ import { DayHeader } from './DayHeader';
 import { DayStrip } from './DayStrip';
 import { dateShort } from './dates';
 import { settle, tick } from './haptics';
+import { RemindersSheet } from './reminders/RemindersSheet';
+import { useReminders } from './reminders/useReminders';
 import { ADD_BUTTON_SIZE, AddButton } from './sheet/AddButton';
 import { TaskSheet } from './sheet/TaskSheet';
 import { space, useTheme } from './theme';
@@ -38,7 +40,17 @@ export function DayScreen({ store }: { store: TaskStore }) {
   const { date, show } = useViewedDay(today);
   const isToday = date === today;
   const passed = isToday ? now : date < today ? DAY_MINUTES : 0;
-  const { tasks: saved, add, toggleDone, edit, remove, moveTo, ...undo } = useTasks(store, date);
+  const reminders = useReminders(store, format);
+  const [showReminders, setShowReminders] = useState(false);
+  const {
+    tasks: saved,
+    add,
+    toggleDone,
+    edit,
+    remove,
+    moveTo,
+    ...undo
+  } = useTasks(store, date, reminders.sync);
   const { departure } = undo;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -97,6 +109,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
       add(task);
     }
     closeSheet();
+    if (task.remind !== null) reminders.ask();
   };
 
   const { swipe, slideStyle, goTo } = useDaySlide(
@@ -111,16 +124,17 @@ export function DayScreen({ store }: { store: TaskStore }) {
     ),
   );
 
-  const busy = draft !== null || selectedId !== null;
+  const busy = draft !== null || selectedId !== null || showReminders;
   useEffect(() => {
     if (!busy) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (draft) closeSheet();
+      if (showReminders) setShowReminders(false);
+      else if (draft) closeSheet();
       else setSelectedId(null);
       return true;
     });
     return () => back.remove();
-  }, [busy, draft, closeSheet]);
+  }, [busy, draft, showReminders, closeSheet]);
 
   const buttonBottom = insets.bottom + space.m;
   const { scrollRef, scrollY, visibleFrom, visibleTo, onHeight, onTravel } = useDayScroll(
@@ -136,7 +150,12 @@ export function DayScreen({ store }: { store: TaskStore }) {
         passed={passed}
         isToday={isToday}
         theme={theme}
+        reminders={reminders.status}
         onToday={() => goTo(today)}
+        onReminders={() => {
+          tick();
+          setShowReminders(true);
+        }}
       />
       <DayStrip date={date} today={today} theme={theme} onPick={goTo} />
       <View style={styles.bar}>
@@ -205,10 +224,22 @@ export function DayScreen({ store }: { store: TaskStore }) {
         format={format}
         theme={theme}
         bottomInset={insets.bottom}
+        canRemind={reminders.status !== null}
         onChange={setDraft}
         onSubmit={onSubmit}
         onClose={closeSheet}
       />
+      {reminders.status && (
+        <RemindersSheet
+          open={showReminders}
+          status={reminders.status}
+          theme={theme}
+          bottomInset={insets.bottom}
+          onAllow={() => reminders.ask(true)}
+          onTest={reminders.sendTest}
+          onClose={() => setShowReminders(false)}
+        />
+      )}
     </View>
   );
 }

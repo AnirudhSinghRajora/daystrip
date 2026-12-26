@@ -14,6 +14,7 @@ const lunch: Task = {
   start: 780,
   duration: 45,
   done: false,
+  remind: 0,
 };
 
 test('completing a task can be undone and leaves the others alone', () => {

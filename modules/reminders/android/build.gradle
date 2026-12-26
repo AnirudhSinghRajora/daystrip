@@ -1,0 +1,15 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'daystrip.reminders'
+version = '1.0.0'
+
+android {
+  namespace 'daystrip.reminders'
+}
+
+dependencies {
+  testImplementation 'junit:junit:4.13.2'
+}

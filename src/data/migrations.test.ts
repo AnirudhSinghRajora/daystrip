@@ -27,6 +27,17 @@ test('an older database gets only the steps it is missing and keeps its rows', (
   assert.deepEqual({ ...db.all('SELECT * FROM notes', [])[0] }, { body: 'hello', mood: 'calm' });
 });
 
+test('tasks saved before reminders existed get one at their start', () => {
+  const db = testDatabase();
+  migrate(db, migrations.slice(0, 1));
+  db.exec("INSERT INTO tasks VALUES ('a', '2026-12-26', 'Lunch', 'meal', 'moss', 780, 45, 0)");
+  migrate(db);
+  assert.deepEqual(
+    { ...db.all('SELECT title, start, remind FROM tasks', [])[0] },
+    { title: 'Lunch', start: 780, remind: 0 },
+  );
+});
+
 test('a step that fails half way leaves the database as it was', () => {
   const db = testDatabase();
   migrate(db, [first]);

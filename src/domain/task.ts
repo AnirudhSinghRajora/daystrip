@@ -29,6 +29,8 @@ export interface Task {
   /** Minutes. */
   duration: number;
   done: boolean;
+  /** Minutes before the start for an early reminder, 0 for only at the start, null for none. */
+  remind: number | null;
 }
 
 /** A task being added, before it has a name. */

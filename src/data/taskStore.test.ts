@@ -17,6 +17,7 @@ const lunch: Task = {
   start: 780,
   duration: 45,
   done: false,
+  remind: 0,
 };
 const today = '2026-12-26';
 
@@ -47,7 +48,7 @@ test('tasks are still there after closing and reopening', () => {
 test('saving a task again updates it', () => {
   const { store } = openStore();
   store.save(today, [lunch]);
-  const changed = { ...lunch, start: 800, duration: 20, done: true };
+  const changed = { ...lunch, start: 800, duration: 20, done: true, remind: null };
   store.save(today, [changed]);
   assert.deepEqual(store.tasksOn(today), [changed]);
 });
@@ -74,6 +75,21 @@ test('each day has its own tasks', () => {
   store.save('2026-12-27', [{ ...lunch, id: 'b' }]);
   assert.deepEqual(store.tasksOn(today), [lunch]);
   assert.deepEqual(store.tasksOn('2026-12-28'), []);
+});
+
+test('finds every day from a date on', () => {
+  const { store } = openStore();
+  const [early, late] = [{ ...lunch, id: 'b', start: 60, remind: 10 }, lunch];
+  store.save('2026-12-25', [{ ...lunch, id: 'old' }]);
+  store.save('2027-01-02', [{ ...lunch, id: 'c' }]);
+  store.save(today, [late, early]);
+  assert.deepEqual(
+    [...store.daysFrom(today)],
+    [
+      [today, [early, late]],
+      ['2027-01-02', [{ ...lunch, id: 'c' }]],
+    ],
+  );
 });
 
 test('if one task of several cannot be saved, none are', () => {

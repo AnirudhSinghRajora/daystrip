@@ -5,6 +5,8 @@ import { type Database, inTransaction } from './database.ts';
 /** The only way the rest of the app reaches saved tasks. */
 export interface TaskStore {
   tasksOn(date: LocalDate): readonly Task[];
+  /** Every day with tasks, from this date on. */
+  daysFrom(date: LocalDate): ReadonlyMap<LocalDate, readonly Task[]>;
   /** Adds each task to the day, or updates it if it is already saved. */
   save(date: LocalDate, tasks: readonly Task[]): void;
   remove(tasks: readonly Task[]): void;
@@ -23,23 +25,37 @@ const toTask = (row: Record<string, unknown>): Task => ({
   start: Number(row.start),
   duration: Number(row.duration),
   done: row.done === 1,
+  remind: row.remind === null ? null : Number(row.remind),
 });
 
 export function createTaskStore(db: Database): TaskStore {
   return {
     tasksOn: (date) =>
       db.all('SELECT * FROM tasks WHERE date = ? ORDER BY start, id', [date]).map(toTask),
+    daysFrom: (from) => {
+      const days = new Map<LocalDate, Task[]>();
+      for (const row of db.all('SELECT * FROM tasks WHERE date >= ? ORDER BY date, start, id', [
+        from,
+      ])) {
+        const date = String(row.date);
+        const day = days.get(date);
+        if (day) day.push(toTask(row));
+        else days.set(date, [toTask(row)]);
+      }
+      return days;
+    },
     save: (date, tasks) =>
       inTransaction(db, () => {
-        for (const { id, title, icon, color, start, duration, done } of tasks) {
+        for (const { id, title, icon, color, start, duration, done, remind } of tasks) {
           db.run(
-            `INSERT INTO tasks (id, date, title, icon, color, start, duration, done)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            `INSERT INTO tasks (id, date, title, icon, color, start, duration, done, remind)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT (id) DO UPDATE SET
                date = excluded.date, title = excluded.title, icon = excluded.icon,
                color = excluded.color, start = excluded.start,
-               duration = excluded.duration, done = excluded.done`,
-            [id, date, title, icon, color, start, duration, done ? 1 : 0],
+               duration = excluded.duration, done = excluded.done,
+               remind = excluded.remind`,
+            [id, date, title, icon, color, start, duration, done ? 1 : 0, remind],
           );
         }
       }),

@@ -2,13 +2,13 @@
 
 Daystrip is one Expo app written in TypeScript, with no server.
 
-| Layer         | Holds                                                                       | May import                                             |
-| ------------- | --------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `src/domain`  | Tasks, time, layout and repeat rules                                        | Nothing outside `domain`                               |
-| `src/data`    | Saved tasks and format upgrades. Import and export come later.              | `domain`                                               |
-| `src/ui`      | Screens, components, theme, haptics                                         | `domain`, `strings`, and `data` through its `index.ts` |
-| `src/strings` | All text people see, one file per language                                  | Nothing                                                |
-| `modules`     | Small native modules. `sounds` plays interface sounds. Reminders come next. | Nothing above                                          |
+| Layer         | Holds                                                                        | May import                                             |
+| ------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `src/domain`  | Tasks, time, layout and repeat rules                                         | Nothing outside `domain`                               |
+| `src/data`    | Saved tasks and format upgrades. Import and export come later.               | `domain`                                               |
+| `src/ui`      | Screens, components, theme, haptics                                          | `domain`, `strings`, and `data` through its `index.ts` |
+| `src/strings` | All text people see, one file per language                                   | Nothing                                                |
+| `modules`     | Small native modules: `sounds` for interface sounds, `reminders` for alarms. | Nothing above                                          |
 
 `npm run lint` fails if `domain` imports React, React Native or Expo, if `data` imports screens, or if `ui` goes around `data` to the database.
 
@@ -16,6 +16,7 @@ Daystrip is one Expo app written in TypeScript, with no server.
 
 - **Times are wall-clock.** A planned time is a local date plus minutes since midnight, never a UTC instant, so 7:00 stays 7:00 after travel or a clock change.
 - **Changes show first, then save.** `useTasks` applies a change with `updateTasks` and saves the tasks that differ. There is one path, so a new kind of change can't forget to save.
+- **Reminders follow the tasks.** After every saved change, `useReminders` hands the whole list to `modules/reminders`, which fires them without the app. See [decision 3](decisions/0003-android-reminders.md).
 - **Stored data is upgraded in steps.** To change the format, add a step to `src/data/migrations.ts` with a test. See [decision 2](decisions/0002-sqlite-storage.md).
 - **Routines are rules.** A routine is stored as a rule plus exceptions by date, not as endless rows.
 - **The ruler stays, tasks move.** Changing the day slides only the tasks, because the hours are the same every day. The next day is loaded while the current one leaves.
