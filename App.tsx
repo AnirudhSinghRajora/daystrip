@@ -6,7 +6,10 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { openTaskStore } from './src/data';
 import { DayScreen } from './src/ui/DayScreen';
+import { holdOpening } from './src/ui/opening';
 import { StorageProblem } from './src/ui/StorageProblem';
+
+holdOpening();
 
 function tryOpening() {
   try {

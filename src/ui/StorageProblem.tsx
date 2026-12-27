@@ -1,10 +1,13 @@
+import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { strings } from '../strings';
+import { showApp } from './opening';
 import { space, type, useTheme } from './theme';
 
 /** Shown instead of an empty day, which would look as if every task was gone. */
 export function StorageProblem() {
   const theme = useTheme();
+  useEffect(showApp, []);
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
       <Text accessibilityRole="header" style={[type.title, { color: theme.ink }]}>

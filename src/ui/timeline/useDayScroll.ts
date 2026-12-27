@@ -2,11 +2,14 @@ import { useCallback, useRef } from 'react';
 import type Animated from 'react-native-reanimated';
 import {
   scrollTo,
+  useAnimatedReaction,
   useAnimatedRef,
   useDerivedValue,
   useScrollOffset,
   useSharedValue,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import { showApp } from '../opening';
 
 /** Where the current time sits on screen when the app opens, from the top. */
 const NOW_POSITION = 0.33;
@@ -19,12 +22,24 @@ export function useDayScroll(perMinute: number, now: number) {
   const visibleTo = useDerivedValue(() => (scrollY.value + height.value) / perMinute);
 
   const opened = useRef(false);
+  /** True until the first scroll has happened. */
+  const arriving = useSharedValue(true);
+  useAnimatedReaction(
+    () => arriving.value && scrollY.value > 0,
+    (arrived) => {
+      if (!arrived) return;
+      arriving.value = false;
+      scheduleOnRN(showApp);
+    },
+  );
   const onHeight = useCallback(
     (value: number) => {
       height.value = value;
       if (opened.current) return;
       opened.current = true;
       const y = Math.max(0, now * perMinute - value * NOW_POSITION);
+      // Already in place, so no scroll will follow.
+      if (y === 0) return showApp();
       requestAnimationFrame(() => scrollRef.current?.scrollTo({ y, animated: false }));
     },
     [height, now, perMinute, scrollRef],
