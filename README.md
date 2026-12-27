@@ -1,5 +1,7 @@
 # Daystrip
 
+![Daystrip. Plan your day visually. Offline, no account.](design/logo/readme-header.svg)
+
 Plan your day visually, offline, with no account and no subscription.
 
 Daystrip shows your day as a timeline of coloured blocks, where a block's height is how long it takes. It's being built for Android and iOS.

@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Daystrip logo: four directions</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #fff;
+        color: #111;
+        font:
+          17px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 56px 32px 96px;
+      }
+      h1 {
+        font-size: 40px;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        margin: 0 0 8px;
+      }
+      h2 {
+        font-size: 32px;
+        line-height: 1.15;
+        letter-spacing: -0.015em;
+        margin: 0;
+      }
+      h3 {
+        font-size: 15px;
+        font-weight: 600;
+        margin: 0 0 20px;
+      }
+      p {
+        margin: 0 0 12px;
+        max-width: 62ch;
+      }
+      .overview {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 32px;
+        margin: 48px 0 40px;
+      }
+      .overview a {
+        color: inherit;
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+      }
+      .overview a:hover b,
+      .overview a:focus-visible b {
+        text-decoration: underline;
+      }
+      .overview svg {
+        width: 100%;
+        aspect-ratio: 1;
+        margin-bottom: 16px;
+      }
+      .overview span {
+        color: #555;
+      }
+      section {
+        margin-top: 96px;
+      }
+      section header {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 32px;
+        margin-bottom: 24px;
+      }
+      .panel {
+        padding: 32px;
+        margin-bottom: 16px;
+        border-radius: 8px;
+      }
+      .light {
+        background: #e6e6e6;
+        --tile: #fff;
+        --mark: #000;
+      }
+      .dark {
+        background: #2b2b2b;
+        color: #fff;
+        --tile: #000;
+        --mark: #fff;
+      }
+      .big {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 512px));
+        justify-content: space-between;
+        gap: 32px;
+      }
+      .tile {
+        display: grid;
+        place-items: center;
+        width: var(--s);
+        max-width: 100%;
+        aspect-ratio: 1;
+        background: var(--tile);
+        color: var(--mark);
+        overflow: hidden;
+        flex: none;
+      }
+      .tile svg {
+        width: 72%;
+        height: 72%;
+        fill: currentColor;
+      }
+      .tile.full {
+        background: var(--tile);
+      }
+      .tile.full svg {
+        width: 100%;
+        height: 100%;
+      }
+      .circle {
+        border-radius: 50%;
+      }
+      .square {
+        border-radius: 22%;
+      }
+      .small {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 32px 56px;
+        margin-top: 32px;
+      }
+      .small figure {
+        margin: 0;
+      }
+      .small figure div {
+        display: flex;
+        gap: 16px;
+      }
+      figcaption {
+        font-size: 14px;
+        margin-top: 10px;
+      }
+      @media (max-width: 760px) {
+        main {
+          padding: 32px 16px;
+        }
+        .overview {
+          grid-template-columns: 1fr 1fr;
+        }
+        section header {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .panel {
+          padding: 20px;
+        }
+        .big {
+          gap: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="a" viewBox="0 0 256 256">
+        <path
+          d="M24 178H42A14 14 0 0 0 56 164V88A66 66 0 0 1 188 88V116A14 14 0 0 0 202 130H208A26 26 0 0 1 208 182H202A66 66 0 0 1 136 116V88A14 14 0 0 0 108 88V164A66 66 0 0 1 42 230H24A4 4 0 0 1 20 226V182A4 4 0 0 1 24 178ZM199 153A11 11 0 1 0 221 153A11 11 0 1 0 199 153Z"
+          fill-rule="evenodd"
+        />
+      </symbol>
+      <symbol id="b" viewBox="0 0 256 256">
+        <path
+          d="M24 36A12 12 0 0 1 36 24L158 24L158 164L90 232L36 232A12 12 0 0 1 24 220ZM186 24L220 24A12 12 0 0 1 232 36L232 220A12 12 0 0 1 220 232L152 232L186 164Z"
+        />
+      </symbol>
+      <symbol id="c" viewBox="0 0 256 256">
+        <path
+          d="M48 124A4 4 0 0 1 52 120L132 120A4 4 0 0 1 136 124L136 226.34A4 4 0 0 1 129.17 229.17L116.83 216.83A4 4 0 0 0 111.17 216.83L94.83 233.17A4 4 0 0 1 89.17 233.17L72.83 216.83A4 4 0 0 0 67.17 216.83L54.83 229.17A4 4 0 0 1 48 226.34ZM51.62 108A1.5 1.5 0 0 1 50.56 105.44L134.83 21.17A4 4 0 0 1 137.66 20L198.34 20A4 4 0 0 1 201.17 26.83L188.83 39.17A4 4 0 0 0 188.83 44.83L205.17 61.17A4 4 0 0 1 205.17 66.83L188.83 83.17A4 4 0 0 0 188.83 88.83L201.17 101.17A4 4 0 0 1 198.34 108Z"
+        />
+      </symbol>
+      <symbol id="d" viewBox="0 0 256 256">
+        <path
+          d="M57.09 125.06A5 5 0 0 0 57.09 130.94L103.43 194.71A5 5 0 0 0 111.52 194.71L198.91 74.43A5 5 0 0 0 197.8 67.45L137.15 23.38A5 5 0 0 0 130.16 24.48ZM115.79 211.73A5 5 0 0 1 115.79 205.85L162.12 142.07A5 5 0 0 1 170.21 142.07L198.91 181.57A5 5 0 0 1 197.8 188.55L137.15 232.62A5 5 0 0 1 130.16 231.52ZM173.2 126.82A2 2 0 0 0 173.2 129.18L188.83 150.68A2 2 0 0 0 192.45 149.5L192.45 106.5A2 2 0 0 0 188.83 105.32Z"
+        />
+      </symbol>
+      <symbol id="bt" viewBox="0 0 256 256">
+        <path d="M0 0H160V168L72 256H0ZM192 0H256V256H148L192 168Z" />
+      </symbol>
+    </svg>
+    <main>
+      <h1>Daystrip logo: four directions</h1>
+      <p>Solid black only. Colour comes after you choose.</p>
+      <div class="overview">
+        <a href="#sec-a"
+          ><svg role="img" aria-label="Inchworm mark"><use href="#a" /></svg
+          ><b>A. Inchworm</b><span>A strip that moves by measuring.</span></a
+        ><a href="#sec-b"
+          ><svg role="img" aria-label="Daylight mark"><use href="#b" /></svg
+          ><b>B. Daylight</b><span>A strip of daylight through a gap.</span></a
+        ><a href="#sec-c"
+          ><svg role="img" aria-label="Peel mark"><use href="#c" /></svg
+          ><b>C. Peel</b
+          ><span>Tape you can lift and stick somewhere else.</span></a
+        ><a href="#sec-d"
+          ><svg role="img" aria-label="Knot mark"><use href="#d" /></svg
+          ><b>D. Knot</b
+          ><span>Tie a flat strip once and it makes a pentagon.</span></a
+        >
+      </div>
+      <p>
+        <b>My choice is A, Inchworm.</b> It is the only one that is calm,
+        playful and about measuring time all at once. It has the clearest
+        silhouette of the four, and it can walk along the timeline in the app.
+      </p>
+      <section id="sec-a">
+        <header>
+          <h2>A. Inchworm</h2>
+          <div>
+            <p>
+              An inchworm gets anywhere by measuring one small length at a time.
+              One end is cut square like a strip, the other has a head, and it
+              is caught mid-step.
+            </p>
+            <p>
+              <b>Biggest weakness.</b> Someone will call it a worm. A small
+              iPhone app, “Inchworm: ADHD Task Starter”, has a similar audience
+              and uses a smiling green worm as its mascot. Its icon is
+              different: an open ring around a dot. The eye also fades at 24 px.
+            </p>
+          </div>
+        </header>
+        <div class="panel light">
+          <h3>On light</h3>
+          <div class="big">
+            <span class="tile circle" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#a" /></svg></span
+            ><span class="tile square" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#a" /></svg
+            ></span>
+          </div>
+          <div class="small">
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#a" /></svg></span
+                ><span class="tile square" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#a" /></svg
+                ></span>
+              </div>
+              <figcaption>96 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#a" /></svg></span
+                ><span class="tile square" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#a" /></svg
+                ></span>
+              </div>
+              <figcaption>48 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#a" /></svg></span
+                ><span class="tile square" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#a" /></svg
+                ></span>
+              </div>
+              <figcaption>24 px</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="panel dark">
+          <h3>On dark</h3>
+          <div class="big">
+            <span class="tile circle" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#a" /></svg></span
+            ><span class="tile square" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#a" /></svg
+            ></span>
+          </div>
+          <div class="small">
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#a" /></svg></span
+                ><span class="tile square" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#a" /></svg
+                ></span>
+              </div>
+              <figcaption>96 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#a" /></svg></span
+                ><span class="tile square" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#a" /></svg
+                ></span>
+              </div>
+              <figcaption>48 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#a" /></svg></span
+                ><span class="tile square" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#a" /></svg
+                ></span>
+              </div>
+              <figcaption>24 px</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section id="sec-b">
+        <header>
+          <h2>B. Daylight</h2>
+          <div>
+            <p>
+              The name taken literally. Light comes through a narrow opening,
+              falls down the wall and spreads where it meets the floor.
+            </p>
+            <p>
+              <b>Biggest weakness.</b> It needs a dark room. Swap the colours
+              and the light becomes a shadow. At first glance some people will
+              see a road or a letter J.
+            </p>
+          </div>
+        </header>
+        <div class="panel light">
+          <h3>On light</h3>
+          <div class="big">
+            <span class="tile circle full" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#bt" /></svg></span
+            ><span class="tile square full" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#bt" /></svg
+            ></span>
+          </div>
+          <div class="small">
+            <figure>
+              <div>
+                <span class="tile circle full" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#bt" /></svg></span
+                ><span class="tile square full" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#bt" /></svg
+                ></span>
+              </div>
+              <figcaption>96 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle full" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#bt" /></svg></span
+                ><span class="tile square full" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#bt" /></svg
+                ></span>
+              </div>
+              <figcaption>48 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle full" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#bt" /></svg></span
+                ><span class="tile square full" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#bt" /></svg
+                ></span>
+              </div>
+              <figcaption>24 px</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="panel dark">
+          <h3>On dark</h3>
+          <div class="big">
+            <span class="tile circle full" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#bt" /></svg></span
+            ><span class="tile square full" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#bt" /></svg
+            ></span>
+          </div>
+          <div class="small">
+            <figure>
+              <div>
+                <span class="tile circle full" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#bt" /></svg></span
+                ><span class="tile square full" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#bt" /></svg
+                ></span>
+              </div>
+              <figcaption>96 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle full" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#bt" /></svg></span
+                ><span class="tile square full" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#bt" /></svg
+                ></span>
+              </div>
+              <figcaption>48 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle full" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#bt" /></svg></span
+                ><span class="tile square full" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#bt" /></svg
+                ></span>
+              </div>
+              <figcaption>24 px</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section id="sec-c">
+        <header>
+          <h2>C. Peel</h2>
+          <div>
+            <p>
+              A torn strip with its end folded over. Nothing in the day is stuck
+              down for good, so moving a task is normal.
+            </p>
+            <p>
+              <b>Biggest weakness.</b> It can be read as a flag, a “T” or a “7”
+              before it reads as tape, and the torn edges soften at 24 px.
+            </p>
+          </div>
+        </header>
+        <div class="panel light">
+          <h3>On light</h3>
+          <div class="big">
+            <span class="tile circle" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#c" /></svg></span
+            ><span class="tile square" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#c" /></svg
+            ></span>
+          </div>
+          <div class="small">
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#c" /></svg></span
+                ><span class="tile square" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#c" /></svg
+                ></span>
+              </div>
+              <figcaption>96 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#c" /></svg></span
+                ><span class="tile square" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#c" /></svg
+                ></span>
+              </div>
+              <figcaption>48 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#c" /></svg></span
+                ><span class="tile square" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#c" /></svg
+                ></span>
+              </div>
+              <figcaption>24 px</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="panel dark">
+          <h3>On dark</h3>
+          <div class="big">
+            <span class="tile circle" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#c" /></svg></span
+            ><span class="tile square" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#c" /></svg
+            ></span>
+          </div>
+          <div class="small">
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#c" /></svg></span
+                ><span class="tile square" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#c" /></svg
+                ></span>
+              </div>
+              <figcaption>96 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#c" /></svg></span
+                ><span class="tile square" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#c" /></svg
+                ></span>
+              </div>
+              <figcaption>48 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#c" /></svg></span
+                ><span class="tile square" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#c" /></svg
+                ></span>
+              </div>
+              <figcaption>24 px</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section id="sec-d">
+        <header>
+          <h2>D. Knot</h2>
+          <div>
+            <p>
+              True of any paper strip, anywhere. Something long and loose
+              becomes a definite shape with one simple move.
+            </p>
+            <p>
+              <b>Biggest weakness.</b> You have to be told the idea. Untold, it
+              looks like a folded leaflet, and the small triangle blurs at 24
+              px.
+            </p>
+          </div>
+        </header>
+        <div class="panel light">
+          <h3>On light</h3>
+          <div class="big">
+            <span class="tile circle" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#d" /></svg></span
+            ><span class="tile square" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#d" /></svg
+            ></span>
+          </div>
+          <div class="small">
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#d" /></svg></span
+                ><span class="tile square" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#d" /></svg
+                ></span>
+              </div>
+              <figcaption>96 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#d" /></svg></span
+                ><span class="tile square" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#d" /></svg
+                ></span>
+              </div>
+              <figcaption>48 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#d" /></svg></span
+                ><span class="tile square" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#d" /></svg
+                ></span>
+              </div>
+              <figcaption>24 px</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="panel dark">
+          <h3>On dark</h3>
+          <div class="big">
+            <span class="tile circle" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#d" /></svg></span
+            ><span class="tile square" style="--s: 512px"
+              ><svg aria-hidden="true"><use href="#d" /></svg
+            ></span>
+          </div>
+          <div class="small">
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#d" /></svg></span
+                ><span class="tile square" style="--s: 96px"
+                  ><svg aria-hidden="true"><use href="#d" /></svg
+                ></span>
+              </div>
+              <figcaption>96 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#d" /></svg></span
+                ><span class="tile square" style="--s: 48px"
+                  ><svg aria-hidden="true"><use href="#d" /></svg
+                ></span>
+              </div>
+              <figcaption>48 px</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <span class="tile circle" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#d" /></svg></span
+                ><span class="tile square" style="--s: 24px"
+                  ><svg aria-hidden="true"><use href="#d" /></svg
+                ></span>
+              </div>
+              <figcaption>24 px</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
