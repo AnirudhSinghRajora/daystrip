@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TaskStore } from '../data';
 import type { LocalDate } from '../domain/day';
 import type { InboxTask } from '../domain/inbox';
-import { nextFreeStart, startAt } from '../domain/schedule';
+import { nextFreeStart } from '../domain/schedule';
 import type { Task } from '../domain/task';
 import { DAY_MINUTES } from '../domain/time';
 import { strings } from '../strings';
@@ -13,6 +13,7 @@ import { canBackUp } from './backup/useBackup';
 import { DayButtons } from './DayButtons';
 import { DayHeader } from './DayHeader';
 import { DayStrip } from './DayStrip';
+import { Focus } from './focus/Focus';
 import { tick } from './haptics';
 import { CarriedTask } from './inbox/CarriedTask';
 import { InboxSheet } from './inbox/InboxSheet';
@@ -31,6 +32,7 @@ import { useDaySlide } from './timeline/useDaySlide';
 import { useMetrics } from './timeline/useMetrics';
 import { useBackButton } from './useBackButton';
 import { useClock } from './useClock';
+import { useSelection } from './useSelection';
 import { useTaskEditor } from './useTaskEditor';
 import { useTasks } from './useTasks';
 import { useTimeFormat } from './useTimeFormat';
@@ -61,9 +63,6 @@ export function DayScreen({ store }: { store: TaskStore }) {
   const day = useTasks(store, date, reminders.sync);
   const { toggleDone, edit, remove, removeFollowing, notice } = day;
   const inbox = useInbox(store, date, day.commit);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  /** A repeating task, while asking how much of it to delete. */
-  const [deleting, setDeleting] = useState<Task | null>(null);
   const editor = useTaskEditor({
     store,
     date,
@@ -75,39 +74,24 @@ export function DayScreen({ store }: { store: TaskStore }) {
   const { draft, editing, tasks, startNew, openTask, close: closeSheet } = editor;
   const freeStart = (duration?: number) => nextFreeStart(tasks, isToday ? now : MORNING, duration);
 
-  // With a task selected, a tap beside it just lets go of it.
-  const onTapEmpty = useCallback(
-    (minute: number) => (selectedId ? setSelectedId(null) : startNew(startAt(minute))),
-    [selectedId, startNew],
-  );
-  const onEdit = useCallback(
-    (task: Task) => {
-      setSelectedId(task.id);
-      openTask(task);
-    },
-    [openTask],
-  );
-  const onDelete = useCallback(
-    (task: Task) => {
-      tick();
-      const { routine } = task;
-      // A day that was moved, or outlived its rule, has no following days to ask about.
-      if (routine?.date === date && store.routine(routine.id, date)) return setDeleting(task);
-      setSelectedId(null);
-      remove(task);
-    },
-    [date, remove, store],
-  );
+  const selection = useSelection({
+    store,
+    date,
+    onNew: startNew,
+    onOpen: openTask,
+    onRemove: remove,
+  });
+  const { selectedId, select, deleting, setDeleting } = selection;
 
   const { swipe, slideStyle, goTo } = useDaySlide(
     date,
     useCallback(
       (next: LocalDate) => {
         tick();
-        setSelectedId(null);
+        select(null);
         show(next);
       },
-      [show],
+      [show, select],
     ),
   );
 
@@ -144,8 +128,8 @@ export function DayScreen({ store }: { store: TaskStore }) {
     if (panel) setPanel(null);
     else if (deleting) setDeleting(null);
     else if (draft) closeSheet();
-    else setSelectedId(null);
-  }, [draft, deleting, panel, closeSheet]);
+    else select(null);
+  }, [draft, deleting, panel, closeSheet, select, setDeleting]);
   useBackButton(busy ? closeTop : null);
 
   return (
@@ -192,12 +176,12 @@ export function DayScreen({ store }: { store: TaskStore }) {
         scrollRef={scrollRef}
         scrollY={scrollY}
         onHeight={onHeight}
-        onTapEmpty={onTapEmpty}
+        onTapEmpty={selection.onTapEmpty}
         onToggleDone={toggleDone}
-        onSelect={setSelectedId}
+        onSelect={select}
         onReschedule={edit}
-        onEdit={onEdit}
-        onDelete={onDelete}
+        onEdit={selection.onEdit}
+        onDelete={selection.onDelete}
       />
       <DayButtons
         visible={!selectedId && !landing}
@@ -208,6 +192,18 @@ export function DayScreen({ store }: { store: TaskStore }) {
         onInbox={openPanel('inbox')}
         onAdd={() => startNew(freeStart())}
         onNoticeExpire={day.dismissNotice}
+      />
+      <Focus
+        tasks={isToday ? tasks : null}
+        now={now}
+        visible={!busy}
+        barBottom={buttonBottom}
+        topInset={insets.top}
+        bottomInset={insets.bottom}
+        format={format}
+        theme={theme}
+        onExtend={(task, duration) => edit(task.id, { duration })}
+        onDone={(task) => toggleDone(task.id, false)}
       />
       <TaskSheet
         draft={draft}
@@ -222,11 +218,11 @@ export function DayScreen({ store }: { store: TaskStore }) {
         canRemind={reminders.status !== null}
         onChange={editor.change}
         onSubmit={(change) => {
-          setSelectedId(null);
+          select(null);
           editor.submit(change, plannedFor(change.task.start));
         }}
         onKeep={(task) => {
-          setSelectedId(null);
+          select(null);
           editor.keep(task);
         }}
         onDelete={editor.deleteItem}
@@ -263,7 +259,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
         bottomInset={insets.bottom}
         onDelete={(task, following) => {
           setDeleting(null);
-          setSelectedId(null);
+          select(null);
           if (following) removeFollowing(task);
           else remove(task);
         }}

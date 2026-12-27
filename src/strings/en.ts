@@ -67,6 +67,18 @@ export const en = {
   today: 'Today',
   undo: 'Undo',
   startsOn: (day: string) => `First one is ${day}`,
+  focus: {
+    open: (title: string, left: string) => `Focus on ${title}, ${left}`,
+    left: (duration: string) => `${duration} left`,
+    leftUntil: (time: string) => `left, until ${time}`,
+    seconds: (count: number) => `${count}s`,
+    over: 'Time’s up',
+    overHint: 'Finish up, or take a little longer.',
+    done: 'Done!',
+    next: (title: string, time: string) => `Next: ${title} at ${time}`,
+    extend: '5 more minutes',
+    finish: 'Done',
+  },
   inbox: {
     title: 'Inbox',
     open: (count: number) => (count > 0 ? `Inbox, ${count} waiting` : 'Inbox'),
