@@ -10,7 +10,10 @@ class ReminderStore(context: Context) {
   private val prefs = context.getSharedPreferences("daystrip.reminders", Context.MODE_PRIVATE)
 
   val reminders: List<Reminder>
-    get() = parse(prefs.getString("reminders", null) ?: "[]")
+    get() = adjusted(parse(prefs.getString("reminders", null) ?: "[]"), hidden, parse(prefs.getString("extra", null) ?: "[]"))
+
+  private val hidden: Set<String>
+    get() = prefs.getStringSet("hidden", emptySet()).orEmpty().toSet()
 
   val shown: Set<String>
     get() = prefs.getStringSet("shown", emptySet()).orEmpty().toSet()
@@ -23,9 +26,15 @@ class ReminderStore(context: Context) {
   fun save(json: String, shown: Set<String>, channelName: String) {
     prefs.edit()
       .putString("reminders", json)
+      // The app knows about these by now.
+      .remove("hidden").remove("extra")
       .putStringSet("shown", shown)
       .putString("channelName", channelName)
       .commit()
+  }
+
+  fun adjust(hidden: Set<String>, extra: List<Reminder>) {
+    prefs.edit().putStringSet("hidden", hidden).putString("extra", write(extra)).commit()
   }
 
   fun markShown(keys: Collection<String>) {
@@ -37,6 +46,13 @@ class ReminderStore(context: Context) {
       val array = JSONArray(json)
       return List(array.length()) { index -> toReminder(array.getJSONObject(index)) }
     }
+
+    private fun write(reminders: List<Reminder>) = JSONArray(
+      reminders.map { (key, taskId, title, body, date, at, until) ->
+        JSONObject().put("key", key).put("taskId", taskId).put("title", title).put("body", body)
+          .put("date", date.toString()).put("at", at).put("until", until)
+      },
+    ).toString()
 
     private fun toReminder(item: JSONObject) = Reminder(
       key = item.getString("key"),

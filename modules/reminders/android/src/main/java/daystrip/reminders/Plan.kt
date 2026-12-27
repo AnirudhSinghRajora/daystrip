@@ -17,6 +17,15 @@ data class Reminder(
   val until: Long,
 )
 
+/** A task on a day, as [adjusted] knows it. */
+fun taskOn(taskId: String, date: LocalDate) = "$taskId|$date"
+
+/** The app's reminders, without those of finished tasks and with those of tasks just added. */
+fun adjusted(reminders: List<Reminder>, hidden: Set<String>, extra: List<Reminder>): List<Reminder> {
+  val known = reminders.map { it.key }.toSet()
+  return (reminders + extra.filter { it.key !in known }).filter { taskOn(it.taskId, it.date) !in hidden }
+}
+
 data class Plan(
   /** To show now. Later than planned if the phone was off, but still useful. */
   val due: List<Reminder>,

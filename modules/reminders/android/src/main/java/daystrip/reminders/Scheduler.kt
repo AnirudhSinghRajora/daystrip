@@ -34,6 +34,18 @@ class Scheduler(private val context: Context) {
     refresh()
   }
 
+  /**
+   * Follows changes made on a widget until the app hands over a new list. `hidden` are tasks
+   * to be quiet about, from [taskOn].
+   */
+  fun adjust(hidden: Set<String>, extra: List<Reminder>): Unit = synchronized(LOCK) {
+    store.adjust(hidden, extra)
+    // As in `replace`: they just put it there, so they know that it has begun.
+    store.markShown(plan(extra, emptySet(), Instant.now(), ZoneId.systemDefault()).due.map { it.key })
+    notifications.keepOnly(store.reminders.map { it.taskId }.toSet() + TEST_ID)
+    refresh()
+  }
+
   /** Shows what is due and sets an alarm for each of the next ones. Safe to run at any time. */
   fun refresh(): Unit = synchronized(LOCK) {
     val (due, upcoming) = plan(store.reminders, store.shown, Instant.now(), ZoneId.systemDefault())

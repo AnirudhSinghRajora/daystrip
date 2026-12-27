@@ -75,4 +75,15 @@ class PlanTest {
     val plan = plan(listOf(skipped), emptySet(), at("2026-03-08T00:00:00", newYork), newYork)
     assertEquals(at("2026-03-08T03:30:00", newYork), plan.upcoming.single().second)
   }
+
+  @Test fun `follows what was done on a widget`() {
+    val lunch = reminder(780, 825)
+    val gym = reminder(1080, 1140).copy(taskId = "b")
+    val bike = reminder(900, 945).copy(taskId = "c")
+    val hidden = setOf(taskOn("a", day))
+    assertEquals(listOf(gym, bike), adjusted(listOf(lunch, gym), hidden, listOf(bike)))
+    // The same task on another day still has its reminder.
+    val tomorrow = reminder(780, 825, day.plusDays(1))
+    assertEquals(listOf(tomorrow), adjusted(listOf(lunch, tomorrow), hidden, listOf(tomorrow)))
+  }
 }
