@@ -160,7 +160,6 @@ export function useBlockDrag(options: Options) {
 
   // Position and size are kept apart, so moving a block doesn't lay it out again.
   const place = useAnimatedStyle(() => ({
-    zIndex: grip.value || lift.value > 0.01 ? 20 : selected ? 10 : 1,
     transform: [
       { translateX: left.value },
       { translateY: from.value * perMinute },

@@ -112,47 +112,50 @@ export const TaskBlock = memo(function TaskBlock(props: Props) {
   };
 
   return (
-    <GestureDetector gesture={body}>
-      <Animated.View
-        exiting={FadeOut.duration(160)}
-        accessible
-        accessibilityRole="checkbox"
-        accessibilityLabel={
-          strings.taskSummary(task.title, range, formatDuration(duration)) +
-          (progress ? `, ${strings.details.progress(progress.done, progress.total)}` : '') +
-          (task.routine ? `, ${strings.repeat.spoken}` : '')
-        }
-        accessibilityState={{ checked: done, selected }}
-        accessibilityActions={[
-          { name: 'activate', label: done ? strings.markNotDone : strings.markDone },
-          { name: 'edit', label: strings.edit },
-          ...NUDGES.map((name) => ({ name, label: strings.nudge[name] })),
-          { name: 'delete', label: strings.delete },
-        ]}
-        onAccessibilityAction={onAction}
-        style={[styles.block, place, size]}
-      >
-        <Animated.View style={[StyleSheet.absoluteFill, hidden]}>
-          <BlockFace
-            task={task}
-            times={{ start, duration }}
-            width={width}
-            elapsed={live ? 0 : elapsed}
-            outlined={selected}
-            metrics={metrics}
-            format={format}
-            theme={theme}
-            check={check}
-          />
-          {selected && (
-            <>
-              <ResizeHandle gesture={startHandle} at="top" outside={height < 56} theme={theme} />
-              <ResizeHandle gesture={endHandle} at="bottom" outside={height < 56} theme={theme} />
-            </>
-          )}
+    // Moves the detector along with the block. If only the block inside it moved, Android would
+    // still look for it at the top of the day, and screen readers couldn't reach it.
+    <Animated.View exiting={FadeOut.duration(160)} style={[styles.block, place]}>
+      <GestureDetector gesture={body}>
+        <Animated.View
+          accessible
+          accessibilityRole="checkbox"
+          accessibilityLabel={
+            strings.taskSummary(task.title, range, formatDuration(duration)) +
+            (progress ? `, ${strings.details.progress(progress.done, progress.total)}` : '') +
+            (task.routine ? `, ${strings.repeat.spoken}` : '')
+          }
+          accessibilityState={{ checked: done, selected }}
+          accessibilityActions={[
+            { name: 'activate', label: done ? strings.markNotDone : strings.markDone },
+            { name: 'edit', label: strings.edit },
+            ...NUDGES.map((name) => ({ name, label: strings.nudge[name] })),
+            { name: 'delete', label: strings.delete },
+          ]}
+          onAccessibilityAction={onAction}
+          style={size}
+        >
+          <Animated.View style={[StyleSheet.absoluteFill, hidden]}>
+            <BlockFace
+              task={task}
+              times={{ start, duration }}
+              width={width}
+              elapsed={live ? 0 : elapsed}
+              outlined={selected}
+              metrics={metrics}
+              format={format}
+              theme={theme}
+              check={check}
+            />
+            {selected && (
+              <>
+                <ResizeHandle gesture={startHandle} at="top" outside={height < 56} theme={theme} />
+                <ResizeHandle gesture={endHandle} at="bottom" outside={height < 56} theme={theme} />
+              </>
+            )}
+          </Animated.View>
         </Animated.View>
-      </Animated.View>
-    </GestureDetector>
+      </GestureDetector>
+    </Animated.View>
   );
 });
 
