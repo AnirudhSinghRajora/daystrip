@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TaskStore } from '../data';
@@ -61,7 +61,8 @@ export function DayScreen({ store }: { store: TaskStore }) {
     tick();
     setPanel(next);
   };
-  const syncWidget = useWidget(store, format);
+  const onWidgetActions = useRef(() => {});
+  const syncWidget = useWidget(store, onWidgetActions);
   const { sync: syncReminders } = reminders;
   const onSaved = useCallback(() => {
     syncReminders();
@@ -70,6 +71,13 @@ export function DayScreen({ store }: { store: TaskStore }) {
   const day = useTasks(store, date, onSaved);
   const { toggleDone, edit, remove, removeFollowing, notice } = day;
   const inbox = useInbox(store, date, day.commit);
+  useLayoutEffect(() => {
+    onWidgetActions.current = () => {
+      day.reload();
+      inbox.reload();
+      syncReminders();
+    };
+  });
   const editor = useTaskEditor({
     store,
     date,

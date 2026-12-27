@@ -1,10 +1,24 @@
 <resources>
   <!-- Android shows these before the app has run, so they can't be in src/strings. -->
-  <string name="widget_name">Now and next</string>
-  <string name="widget_description">Your current task with the time left, and what comes after it.</string>
   <string name="widget_stale">Open Daystrip to see your day</string>
-  <string name="widget_sample_now">Study</string>
-  <string name="widget_sample_left">25m left</string>
-  <string name="widget_sample_next">Lunch</string>
-  <string name="widget_sample_time">Next at 1:00</string>
+  <string name="widget_day">Day in big words</string>
+  <string name="widget_day_about">The rest of your day, each task as tall as it is long.</string>
+  <string name="widget_now">Now in big words</string>
+  <string name="widget_now_about">The current task, with letters that fade as its time goes by.</string>
+  <string name="widget_free">Free time in big words</string>
+  <string name="widget_free_about">Your next free time, and something waiting that fits in it.</string>
+  <string name="widget_waiting">Inbox in big words</string>
+  <string name="widget_waiting_about">What is waiting for a time, ready to put on your day.</string>
+  <string name="widget_edge">Day along the edge</string>
+  <string name="widget_edge_about">The whole day as a slim strip, right on your wallpaper.</string>
+  <string name="widget_worm_day">Day with the worm</string>
+  <string name="widget_worm_day_about">The hours around now, with a worm that measures what is left.</string>
+  <string name="widget_worm_now">Now with the worm</string>
+  <string name="widget_worm_now_about">The current task on a ruler, and a worm as long as what is left.</string>
+  <string name="widget_worm_free">Free time with the worm</string>
+  <string name="widget_worm_free_about">Your next free time. The worm sleeps through it.</string>
+  <string name="widget_worm_waiting">Inbox with the worm</string>
+  <string name="widget_worm_waiting_about">What is waiting for a time, measured by the worm.</string>
+  <string name="widget_worm_clock">Worm clock</string>
+  <string name="widget_worm_clock_about">The next twelve hours, with a worm walking around them.</string>
 </resources>

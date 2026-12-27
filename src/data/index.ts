@@ -4,6 +4,7 @@ import { createTaskStore, type TaskStore } from './taskStore';
 
 export { type Backup, readBackup, writeBackup } from './backup';
 export type { TaskStore } from './taskStore';
+export { applyWidgetActions, type WidgetAction } from './widgetActions';
 
 /**
  * Opens the tasks saved on this phone. Reads and writes are a few rows at a time,

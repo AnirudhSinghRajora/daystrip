@@ -6,10 +6,26 @@ plugins {
 group = 'daystrip.widget'
 version = '1.0.0'
 
-android {
-  namespace 'daystrip.widget'
+// The app's own font, so the widgets look like the app. Copied here, because a module can't
+// reach the app's resources by name.
+def fonts = layout.buildDirectory.dir('generated/fonts')
+def copyFonts = tasks.register('copyFonts', Copy) {
+  from("$rootDir/../node_modules/@expo-google-fonts/bricolage-grotesque") {
+    include '500Medium/*.ttf', '800ExtraBold/*.ttf'
+    eachFile { path = it.name.contains('500') ? 'font/bricolage_medium.ttf' : 'font/bricolage_heavy.ttf' }
+    includeEmptyDirs = false
+  }
+  into fonts
 }
 
+android {
+  namespace 'daystrip.widget'
+  sourceSets.main.res.srcDirs += fonts.get().asFile
+}
+
+tasks.named('preBuild') { dependsOn copyFonts }
+
 dependencies {
+  implementation project(':reminders')
   testImplementation 'junit:junit:4.13.2'
 }

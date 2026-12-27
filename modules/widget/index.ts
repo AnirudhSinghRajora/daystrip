@@ -1,30 +1,34 @@
-import { requireOptionalNativeModule } from 'expo';
+import { NativeModule, requireOptionalNativeModule } from 'expo';
 
-export interface WidgetCard {
+export interface WidgetTask {
+  id: string;
   title: string;
-  /** Under the title. A card with `from` and `to` also gets the time left. */
-  line?: string;
-  icon?: string;
-  /** Such as #F6BC3B. Without one, it is a message and not a task. */
-  color?: string;
-  /** Wall-clock minutes from midnight, for a task happening now. */
-  from?: number;
-  to?: number;
+  icon: string;
+  /** Such as #F6BC3B. */
+  color: string;
+  /** Wall-clock minutes from midnight. Left out for tasks with no time yet. */
+  start?: number;
+  minutes: number;
+  done?: boolean;
+  remind: number | null;
 }
 
 export interface WidgetPlan {
   /** The last date it covers. */
   through: string;
-  /** How to say each number of minutes left, from 0 up. */
-  left: string[];
-  /** Soonest first. Each one shows until the next begins, and every date starts with one at 0. */
-  entries: { date: string; at: number; cards: WidgetCard[] }[];
+  /** Tasks by date. */
+  days: Record<string, WidgetTask[]>;
+  /** Tasks with no time yet, newest first. */
+  inbox: WidgetTask[];
+  words: Record<string, string>;
 }
 
-interface Native {
-  /** Takes a WidgetPlan as JSON. */
-  set(json: string): Promise<void>;
+declare class Native extends NativeModule<{ onAction: () => void }> {
+  /** Takes a WidgetPlan as JSON, and the keys of the actions already saved in it. */
+  set(json: string, handled: string[]): Promise<void>;
+  /** What was done on the widgets and not handled yet, as JSON, oldest first. */
+  pending(): string;
 }
 
-/** Null where the widget doesn't exist yet: on iOS, and in builds made before this module. */
+/** Null where widgets don't exist yet: on iOS, and in builds made before this module. */
 export const nativeWidget = requireOptionalNativeModule<Native>('DaystripWidget');

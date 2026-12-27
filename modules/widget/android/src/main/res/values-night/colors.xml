@@ -1,4 +1,5 @@
 <resources>
   <color name="widget_surface">#1B2621</color>
   <color name="widget_ink">#EAF2EE</color>
+  <color name="widget_seam">#0C1310</color>
 </resources>

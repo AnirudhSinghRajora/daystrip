@@ -226,6 +226,7 @@ export function useTasks(store: TaskStore, date: LocalDate, onSaved: () => void)
     removeFollowing,
     moveTo,
     commit,
+    reload,
     notice,
     dismissNotice,
   };

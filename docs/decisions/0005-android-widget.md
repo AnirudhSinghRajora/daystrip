@@ -1,14 +1,17 @@
-# 5. The Android widget is our own small module
+# 5. The Android widgets are our own small module
 
-Date: 27 December 2026. Status: accepted for Android. The iOS widget is not built yet.
+Date: 27 December 2026. Status: accepted for Android. The iOS widgets are not built yet.
 
-**Choice:** `modules/widget`, a small Kotlin module that draws the home screen widget with Android's own `RemoteViews` and no added libraries.
+**Choice:** `modules/widget`, a small Kotlin module that draws ten home screen widgets itself, with no added libraries. They come in two families that show the same things: one in big words, one with the worm from the logo. Each has its own entry in the phone's list of widgets, so people choose by looking and there is no setting to find.
 
 **How it works**
 
-- `src/domain/glance.ts` lists what the widget shows from each moment on, for two weeks. `widgetPlan.ts` turns that into words and colours, and the app hands it over after every change.
-- Kotlin picks the entry for the current minute, so the rules for "now" and "next" exist once, in TypeScript. iOS widgets take the same kind of list, so it can be used again there.
-- An alarm redraws the widget at the next change, and every minute while a task is on. It never wakes the phone: with the screen off it waits until the screen is on.
+- After every change, `widgetPlan.ts` hands over the tasks of the next two weeks, the inbox and the words to use.
+- `Moment.kt` picks what is on, what comes next and what is free. A `…Face.kt` file draws each widget from that, and `Kind.kt` lists them.
+- **Pictures, not views.** Android lets a widget use only a few kinds of view and none of an app's fonts. So each widget is drawn at its exact size with our own font, and rearranges itself when it is resized.
+- **Three layers.** The surface and the ink are drawn without colour, and Android colours them for the light or dark theme. A theme change needs no redraw. The third layer has the task colours.
+- **Buttons work with the app closed.** Invisible buttons lie over the drawn ones. A tap is added to a list, the widgets and reminders follow at once, and the app saves the list when it next runs. Each entry says what should be true, such as "done", so saving one twice does no harm.
+- **Time passing.** An alarm redraws them every minute while a task is on or ahead, and every ten minutes otherwise. It never wakes the phone: with the screen off it waits until the screen is on. With no widget placed there is no alarm.
 
 **Why not a library** (checked on this date)
 
@@ -17,8 +20,11 @@ Date: 27 December 2026. Status: accepted for Android. The iOS widget is not buil
 
 **Cost**
 
-- Layouts are Android XML, separate from the app's components. The colours in `values/colors.xml` repeat a few from `theme.ts`, and the icons are copies made by `scripts/make-widget-icons.mjs`.
-- Android doesn't load an app's own fonts in a widget, so it uses the phone's font.
-- After two weeks without opening the app, the widget asks to be opened.
-- The name in the phone's list of widgets is an Android resource, not in `src/strings`.
-- `DayWidget` can't be renamed once released, or widgets already placed would disappear.
+- The rules for "now" and for reminders exist in Kotlin as well as TypeScript, because a tap has to work while the app is closed. `MomentTest.kt` covers the Kotlin side. Change both together.
+- A screen reader gets one description for the whole widget, plus one for each button, because the text is part of a picture.
+- Android limits the memory for a widget's pictures. Very large ones are drawn a little less sharp to stay below it.
+- The colours in `values/colors.xml` repeat a few from `theme.ts`, and the icons are copies made by `scripts/make-widget-icons.mjs`.
+- The pictures in the phone's list of widgets (`preview_….png`) are saved drawings. Replace them when a widget's look changes.
+- After two weeks without opening the app, the widgets ask to be opened.
+- The names in the phone's list are Android resources, not in `src/strings`.
+- The provider classes in `Kind.kt` can't be renamed once released, or widgets already placed would disappear.

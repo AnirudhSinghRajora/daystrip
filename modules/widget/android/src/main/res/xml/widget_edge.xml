@@ -1,0 +1,14 @@
+<!-- 0 for updatePeriodMillis: Refresh sets its own times, and this would wake the phone. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+  android:description="@string/widget_edge_about"
+  android:initialLayout="@layout/widget_frame"
+  android:minWidth="40dp"
+  android:minHeight="250dp"
+  android:minResizeWidth="40dp"
+  android:minResizeHeight="40dp"
+  android:previewImage="@drawable/preview_edge"
+  android:resizeMode="horizontal|vertical"
+  android:targetCellWidth="1"
+  android:targetCellHeight="4"
+  android:updatePeriodMillis="0"
+  android:widgetCategory="home_screen" />

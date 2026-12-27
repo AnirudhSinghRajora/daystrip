@@ -7,6 +7,6 @@
 | Logo and wordmark   | App icon, store, README       | Our own, made by `scripts/make-logo.py`   | Same as Daystrip          |
 | Completion sound    | Completing a task             | Our own, made by `scripts/make-sounds.py` | Same as Daystrip          |
 
-The widget's copies of the Lucide icons are made by `scripts/make-widget-icons.mjs`.
+The widgets' copies of the Lucide icons are made by `scripts/make-widget-icons.mjs`. The preview pictures in `modules/widget` are the widgets' own drawings.
 
 The images in `assets/` are made from the logo by `scripts/make-logo.py`. The wordmark's letters are drawn by us, not set in a font. The line under it in the README header is Bricolage Grotesque, converted to outlines.

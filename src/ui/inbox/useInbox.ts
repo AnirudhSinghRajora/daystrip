@@ -12,11 +12,11 @@ const text = strings.inbox;
 /** Tasks with no time yet. `commit` is how changes that also touch the day are saved. */
 export function useInbox(store: TaskStore, date: LocalDate, commit: Commit) {
   const [items, setItems] = useState(() => store.inbox());
+  const reload = useCallback(() => setItems(store.inbox()), [store]);
 
   /** Saves a change that also touches the inbox. */
   const commitBoth = useCallback<Commit>(
     (work, notice) => {
-      const reload = () => setItems(store.inbox());
       const back = () => {
         notice?.undo();
         reload();
@@ -24,7 +24,7 @@ export function useInbox(store: TaskStore, date: LocalDate, commit: Commit) {
       commit(work, notice && { message: notice.message, undo: back });
       reload();
     },
-    [store, commit],
+    [reload, commit],
   );
   const apply = useCallback(
     (work: () => void, message?: string, undo = () => {}) =>
@@ -78,6 +78,6 @@ export function useInbox(store: TaskStore, date: LocalDate, commit: Commit) {
     [apply, store, date],
   );
 
-  return { items, commit: commitBoth, add, change, remove, plan, unplan };
+  return { items, reload, commit: commitBoth, add, change, remove, plan, unplan };
 }
 export type Inbox = ReturnType<typeof useInbox>;

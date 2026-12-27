@@ -1,50 +1,40 @@
-import type { WidgetCard, WidgetPlan } from '../../../modules/widget';
+import type { WidgetPlan, WidgetTask } from '../../../modules/widget';
 import type { TaskStore } from '../../data';
 import { addDays, type LocalDate } from '../../domain/day';
-import { type Ahead, type Glance, glancesFrom } from '../../domain/glance';
+import type { InboxTask } from '../../domain/inbox';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
 import { blockColors } from '../theme';
-import { formatDuration, type TimeFormat } from '../useTimeFormat';
 
-/** How far ahead the widget knows. After that it asks to open the app. */
+/** How far ahead the widgets know. After that they ask to open the app. */
 const DAYS = 14;
 
-const text = strings.widget;
+const toWidgetTask = (task: Task | InboxTask): WidgetTask => ({
+  id: task.id,
+  title: task.title,
+  icon: task.icon,
+  color: blockColors[task.color],
+  minutes: task.duration,
+  remind: task.remind,
+});
 
-const look = ({ title, icon, color }: Task) => ({ title, icon, color: blockColors[color] });
-
-/** Turns what the widget will show into words and colours, so the native side needs neither. */
-export function widgetPlan(store: TaskStore, format: TimeFormat, today: LocalDate): WidgetPlan {
+/** The coming days as the widgets need them, so they can follow the day without the app. */
+export function widgetPlan(store: TaskStore, today: LocalDate): WidgetPlan {
   const through = addDays(today, DAYS - 1);
-  const glances = glancesFrom(store.daysFrom(today, addDays(today, DAYS)), today, DAYS);
-
-  const now = (task: Task): WidgetCard => ({
-    ...look(task),
-    line: text.until(format.time(task.start + task.duration)),
-    from: task.start,
-    to: task.start + task.duration,
-  });
-  const later = ({ task, tomorrow }: Ahead, isNext: boolean): WidgetCard => {
-    const time = format.time(task.start);
-    return {
-      ...look(task),
-      line: tomorrow ? text.tomorrow(time) : isNext ? text.next(time) : time,
-    };
-  };
-  const cards = ({ current, ahead, planned }: Glance): WidgetCard[] => {
-    const following = ahead.map((item, index) => later(item, index === 0));
-    if (current) return [now(current), ...following];
-    if (ahead.some(({ tomorrow }) => !tomorrow)) return following;
-    return [{ title: planned ? strings.nothingAhead : text.empty }, ...following];
-  };
-
-  const longest = Math.max(0, ...glances.map(({ current }) => current?.duration ?? 0));
+  const days = [...store.daysFrom(today, through)].filter(([date]) => date <= through);
   return {
     through,
-    left: Array.from({ length: longest + 1 }, (_, minutes) =>
-      strings.focus.left(formatDuration(minutes)),
-    ),
-    entries: glances.map((glance) => ({ date: glance.date, at: glance.at, cards: cards(glance) })),
+    days: {
+      // Always there, so the widgets know which day the plan starts on.
+      [today]: [],
+      ...Object.fromEntries(
+        days.map(([date, tasks]) => [
+          date,
+          tasks.map((task) => ({ ...toWidgetTask(task), start: task.start, done: task.done })),
+        ]),
+      ),
+    },
+    inbox: store.inbox().map(toWidgetTask),
+    words: strings.widget,
   };
 }

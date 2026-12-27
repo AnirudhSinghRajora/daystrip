@@ -1,62 +1,65 @@
 package daystrip.widget
 
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
 
-data class Card(
+/** A task on a day. Times are wall-clock minutes from midnight. */
+data class Item(
+  val id: String,
   val title: String,
-  val line: String,
   val icon: String,
-  /** Null for a message, which isn't a task. */
-  val color: Int?,
-  /** Wall-clock minutes from midnight, for a task happening now. */
-  val from: Int?,
-  val to: Int?,
+  val color: Int,
+  val start: Int,
+  val minutes: Int,
+  val done: Boolean = false,
+  /** Minutes before the start for an early reminder, 0 for only at the start, null for none. */
+  val remind: Int? = null,
+) {
+  val end get() = start + minutes
+}
+
+/** What the app last handed over. */
+data class Plan(
+  /** The last date it covers. */
+  val through: LocalDate,
+  val days: Map<LocalDate, List<Item>>,
+  /** Tasks with no time yet, newest first. Their start means nothing. */
+  val inbox: List<Item>,
 )
 
-data class Entry(val date: LocalDate, val at: Int, val cards: List<Card>)
+/** Something done on a widget that the app hasn't saved yet. Each can safely be repeated. */
+data class Action(
+  val key: String,
+  val kind: Kind,
+  /** The task it is about. */
+  val id: String,
+  val date: LocalDate,
+  /** The new length for LAST, the start for PLACE. */
+  val minutes: Int = 0,
+) {
+  enum class Kind { DONE, UNDONE, LAST, PLACE, UNPLACE }
+}
 
-data class Plan(val through: LocalDate, val left: List<String>, val entries: List<Entry>)
+/** The plan as it is with these done. The app does the same to what it saves. */
+fun Plan.with(actions: List<Action>): Plan = actions.fold(this) { plan, action -> plan.with(action) }
 
-/** A card at one moment. */
-data class Shown(
-  val card: Card,
-  /** Such as "24m left", for a task happening now. */
-  val left: String?,
-  /** How much of the task has gone, from 0 to 1. */
-  val passed: Float,
-)
-
-data class Look(
-  /** Empty if the plan has run out. */
-  val cards: List<Shown>,
-  /** When it stops being right. Null if there is nothing to wait for. */
-  val until: Instant?,
-)
-
-/** What to show now, and until when. Everything about time is in here, so it can be tested. */
-fun look(plan: Plan, now: Instant, zone: ZoneId): Look {
-  val clock = now.atZone(zone)
-  val today = clock.toLocalDate()
-  val minute = clock.hour * 60 + clock.minute
-  // Every date has an entry at midnight, so an older date means the plan has run out.
-  val entry = plan.entries.lastOrNull { it.date == today && it.at <= minute }
-  if (entry == null || today > plan.through) return Look(emptyList(), null)
-
-  val cards = entry.cards.map { card ->
-    if (card.from == null || card.to == null) return@map Shown(card, null, 0f)
-    val passed = (minute - card.from).toFloat() / (card.to - card.from)
-    Shown(card, plan.left.getOrNull(card.to - minute), passed.coerceIn(0f, 1f))
+private fun Plan.with(action: Action): Plan {
+  val day = days[action.date].orEmpty()
+  fun change(change: (Item) -> Item) =
+    copy(days = days + (action.date to day.map { if (it.id == action.id) change(it) else it }))
+  return when (action.kind) {
+    Action.Kind.DONE -> change { it.copy(done = true) }
+    Action.Kind.UNDONE -> change { it.copy(done = false) }
+    Action.Kind.LAST -> change { it.copy(minutes = action.minutes) }
+    Action.Kind.PLACE -> {
+      val item = inbox.find { it.id == action.id } ?: return this
+      copy(
+        days = days + (action.date to (day + item.copy(start = action.minutes)).sortedBy { it.start }),
+        inbox = inbox - item,
+      )
+    }
+    Action.Kind.UNPLACE -> {
+      val item = day.find { it.id == action.id } ?: return this
+      copy(days = days + (action.date to day - item), inbox = listOf(item) + inbox)
+    }
   }
-
-  val nextMinute = now.truncatedTo(ChronoUnit.MINUTES).plus(1, ChronoUnit.MINUTES)
-  if (cards.any { it.left != null }) return Look(cards, nextMinute)
-  val next = plan.entries.firstOrNull { it.date > today || (it.date == today && it.at > minute) }
-  // Not a fixed number of minutes from now: a clock change can come in between.
-  val until = (next?.date ?: plan.through.plusDays(1)).atStartOfDay()
-    .plusMinutes((next?.at ?: 0).toLong()).atZone(zone).toInstant()
-  // When clocks go back, a wall-clock time can name a moment that has already been.
-  return Look(cards, maxOf(until, nextMinute))
 }

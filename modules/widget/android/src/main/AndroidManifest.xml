@@ -1,20 +1,124 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <application>
-    <!-- Never rename this class: widgets already on home screens would disappear. -->
-    <receiver
-      android:name=".DayWidget"
-      android:exported="false"
-      android:label="@string/widget_name">
+    <receiver android:name=".TapReceiver" android:exported="false" />
+    <receiver android:name=".TickReceiver" android:exported="false">
       <intent-filter>
-        <!-- Android also sends this one after a restart. -->
-        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
         <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
         <action android:name="android.intent.action.TIME_SET" />
         <action android:name="android.intent.action.TIMEZONE_CHANGED" />
       </intent-filter>
+    </receiver>
+
+    <!-- Never rename these classes: widgets already on home screens would disappear. -->
+    <receiver
+      android:name=".DayWidget"
+      android:exported="false"
+      android:label="@string/widget_day">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
       <meta-data
         android:name="android.appwidget.provider"
-        android:resource="@xml/widget_info" />
+        android:resource="@xml/widget_day" />
+    </receiver>
+    <receiver
+      android:name=".NowWidget"
+      android:exported="false"
+      android:label="@string/widget_now">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_now" />
+    </receiver>
+    <receiver
+      android:name=".FreeWidget"
+      android:exported="false"
+      android:label="@string/widget_free">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_free" />
+    </receiver>
+    <receiver
+      android:name=".WaitingWidget"
+      android:exported="false"
+      android:label="@string/widget_waiting">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_waiting" />
+    </receiver>
+    <receiver
+      android:name=".EdgeWidget"
+      android:exported="false"
+      android:label="@string/widget_edge">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_edge" />
+    </receiver>
+    <receiver
+      android:name=".WormDayWidget"
+      android:exported="false"
+      android:label="@string/widget_worm_day">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_worm_day" />
+    </receiver>
+    <receiver
+      android:name=".WormNowWidget"
+      android:exported="false"
+      android:label="@string/widget_worm_now">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_worm_now" />
+    </receiver>
+    <receiver
+      android:name=".WormFreeWidget"
+      android:exported="false"
+      android:label="@string/widget_worm_free">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_worm_free" />
+    </receiver>
+    <receiver
+      android:name=".WormWaitingWidget"
+      android:exported="false"
+      android:label="@string/widget_worm_waiting">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_worm_waiting" />
+    </receiver>
+    <receiver
+      android:name=".WormClockWidget"
+      android:exported="false"
+      android:label="@string/widget_worm_clock">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_worm_clock" />
     </receiver>
   </application>
 </manifest>
