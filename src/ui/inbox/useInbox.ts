@@ -13,17 +13,23 @@ const text = strings.inbox;
 export function useInbox(store: TaskStore, date: LocalDate, commit: Commit) {
   const [items, setItems] = useState(() => store.inbox());
 
-  const apply = useCallback(
-    (work: () => void, message?: string, undo?: () => void) => {
+  /** Saves a change that also touches the inbox. */
+  const commitBoth = useCallback<Commit>(
+    (work, notice) => {
       const reload = () => setItems(store.inbox());
       const back = () => {
-        undo?.();
+        notice?.undo();
         reload();
       };
-      commit(work, message ? { message, undo: back } : undefined);
+      commit(work, notice && { message: notice.message, undo: back });
       reload();
     },
     [store, commit],
+  );
+  const apply = useCallback(
+    (work: () => void, message?: string, undo = () => {}) =>
+      commitBoth(work, message ? { message, undo } : undefined),
+    [commitBoth],
   );
 
   /** Adds a task, and says so where the inbox itself isn't on screen. */
@@ -72,6 +78,6 @@ export function useInbox(store: TaskStore, date: LocalDate, commit: Commit) {
     [apply, store, date],
   );
 
-  return { items, add, change, remove, plan, unplan };
+  return { items, commit: commitBoth, add, change, remove, plan, unplan };
 }
 export type Inbox = ReturnType<typeof useInbox>;

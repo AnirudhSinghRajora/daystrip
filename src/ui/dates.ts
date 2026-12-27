@@ -15,6 +15,8 @@ export const weekdayShort = formatter({ weekday: 'short' });
 export const dayAndMonth = formatter({ day: 'numeric', month: 'long' });
 /** Sat, 26 Dec */
 export const dateShort = formatter({ weekday: 'short', day: 'numeric', month: 'short' });
+/** 26 December 2026 */
+export const dateLong = formatter({ day: 'numeric', month: 'long', year: 'numeric' });
 /** Saturday, 26 December */
 export const dateFull = formatter({ weekday: 'long', day: 'numeric', month: 'long' });
 

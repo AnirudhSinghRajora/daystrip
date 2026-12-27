@@ -2,6 +2,7 @@ import { openDatabaseSync } from 'expo-sqlite';
 import { migrate } from './migrations';
 import { createTaskStore, type TaskStore } from './taskStore';
 
+export { type Backup, readBackup, writeBackup } from './backup';
 export type { TaskStore } from './taskStore';
 
 /**

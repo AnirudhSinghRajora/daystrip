@@ -126,6 +126,35 @@ export const en = {
     testSent: (seconds: number) => `Coming in ${seconds} seconds. Lock your phone.`,
     test: { title: 'Test reminder', body: 'Reminders can reach you.' },
   },
+  backup: {
+    title: 'Backup',
+    about:
+      'Your tasks are only on this phone. A backup is a file with all of them, to keep somewhere safe or move to a new phone.',
+    save: 'Save a backup',
+    choose: 'Restore a backup',
+    saved: 'Backup saved.',
+    notSaved: 'The backup couldn’t be saved there. Try another folder.',
+    notOpened: 'That file couldn’t be opened. Nothing has changed.',
+    unreadable: {
+      notBackup: 'That file isn’t a Daystrip backup. Nothing has changed.',
+      newer: 'That backup is from a newer Daystrip. Update the app, then try again.',
+      damaged: 'Part of that backup can’t be read, so nothing has changed.',
+    },
+    contents: (tasks: number, repeating: number, inbox: number) => {
+      const parts = [
+        tasks > 0 && (tasks === 1 ? '1 task' : `${tasks} tasks`),
+        repeating > 0 && `${repeating} repeating`,
+        inbox > 0 && `${inbox} in the inbox`,
+      ];
+      return parts.filter(Boolean).join(', ');
+    },
+    restoreTitle: 'Restore this backup?',
+    found: (date: string, contents: string) => `Saved on ${date}: ${contents || 'nothing in it'}.`,
+    replaces: (contents: string) => `It replaces what’s in Daystrip now: ${contents}.`,
+    restore: 'Restore',
+    cancel: 'Cancel',
+    restored: 'Backup restored',
+  },
   titlePlaceholder: 'What are you doing?',
   close: 'Close',
   earlier: '15 minutes earlier',

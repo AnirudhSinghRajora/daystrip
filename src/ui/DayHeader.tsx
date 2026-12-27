@@ -1,5 +1,6 @@
 import Bell from 'lucide-react-native/icons/bell';
 import BellOff from 'lucide-react-native/icons/bell-off';
+import Ellipsis from 'lucide-react-native/icons/ellipsis';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ReminderStatus } from '../../modules/reminders';
 import type { LocalDate } from '../domain/day';
@@ -13,6 +14,8 @@ import { formatDuration } from './useTimeFormat';
 
 /** Beyond this, the header would push the timeline off small screens. */
 const MAX_TEXT_SCALE = 1.6;
+/** Makes the small icons easy to hit, without reaching over each other. */
+const ICON_REACH = { top: 14, bottom: 14, left: 10, right: 10 };
 
 /** One line about the day. A past day only counts what got done. */
 function summarise(tasks: readonly Task[], passed: number, isToday: boolean): string {
@@ -34,10 +37,12 @@ interface Props {
   reminders: ReminderStatus | null;
   onToday: () => void;
   onReminders: () => void;
+  /** Undefined where this phone can't save backups. */
+  onBackup: (() => void) | undefined;
 }
 
 export function DayHeader(props: Props) {
-  const { date, tasks, passed, isToday, theme, reminders, onToday, onReminders } = props;
+  const { date, tasks, passed, isToday, theme, reminders, onToday, onReminders, onBackup } = props;
   const muted = [type.body, { color: theme.muted }];
   return (
     <View style={styles.header}>
@@ -61,13 +66,23 @@ export function DayHeader(props: Props) {
               accessibilityLabel={
                 reminders.allowed ? strings.reminders.open : strings.reminders.openBlocked
               }
-              hitSlop={14}
+              hitSlop={ICON_REACH}
             >
               {reminders.allowed ? (
                 <Bell size={20} color={theme.muted} strokeWidth={2.4} />
               ) : (
                 <BellOff size={20} color={theme.now} strokeWidth={2.4} />
               )}
+            </Pressable>
+          )}
+          {onBackup && (
+            <Pressable
+              onPress={onBackup}
+              accessibilityRole="button"
+              accessibilityLabel={strings.backup.title}
+              hitSlop={ICON_REACH}
+            >
+              <Ellipsis size={20} color={theme.muted} strokeWidth={2.4} />
             </Pressable>
           )}
         </View>
@@ -101,6 +116,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     columnGap: space.m,
   },
-  side: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  side: { flexDirection: 'row', alignItems: 'center', gap: 20 },
   link: { fontWeight: '700' },
 });

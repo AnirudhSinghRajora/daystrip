@@ -22,13 +22,15 @@ export interface Notice {
 /** Saves a change that reaches beyond this day's list, and can offer to undo it. */
 export type Commit = (work: () => void, notice?: Omit<Notice, 'key'>) => void;
 
-/** Says so if a change can't be saved. */
-function persist(work: () => void) {
+/** Says so if a change can't be saved, and returns whether it was. */
+function persist(work: () => void): boolean {
   try {
     work();
+    return true;
   } catch (error) {
     console.error(error);
     Alert.alert(strings.notSaved.title, strings.notSaved.body);
+    return false;
   }
 }
 
@@ -95,9 +97,9 @@ export function useTasks(store: TaskStore, date: LocalDate, onSaved: () => void)
   const commit = useCallback<Commit>(
     (work, notice) => {
       settle();
-      save(work);
+      const saved = save(work);
       reload();
-      if (notice) offerUndo(notice.message, notice.undo);
+      if (saved && notice) offerUndo(notice.message, notice.undo);
     },
     [save, reload, offerUndo],
   );

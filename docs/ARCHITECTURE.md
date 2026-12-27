@@ -2,13 +2,13 @@
 
 Daystrip is one Expo app written in TypeScript, with no server.
 
-| Layer         | Holds                                                                        | May import                                             |
-| ------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `src/domain`  | Tasks, time, layout and repeat rules                                         | Nothing outside `domain`                               |
-| `src/data`    | Saved tasks and format upgrades. Import and export come later.               | `domain`                                               |
-| `src/ui`      | Screens, components, theme, haptics                                          | `domain`, `strings`, and `data` through its `index.ts` |
-| `src/strings` | All text people see, one file per language                                   | Nothing                                                |
-| `modules`     | Small native modules: `sounds` for interface sounds, `reminders` for alarms. | Nothing above                                          |
+| Layer         | Holds                                                                                                              | May import                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `src/domain`  | Tasks, time, layout and repeat rules                                                                               | Nothing outside `domain`                               |
+| `src/data`    | Saved tasks, format upgrades and backups                                                                           | `domain`                                               |
+| `src/ui`      | Screens, components, theme, haptics                                                                                | `domain`, `strings`, and `data` through its `index.ts` |
+| `src/strings` | All text people see, one file per language                                                                         | Nothing                                                |
+| `modules`     | Small native modules: `sounds` for interface sounds, `reminders` for alarms, `files` for saving and opening files. | Nothing above                                          |
 
 `npm run lint` fails if `domain` imports React, React Native or Expo, if `data` imports screens, or if `ui` goes around `data` to the database.
 
@@ -20,6 +20,7 @@ Daystrip is one Expo app written in TypeScript, with no server.
 - **Stored data is upgraded in steps.** To change the format, add a step to `src/data/migrations.ts` with a test. See [decision 2](decisions/0002-sqlite-storage.md).
 - **Routines are rules.** A routine is stored as a rule plus exceptions by date, not as endless rows. The store works out each day's task when it is asked for. Changing or finishing one day stores that day as a task of its own, with an exception so the rule doesn't make it twice. Changing "this and following days" ends the rule and starts a new one.
 - **The inbox is separate from the days.** A task there has no date or start, so it has its own table and no reminders. Moving it to a day or back happens in one step in the store, so it can't end up in both places or neither.
+- **A backup holds everything.** Anything new that is saved must also go into `Everything`, the backup file and its tests, or restoring would lose it. See [Backup format](BACKUP_FORMAT.md).
 - **The ruler stays, tasks move.** Changing the day slides only the tasks, because the hours are the same every day. The next day is loaded while the current one leaves.
 - **Drags run on the UI thread.** React state changes when a finger lifts, or when a snapped value changes, not on every frame.
 - **No internet access.** The release app can't go online, because `app.json` blocks the permission. Development builds get it back from `plugins/withDebugInternet.js`, to load code from your computer. The optional AI feature will need this decision revisited.

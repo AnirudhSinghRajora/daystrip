@@ -8,6 +8,8 @@ import { nextFreeStart, startAt } from '../domain/schedule';
 import type { Task } from '../domain/task';
 import { DAY_MINUTES } from '../domain/time';
 import { strings } from '../strings';
+import { BackupSheet } from './backup/BackupSheet';
+import { canBackUp } from './backup/useBackup';
 import { DayButtons } from './DayButtons';
 import { DayHeader } from './DayHeader';
 import { DayStrip } from './DayStrip';
@@ -37,6 +39,8 @@ import { useViewedDay } from './useViewedDay';
 /** Where the add button starts looking for free time on any day but today. */
 const MORNING = 9 * 60;
 
+type Panel = 'reminders' | 'inbox' | 'backup';
+
 export function DayScreen({ store }: { store: TaskStore }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -47,11 +51,16 @@ export function DayScreen({ store }: { store: TaskStore }) {
   const isToday = date === today;
   const passed = isToday ? now : date < today ? DAY_MINUTES : 0;
   const reminders = useReminders(store, format);
-  const [showReminders, setShowReminders] = useState(false);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const closePanel = useCallback(() => setPanel(null), []);
+  const openInbox = useCallback(() => setPanel('inbox'), []);
+  const openPanel = (next: Panel) => () => {
+    tick();
+    setPanel(next);
+  };
   const day = useTasks(store, date, reminders.sync);
   const { toggleDone, edit, remove, removeFollowing, notice } = day;
   const inbox = useInbox(store, date, day.commit);
-  const [showInbox, setShowInbox] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /** A repeating task, while asking how much of it to delete. */
   const [deleting, setDeleting] = useState<Task | null>(null);
@@ -60,7 +69,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
     date,
     day,
     inbox,
-    onBackToInbox: useCallback(() => setShowInbox(true), []),
+    onBackToInbox: openInbox,
     onRemind: reminders.ask,
   });
   const { draft, editing, tasks, startNew, openTask, close: closeSheet } = editor;
@@ -119,7 +128,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
     scrollRef,
     scrollY,
     bottomInset,
-    onGrab: useCallback(() => setShowInbox(false), []),
+    onGrab: closePanel,
     onDrop: useCallback(
       (item: InboxTask, task: Task) => {
         plan(item, task, plannedFor(task.start));
@@ -127,18 +136,16 @@ export function DayScreen({ store }: { store: TaskStore }) {
       },
       [plan, plannedFor, ask],
     ),
-    onCancel: useCallback(() => setShowInbox(true), []),
+    onCancel: openInbox,
   });
 
-  const busy =
-    draft !== null || selectedId !== null || showReminders || showInbox || !!landing || !!deleting;
+  const busy = !!(draft || selectedId || panel || landing || deleting);
   const closeTop = useCallback(() => {
-    if (showReminders) setShowReminders(false);
-    else if (showInbox) setShowInbox(false);
+    if (panel) setPanel(null);
     else if (deleting) setDeleting(null);
     else if (draft) closeSheet();
     else setSelectedId(null);
-  }, [draft, deleting, showReminders, showInbox, closeSheet]);
+  }, [draft, deleting, panel, closeSheet]);
   useBackButton(busy ? closeTop : null);
 
   return (
@@ -151,10 +158,8 @@ export function DayScreen({ store }: { store: TaskStore }) {
         theme={theme}
         reminders={reminders.status}
         onToday={() => goTo(today)}
-        onReminders={() => {
-          tick();
-          setShowReminders(true);
-        }}
+        onReminders={openPanel('reminders')}
+        onBackup={canBackUp ? openPanel('backup') : undefined}
       />
       <DayStrip date={date} today={today} theme={theme} onPick={goTo} />
       <View style={styles.bar}>
@@ -200,10 +205,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
         waiting={inbox.items.length}
         bottom={buttonBottom}
         theme={theme}
-        onInbox={() => {
-          tick();
-          setShowInbox(true);
-        }}
+        onInbox={openPanel('inbox')}
         onAdd={() => startNew(freeStart())}
         onNoticeExpire={day.dismissNotice}
       />
@@ -231,7 +233,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
         onClose={closeSheet}
       />
       <InboxSheet
-        open={showInbox}
+        open={panel === 'inbox'}
         items={inbox.items}
         carriedId={landing?.id}
         theme={theme}
@@ -239,11 +241,11 @@ export function DayScreen({ store }: { store: TaskStore }) {
         controls={controls}
         onAdd={(task) => inbox.add(task, true)}
         onPick={(item) => {
-          setShowInbox(false);
+          closePanel();
           editor.openItem(item, freeStart(item.duration));
         }}
         onDelete={inbox.remove}
-        onClose={() => setShowInbox(false)}
+        onClose={closePanel}
       />
       {landing && (
         <CarriedTask
@@ -269,15 +271,27 @@ export function DayScreen({ store }: { store: TaskStore }) {
       />
       {reminders.status && (
         <RemindersSheet
-          open={showReminders}
+          open={panel === 'reminders'}
           status={reminders.status}
           theme={theme}
           bottomInset={insets.bottom}
           onAllow={() => reminders.ask(true)}
           onTest={reminders.sendTest}
-          onClose={() => setShowReminders(false)}
+          onClose={closePanel}
         />
       )}
+      <BackupSheet
+        open={panel === 'backup'}
+        store={store}
+        theme={theme}
+        bottomInset={insets.bottom}
+        commit={inbox.commit}
+        onRestored={({ tasks, routines }) => {
+          closePanel();
+          if ([...tasks, ...routines].some(({ remind }) => remind !== null)) ask();
+        }}
+        onClose={closePanel}
+      />
     </View>
   );
 }

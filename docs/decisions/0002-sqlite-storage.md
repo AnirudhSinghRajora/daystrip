@@ -19,7 +19,7 @@ Date: 26 December 2026. Status: accepted.
 
 **Cost**
 
-- A slow query would freeze the app for a moment. Anything that reads many rows, such as export, should run in the background.
+- A slow query would freeze the app for a moment. Saving a backup reads everything, and with 5,600 tasks it took under 0.3 seconds on the same phone, so it runs at once too.
 - Released steps can never be edited, only added to.
 
 **Considered:** a JSON file, which has to be rewritten on every change and has no upgrade path of its own. MMKV, a fast key-value store, which can't search by date.

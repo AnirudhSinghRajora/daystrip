@@ -1,8 +1,10 @@
 import { addDays, type LocalDate } from '../domain/day.ts';
+import type { Everything } from '../domain/everything.ts';
 import type { InboxTask } from '../domain/inbox.ts';
 import { occursOn, type Routine, taskFor } from '../domain/routine.ts';
 import type { Task } from '../domain/task.ts';
 import { type Database, inTransaction } from './database.ts';
+import { readEverything, replaceEverything } from './everything.ts';
 import { dropFromInbox, inboxTasks, keepInInbox } from './inbox.ts';
 import {
   endRoutine,
@@ -12,7 +14,7 @@ import {
   leftOut,
   routinesFrom,
 } from './routines.ts';
-import { knownColor, knownIcon, minutesOrNull } from './values.ts';
+import { saveTask, toTask } from './tasks.ts';
 
 /** The only way the rest of the app reaches saved tasks. */
 export interface TaskStore {
@@ -45,20 +47,11 @@ export interface TaskStore {
   plan(date: LocalDate, task: Task): void;
   /** Moves a task off its day into the inbox. */
   unplan(item: InboxTask): void;
+  /** All that is saved, for a backup. */
+  everything(): Everything;
+  /** Clears what is saved and puts this in its place, or changes nothing if that fails. */
+  replaceEverything(everything: Everything): void;
 }
-
-const toTask = (row: Record<string, unknown>): Task => ({
-  id: String(row.id),
-  title: String(row.title),
-  icon: knownIcon(row.icon),
-  color: knownColor(row.color),
-  start: Number(row.start),
-  duration: Number(row.duration),
-  done: row.done === 1,
-  remind: minutesOrNull(row.remind),
-  routine:
-    row.routine_id === null ? null : { id: String(row.routine_id), date: String(row.routine_date) },
-});
 
 const inOrder = (a: Task, b: Task) => a.start - b.start || (a.id < b.id ? -1 : 1);
 
@@ -75,35 +68,6 @@ export function createTaskStore(db: Database): TaskStore {
         .filter((task) => !skip.has(task.id));
       if (made.length > 0) days.set(date, [...(days.get(date) ?? []), ...made].sort(inOrder));
     }
-  }
-
-  function saveTask(date: LocalDate, task: Task) {
-    const { id, title, icon, color, start, duration, done, remind, routine } = task;
-    if (routine) leaveOut(db, routine);
-    db.run(
-      `INSERT INTO tasks (id, date, title, icon, color, start, duration, done, remind,
-         routine_id, routine_date)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT (id) DO UPDATE SET
-         date = excluded.date, title = excluded.title, icon = excluded.icon,
-         color = excluded.color, start = excluded.start,
-         duration = excluded.duration, done = excluded.done,
-         remind = excluded.remind, routine_id = excluded.routine_id,
-         routine_date = excluded.routine_date`,
-      [
-        id,
-        date,
-        title,
-        icon,
-        color,
-        start,
-        duration,
-        done ? 1 : 0,
-        remind,
-        routine?.id ?? null,
-        routine?.date ?? null,
-      ],
-    );
   }
 
   return {
@@ -128,7 +92,7 @@ export function createTaskStore(db: Database): TaskStore {
     },
     save: (date, tasks) =>
       inTransaction(db, () => {
-        for (const task of tasks) saveTask(date, task);
+        for (const task of tasks) saveTask(db, date, task);
       }),
     remove: (tasks) =>
       inTransaction(db, () => {
@@ -152,12 +116,14 @@ export function createTaskStore(db: Database): TaskStore {
     plan: (date, task) =>
       inTransaction(db, () => {
         dropFromInbox(db, task.id);
-        saveTask(date, task);
+        saveTask(db, date, task);
       }),
     unplan: (item) =>
       inTransaction(db, () => {
         db.run('DELETE FROM tasks WHERE id = ?', [item.id]);
         keepInInbox(db, item);
       }),
+    everything: () => readEverything(db),
+    replaceEverything: (everything) => inTransaction(db, () => replaceEverything(db, everything)),
   };
 }
