@@ -1,0 +1,8 @@
+<resources>
+  <!-- The same as `ribbon`, `ink` and `blockInk` in src/ui/theme.ts. -->
+  <color name="widget_surface">#FBFDFC</color>
+  <color name="widget_ink">#10201A</color>
+  <color name="widget_block_ink">#10201A</color>
+  <color name="widget_block_soft_ink">#CC10201A</color>
+  <color name="widget_passed">#2910201A</color>
+</resources>

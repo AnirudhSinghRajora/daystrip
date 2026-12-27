@@ -1,0 +1,5 @@
+<resources>
+  <!-- The phone's own, so it matches the widgets around it. -->
+  <dimen name="widget_corner">@android:dimen/system_app_widget_background_radius</dimen>
+  <dimen name="widget_card_corner">@android:dimen/system_app_widget_inner_radius</dimen>
+</resources>

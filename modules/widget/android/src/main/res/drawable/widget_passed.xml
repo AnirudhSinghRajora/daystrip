@@ -1,0 +1,9 @@
+<!-- Fills from the start as the task goes on. -->
+<clip xmlns:android="http://schemas.android.com/apk/res/android"
+  android:clipOrientation="horizontal"
+  android:gravity="start">
+  <shape android:shape="rectangle">
+    <solid android:color="@color/widget_passed" />
+    <corners android:radius="@dimen/widget_card_corner" />
+  </shape>
+</clip>

@@ -186,6 +186,13 @@ export const en = {
     cancel: 'Cancel',
     restored: 'Backup restored',
   },
+  /** On the home screen. The widget's own name is in modules/widget, where Android looks for it. */
+  widget: {
+    until: (time: string) => `until ${time}`,
+    next: (time: string) => `Next at ${time}`,
+    tomorrow: (time: string) => `Tomorrow, ${time}`,
+    empty: 'Nothing planned today',
+  },
   titlePlaceholder: 'What are you doing?',
   close: 'Close',
   earlier: '15 minutes earlier',

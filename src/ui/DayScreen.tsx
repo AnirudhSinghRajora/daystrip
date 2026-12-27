@@ -37,6 +37,7 @@ import { useTaskEditor } from './useTaskEditor';
 import { useTasks } from './useTasks';
 import { useTimeFormat } from './useTimeFormat';
 import { useViewedDay } from './useViewedDay';
+import { useWidget } from './widget/useWidget';
 
 /** Where the add button starts looking for free time on any day but today. */
 const MORNING = 9 * 60;
@@ -60,7 +61,13 @@ export function DayScreen({ store }: { store: TaskStore }) {
     tick();
     setPanel(next);
   };
-  const day = useTasks(store, date, reminders.sync);
+  const syncWidget = useWidget(store, format);
+  const { sync: syncReminders } = reminders;
+  const onSaved = useCallback(() => {
+    syncReminders();
+    syncWidget();
+  }, [syncReminders, syncWidget]);
+  const day = useTasks(store, date, onSaved);
   const { toggleDone, edit, remove, removeFollowing, notice } = day;
   const inbox = useInbox(store, date, day.commit);
   const editor = useTaskEditor({

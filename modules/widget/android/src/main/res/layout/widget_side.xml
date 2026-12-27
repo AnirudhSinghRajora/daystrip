@@ -1,0 +1,22 @@
+<LinearLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/widget_surface"
+  android:orientation="horizontal"
+  android:padding="@dimen/widget_gap">
+
+  <FrameLayout
+    android:id="@+id/first"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="1" />
+
+  <FrameLayout
+    android:id="@+id/second"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="1"
+    android:layout_marginStart="@dimen/widget_gap" />
+</LinearLayout>

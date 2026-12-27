@@ -1,0 +1,5 @@
+<resources>
+  <dimen name="widget_corner">24dp</dimen>
+  <dimen name="widget_card_corner">17dp</dimen>
+  <dimen name="widget_gap">7dp</dimen>
+</resources>

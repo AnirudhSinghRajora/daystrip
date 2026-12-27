@@ -1,0 +1,10 @@
+<resources>
+  <!-- Android shows these before the app has run, so they can't be in src/strings. -->
+  <string name="widget_name">Now and next</string>
+  <string name="widget_description">Your current task with the time left, and what comes after it.</string>
+  <string name="widget_stale">Open Daystrip to see your day</string>
+  <string name="widget_sample_now">Study</string>
+  <string name="widget_sample_left">25m left</string>
+  <string name="widget_sample_next">Lunch</string>
+  <string name="widget_sample_time">Next at 1:00</string>
+</resources>
