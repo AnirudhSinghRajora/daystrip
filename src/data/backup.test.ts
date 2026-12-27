@@ -12,7 +12,16 @@ import { createTaskStore } from './taskStore.ts';
 import { testDatabase } from './testDatabase.ts';
 
 const today = '2026-12-26';
-const looks = { icon: 'meal', color: 'moss', remind: 0 } as const;
+const looks = {
+  icon: 'meal',
+  color: 'moss',
+  remind: 0,
+  note: 'Bring "cash"\nand a pen',
+  steps: [
+    { title: 'Ask Zoë', done: true },
+    { title: 'Go', done: false },
+  ],
+} as const;
 const lunch: Task = {
   ...looks,
   id: 'a',
@@ -124,7 +133,7 @@ test('a file written by hand can leave out the details', () => {
     "routines": [{ "id": "2", "title": "Run", "duration": 30, "start": "18:00",
       "weekdays": ["fri", "mon"], "from": "2026-12-27" }],
     "inbox": [{ "id": "3", "title": "Post", "duration": 5, "icon": "rocket" }] }`);
-  const plain = { icon: 'circle', color: 'marigold', remind: null };
+  const plain = { icon: 'circle', color: 'marigold', remind: null, note: '', steps: [] };
   assert.deepEqual(read, {
     saved: today,
     everything: {
@@ -178,6 +187,10 @@ test('a file with anything wrong in it is refused whole', () => {
     (file) => Object.assign(file.tasks?.[0] ?? {}, { duration: '30' }),
     (file) => Object.assign(file.tasks?.[0] ?? {}, { done: 'yes' }),
     (file) => Object.assign(file.tasks?.[0] ?? {}, { remind: -5 }),
+    (file) => Object.assign(file.tasks?.[0] ?? {}, { note: 5 }),
+    (file) => Object.assign(file.tasks?.[0] ?? {}, { steps: 'Go' }),
+    (file) => Object.assign(file.tasks?.[0] ?? {}, { steps: [{ done: true }] }),
+    (file) => Object.assign(file.inbox?.[0] ?? {}, { steps: [{ title: 'Go', done: 1 }] }),
     (file) => Object.assign(file.tasks?.[0] ?? {}, { id: file.tasks?.[1]?.id }),
     (file) => Object.assign(file.tasks?.[0] ?? {}, { routine: { id: 'gym' } }),
     (file) => Object.assign(file.routines?.[0] ?? {}, { every: 2, weekdays: ['mon'] }),

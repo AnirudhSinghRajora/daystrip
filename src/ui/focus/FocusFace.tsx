@@ -6,6 +6,7 @@ import { strings } from '../../strings';
 import { taskIcons } from '../taskIcons';
 import { space, type } from '../theme';
 import { formatDuration, type TimeFormat } from '../useTimeFormat';
+import { FocusSteps } from './FocusSteps';
 
 const text = strings.focus;
 
@@ -15,6 +16,8 @@ export interface Paint {
   main: string;
   onMain: string;
   side: string;
+  /** What is behind the words. */
+  behind: string;
 }
 
 interface Props {
@@ -31,12 +34,14 @@ interface Props {
   onClose: () => void;
   onExtend: () => void;
   onDone: () => void;
+  onToggleStep: (index: number) => void;
 }
 
 /** The words and buttons. They are drawn twice, once in the colours for each side of the line. */
 export const FocusFace = memo(function FocusFace(props: Props) {
   const { task, next, shown, canExtend, paint, format, top, bottom } = props;
   const { ink } = paint;
+  const hasSteps = task.steps.length > 0;
   const Icon = taskIcons[task.icon];
   const end = task.start + task.duration;
   const over = shown === 0;
@@ -87,11 +92,11 @@ export const FocusFace = memo(function FocusFace(props: Props) {
           {strings.timeRange(format.time(task.start), format.time(end))}
         </Text>
       </View>
-      <View style={styles.middle}>
+      <View style={hasSteps ? styles.above : styles.middle}>
         <Icon size={36} color={ink} strokeWidth={2.2} />
         <Text
           accessibilityRole="header"
-          numberOfLines={3}
+          numberOfLines={hasSteps ? 2 : 3}
           maxFontSizeMultiplier={1.3}
           style={[type.title, styles.title, { color: ink }]}
         >
@@ -101,14 +106,31 @@ export const FocusFace = memo(function FocusFace(props: Props) {
           numberOfLines={1}
           adjustsFontSizeToFit
           maxFontSizeMultiplier={1.1}
-          style={[type.title, styles.time, { color: ink }]}
+          style={[type.title, styles.time, hasSteps && styles.smallerTime, { color: ink }]}
         >
           {headline}
         </Text>
         <Text maxFontSizeMultiplier={1.4} style={[type.input, styles.detail, { color: ink }]}>
           {detail}
         </Text>
+        {task.note !== '' && (
+          <Text
+            numberOfLines={hasSteps ? 2 : 6}
+            maxFontSizeMultiplier={1.4}
+            style={[type.body, styles.note, { color: ink }]}
+          >
+            {task.note}
+          </Text>
+        )}
       </View>
+      {hasSteps && (
+        <FocusSteps
+          steps={task.steps}
+          ink={ink}
+          behind={paint.behind}
+          onToggle={props.onToggleStep}
+        />
+      )}
       {next && (
         <Text
           numberOfLines={2}
@@ -131,9 +153,12 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   close: { width: 44, height: 44, marginLeft: -8, alignItems: 'center', justifyContent: 'center' },
   middle: { flex: 1, justifyContent: 'center' },
+  above: { paddingTop: space.m },
   title: { fontSize: 30, letterSpacing: -0.6, marginTop: 14 },
   time: { fontSize: 104, lineHeight: 116, letterSpacing: -2.5 },
+  smallerTime: { fontSize: 76, lineHeight: 86 },
   detail: { opacity: 0.85 },
+  note: { marginTop: 10, lineHeight: 21 },
   next: { marginBottom: 14, opacity: 0.85 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   hidden: { opacity: 0 },

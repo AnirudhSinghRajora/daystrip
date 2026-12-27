@@ -14,6 +14,8 @@ const routine: Routine = {
   start: 420,
   duration: 15,
   remind: 0,
+  note: 'Bring water',
+  steps: [{ title: 'Warm up', done: true }],
   repeat: { every: 1 },
   from: saturday,
   until: null,
@@ -68,6 +70,8 @@ test('makes the same unfinished task for a day every time', () => {
   assert.deepEqual(task, taskFor(routine, saturday));
   assert.notEqual(task.id, taskFor(routine, '2026-12-27').id);
   assert.equal(task.done, false);
+  assert.equal(task.note, 'Bring water');
+  assert.deepEqual(task.steps, [{ title: 'Warm up', done: false }]);
   assert.deepEqual(task.routine, { id: 'r', date: saturday });
   assert.ok(!('repeat' in task));
 });

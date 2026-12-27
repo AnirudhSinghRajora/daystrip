@@ -1,25 +1,28 @@
-import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
-import { addDays, type LocalDate } from '../../domain/day';
+import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
+import { Keyboard, ScrollView, StyleSheet, type TextInput, View } from 'react-native';
+import type { LocalDate } from '../../domain/day';
 import { guessIcon } from '../../domain/guessIcon';
 import type { InboxTask } from '../../domain/inbox';
 import { type Repeat, sameRepeat, weekdayOf } from '../../domain/routine';
 import { fitStart } from '../../domain/schedule';
-import type { Draft, Task } from '../../domain/task';
+import { tidySteps } from '../../domain/steps';
+import { type Draft, NO_DETAILS, type Task } from '../../domain/task';
 import type { NewTask } from '../../domain/taskList';
 import { strings } from '../../strings';
-import { dateShort } from '../dates';
 import { tick } from '../haptics';
-import { taskIcons } from '../taskIcons';
-import { blockColors, blockInk, type Theme, type } from '../theme';
+import type { Theme } from '../theme';
+import { useBackButton } from '../useBackButton';
 import { formatDuration, type TimeFormat } from '../useTimeFormat';
 import { BottomSheet } from './BottomSheet';
 import { ColorPicker } from './ColorPicker';
+import { DayRow } from './DayRow';
+import { Details } from './Details';
 import { Extras } from './Extras';
 import { OptionRow } from './OptionRow';
 import { SheetActions, saveScopes } from './SheetActions';
+import { SheetButton } from './SheetButton';
 import { Stepper } from './Stepper';
+import { TitleRow } from './TitleRow';
 import { useSheetMotion } from './useSheetMotion';
 
 const START_STEP = 15;
@@ -86,6 +89,14 @@ export function TaskSheet(props: Props) {
   const [day, setDay] = useState(date);
   const [remind, setRemind] = useState<Task['remind']>(0);
   const [repeat, setRepeat] = useState<Repeat | null>(null);
+  const [details, setDetails] = useState(NO_DETAILS);
+  /** Details take the place of the rest, so the sheet stays short over the keyboard. */
+  const [writing, setWriting] = useState(false);
+  const stopWriting = useCallback(() => {
+    Keyboard.dismiss();
+    setWriting(false);
+  }, []);
+  useBackButton(open && writing ? stopWriting : null);
 
   // Keeps showing the last task while the sheet slides away.
   const [last, setLast] = useState(CLOSED);
@@ -102,6 +113,8 @@ export function TaskSheet(props: Props) {
     setDay(date);
     setRemind(before ? before.remind : 0);
     setRepeat(savedRepeat);
+    setDetails(before ? { note: before.note, steps: before.steps } : NO_DETAILS);
+    setWriting(false);
     if (!before) input.current?.focus();
   }, [open, editing, item, savedRepeat, date]);
 
@@ -121,12 +134,19 @@ export function TaskSheet(props: Props) {
   // A new name only changes the icon if it clearly suggests another one.
   const keepIcon = before && (name === before.title || guess === 'circle');
   const icon = keepIcon ? before.icon : guess;
-  const Icon = taskIcons[icon];
   // A task stretched by hand can have any length, so that joins the usual ones.
   const durations = before
     ? [...new Set([...DURATIONS, before.duration])].sort((a, b) => a - b)
     : DURATIONS;
-  const task = { ...shown, title: name, icon, remind };
+  const { note, steps } = details;
+  const task = {
+    ...shown,
+    title: name,
+    icon,
+    remind,
+    note: note.trim(),
+    steps: tidySteps(steps),
+  };
   const submit = (following: boolean) => {
     if (!name) return;
     onSubmit({ task, day: original ? day : date, repeat, following });
@@ -147,105 +167,93 @@ export function TaskSheet(props: Props) {
 
   return (
     <BottomSheet open={open} motion={motion} theme={theme} onClose={onClose}>
-      <View style={styles.row}>
-        <View style={[styles.badge, { backgroundColor: blockColors[shown.color] }]}>
-          <Animated.View key={icon} entering={ZoomIn.springify().damping(13).stiffness(280)}>
-            <Icon size={24} color={blockInk} strokeWidth={2.2} />
-          </Animated.View>
-        </View>
-        <TextInput
-          ref={input}
-          value={title}
-          onChangeText={setTitle}
-          onFocus={motion.expectKeyboard}
-          onSubmitEditing={() => submit(scopes[0].following)}
-          submitBehavior="submit"
-          returnKeyType="done"
-          maxFontSizeMultiplier={1.4}
-          placeholder={strings.titlePlaceholder}
-          placeholderTextColor={theme.muted}
-          selectionColor={theme.now}
-          cursorColor={theme.now}
-          style={[type.input, styles.input, { color: theme.ink }]}
-        />
-      </View>
-      <View style={[styles.row, styles.apart]}>
-        <Stepper
-          value={format.time(shown.start)}
-          back={strings.earlier}
-          forward={strings.later}
-          theme={theme}
-          onStep={(direction) => change({ start: shown.start + direction * START_STEP })}
-        />
-        <ColorPicker selected={shown.color} onSelect={(color) => change({ color })} />
-      </View>
-      <OptionRow
-        options={durations}
-        selected={shown.duration}
-        label={formatDuration}
+      <TitleRow
+        input={input}
+        title={title}
+        icon={icon}
+        color={shown.color}
         theme={theme}
-        onSelect={(duration) => change({ duration })}
+        onChange={setTitle}
+        onFocus={motion.expectKeyboard}
+        onSubmit={() => submit(scopes[0].following)}
       />
-      {original && (
-        <View style={[styles.row, styles.apart]}>
-          <Stepper
-            value={dateShort(day)}
-            back={strings.dayBefore}
-            forward={strings.dayAfter}
+      {writing ? (
+        <>
+          <Details
+            value={details}
             theme={theme}
-            onStep={(direction) => changeDay(addDays(day, direction))}
+            onChange={setDetails}
+            onFocus={motion.expectKeyboard}
           />
-          {day !== today && (
-            <Pressable
-              onPress={() => changeDay(today)}
-              accessibilityRole="button"
-              hitSlop={8}
-              style={styles.today}
-            >
-              <Text maxFontSizeMultiplier={1.4} style={[type.block, { color: theme.now }]}>
-                {strings.today}
-              </Text>
-            </Pressable>
-          )}
-        </View>
+          <SheetButton label={strings.details.back} theme={theme} onPress={stopWriting} />
+        </>
+      ) : (
+        <>
+          <ScrollView
+            contentContainerStyle={styles.settings}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.row}>
+              <Stepper
+                value={format.time(shown.start)}
+                back={strings.earlier}
+                forward={strings.later}
+                theme={theme}
+                onStep={(direction) => change({ start: shown.start + direction * START_STEP })}
+              />
+              <ColorPicker selected={shown.color} onSelect={(color) => change({ color })} />
+            </View>
+            <OptionRow
+              options={durations}
+              selected={shown.duration}
+              label={formatDuration}
+              theme={theme}
+              onSelect={(duration) => change({ duration })}
+            />
+            {original && <DayRow day={day} today={today} theme={theme} onChange={changeDay} />}
+            <Extras
+              key={`${before?.id} ${open}`}
+              remind={canRemind ? remind : undefined}
+              repeat={canRepeat ? repeat : undefined}
+              details={details}
+              weekday={weekdayOf(date)}
+              theme={theme}
+              onRemind={(next) => {
+                tick();
+                setRemind(next);
+              }}
+              onRepeat={(next) => {
+                tick();
+                setRepeat(next);
+              }}
+              onDetails={() => {
+                tick();
+                setWriting(true);
+              }}
+            />
+          </ScrollView>
+          <SheetActions
+            scopes={scopes}
+            disabled={!name}
+            theme={theme}
+            onSave={submit}
+            onInbox={canKeep ? () => name && onKeep(task) : undefined}
+            onDelete={from ? onDelete : undefined}
+          />
+        </>
       )}
-      <Extras
-        key={`${before?.id} ${open}`}
-        remind={canRemind ? remind : undefined}
-        repeat={canRepeat ? repeat : undefined}
-        weekday={weekdayOf(date)}
-        theme={theme}
-        onRemind={(next) => {
-          tick();
-          setRemind(next);
-        }}
-        onRepeat={(next) => {
-          tick();
-          setRepeat(next);
-        }}
-      />
-      <SheetActions
-        scopes={scopes}
-        disabled={!name}
-        theme={theme}
-        onSave={submit}
-        onInbox={canKeep ? () => name && onKeep(task) : undefined}
-        onDelete={from ? onDelete : undefined}
-      />
     </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  apart: { justifyContent: 'space-between', flexWrap: 'wrap' },
-  badge: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
+  settings: { gap: 14 },
+  row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
   },
-  input: { flex: 1, paddingVertical: 8 },
-  today: { paddingHorizontal: 12, paddingVertical: 10 },
 });

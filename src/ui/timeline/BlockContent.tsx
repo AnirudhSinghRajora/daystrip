@@ -2,6 +2,7 @@ import Repeat from 'lucide-react-native/icons/repeat';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { Times } from '../../domain/adjust';
+import { progressOf } from '../../domain/steps';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
 import { taskIcons } from '../taskIcons';
@@ -27,6 +28,11 @@ interface Props {
 export function BlockContent({ task, times, shape, format, scale, ink, ring }: Props) {
   const { start, duration } = times;
   const { done } = task;
+  const progress = progressOf(task.steps);
+  const below = [
+    strings.timeRange(format.time(start), format.time(start + duration)),
+    progress && strings.details.progressShort(progress.done, progress.total),
+  ];
   const Icon = taskIcons[task.icon];
   const icon = shape.icon && (
     <Icon size={(shape.smallRing ? 14 : 20) * scale} color={ink} strokeWidth={2.2} />
@@ -78,7 +84,7 @@ export function BlockContent({ task, times, shape, format, scale, ink, ring }: P
       {icon}
       <View style={styles.text}>
         {title}
-        {shape.range && small(strings.timeRange(format.time(start), format.time(start + duration)))}
+        {shape.range && small(below.filter(Boolean).join('  ·  '))}
       </View>
       {length}
       {ring}

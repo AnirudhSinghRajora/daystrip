@@ -13,7 +13,7 @@ import {
 import { guessIcon } from '../../domain/guessIcon';
 import type { InboxTask } from '../../domain/inbox';
 import { DEFAULT_DURATION } from '../../domain/schedule';
-import { TASK_COLORS } from '../../domain/task';
+import { NO_DETAILS, TASK_COLORS } from '../../domain/task';
 import type { NewTask } from '../../domain/taskList';
 import { strings } from '../../strings';
 import { BottomSheet } from '../sheet/BottomSheet';
@@ -67,6 +67,7 @@ export function InboxSheet(props: Props) {
       color: TASK_COLORS[items.length % TASK_COLORS.length] ?? 'marigold',
       duration: DEFAULT_DURATION,
       remind: 0,
+      ...NO_DETAILS,
     });
   };
 

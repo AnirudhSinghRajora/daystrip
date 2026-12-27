@@ -54,6 +54,13 @@ export const migrations: readonly string[] = [
     remind INTEGER CHECK (remind >= 0),
     added INTEGER NOT NULL
   ) STRICT;`,
+  // Steps are a JSON list of { title, done }.
+  ['tasks', 'routines', 'inbox']
+    .map(
+      (table) => `ALTER TABLE ${table} ADD COLUMN note TEXT NOT NULL DEFAULT '';
+  ALTER TABLE ${table} ADD COLUMN steps TEXT NOT NULL DEFAULT '[]';`,
+    )
+    .join('\n'),
 ];
 
 /** Brings a new or older database up to date. Each step fully happens or not at all. */

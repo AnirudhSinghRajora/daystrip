@@ -22,6 +22,7 @@ interface Props {
   theme: Theme;
   onExtend: (task: Task, duration: number) => void;
   onDone: (task: Task) => void;
+  onSteps: (task: Task, steps: Task['steps']) => void;
 }
 
 /** A small bar for the current task, which opens into a full-screen countdown. */

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Database } from './database.ts';
 import { migrate, migrations } from './migrations.ts';
+import { createTaskStore } from './taskStore.ts';
 import { testDatabase } from './testDatabase.ts';
 
 const version = (db: Database) => db.all('PRAGMA user_version', [])[0]?.user_version;
@@ -35,6 +36,37 @@ test('tasks saved before reminders existed get one at their start', () => {
   assert.deepEqual(
     { ...db.all('SELECT title, start, remind FROM tasks', [])[0] },
     { title: 'Lunch', start: 780, remind: 0 },
+  );
+});
+
+test('tasks saved before notes and steps existed have none', () => {
+  const db = testDatabase();
+  migrate(db, migrations.slice(0, 4));
+  db.exec(`INSERT INTO tasks VALUES ('a', '2026-12-26', 'Lunch', 'meal', 'moss', 780, 45, 0, 5,
+    NULL, NULL)`);
+  db.exec("INSERT INTO inbox VALUES ('b', 'Post', 'circle', 'sky', 30, NULL, 1)");
+  migrate(db);
+  const store = createTaskStore(db);
+  assert.partialDeepStrictEqual(store.tasksOn('2026-12-26'), [
+    { title: 'Lunch', remind: 5, note: '', steps: [] },
+  ]);
+  assert.partialDeepStrictEqual(store.inbox(), [{ title: 'Post', note: '', steps: [] }]);
+});
+
+test('a list of steps that can’t be read is left out, and the task still shows', () => {
+  const db = testDatabase();
+  migrate(db);
+  db.exec(`INSERT INTO inbox (id, title, icon, color, duration, added, steps) VALUES
+    ('a', 'One', 'circle', 'sky', 30, 3, 'oops'), ('b', 'Two', 'circle', 'sky', 30, 2, '[null]'),
+    ('c', 'Three', 'circle', 'sky', 30, 1, '{}')`);
+  const items = createTaskStore(db).inbox();
+  assert.deepEqual(
+    items.map(({ title, steps }) => [title, steps.length]),
+    [
+      ['One', 0],
+      ['Two', 0],
+      ['Three', 0],
+    ],
   );
 });
 

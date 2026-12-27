@@ -1,6 +1,7 @@
 import { type LocalDate, noonOf, toLocalDate } from '../domain/day.ts';
 import type { Everything } from '../domain/everything.ts';
 import type { Repeat, Weekday } from '../domain/routine.ts';
+import type { Step } from '../domain/task.ts';
 import { DAY_MINUTES } from '../domain/time.ts';
 import { knownColor, knownIcon } from './values.ts';
 
@@ -83,6 +84,11 @@ function distinct<T extends { id: string }>(items: T[]): T[] {
   return check(items, new Set(items.map(({ id }) => id)).size === items.length);
 }
 
+function readStep(value: unknown): Step {
+  const { title, done = false } = fields(value);
+  return { title: text(title), done: check(done as boolean, typeof done === 'boolean') };
+}
+
 /** What a task has wherever it is. Files made by hand can leave out all but the first three. */
 const readCommon = (row: Fields) => ({
   id: text(row.id),
@@ -91,6 +97,8 @@ const readCommon = (row: Fields) => ({
   icon: knownIcon(row.icon),
   color: knownColor(row.color),
   remind: row.remind == null ? null : whole(row.remind, 0, DAY_MINUTES),
+  note: row.note == null ? '' : check(row.note as string, typeof row.note === 'string'),
+  steps: row.steps == null ? [] : list(row.steps).map(readStep),
 });
 
 function readTask(value: unknown): Everything['tasks'][number] {

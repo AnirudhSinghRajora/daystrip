@@ -14,6 +14,8 @@ const bank: InboxTask = {
   color: 'rose',
   duration: 20,
   remind: 5,
+  note: 'Ask about fees',
+  steps: [{ title: 'Find the number', done: true }],
   added: 1000,
 };
 const bike: InboxTask = { ...bank, id: 'b', title: 'Fix the bike', remind: null, added: 2000 };
@@ -84,9 +86,13 @@ test('dropping a waiting task leaves the others', () => {
 test('an app from before the inbox opens with its tasks and an empty inbox', () => {
   const db = testDatabase();
   migrate(db, migrations.slice(0, 3));
-  createTaskStore(db).save(today, [planned(bank, 600)]);
+  db.exec(`INSERT INTO tasks (id, date, title, icon, color, start, duration, done, remind)
+    VALUES ('a', '${today}', 'Call the bank', 'call', 'rose', 600, 15, 0, 5)`);
   migrate(db);
   const store = createTaskStore(db);
-  assert.deepEqual(store.tasksOn(today), [planned(bank, 600)]);
+  assert.deepEqual(
+    store.tasksOn(today).map(({ title }) => title),
+    ['Call the bank'],
+  );
   assert.deepEqual(store.inbox(), []);
 });

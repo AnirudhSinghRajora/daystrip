@@ -1,4 +1,5 @@
 import { addDays, daysBetween, type LocalDate, noonOf } from './day.ts';
+import { unticked } from './steps.ts';
 import type { Task } from './task.ts';
 
 /** 0 is Sunday, as in `Date`. */
@@ -41,7 +42,8 @@ export function nextDay(routine: Routine, from: LocalDate): LocalDate | null {
 /** The task a routine makes for a day. Its id is always the same, so it can be saved later. */
 export function taskFor(routine: Routine, date: LocalDate): Task {
   const { repeat, from, until, id, ...task } = routine;
-  return { ...task, id: `${id}@${date}`, done: false, routine: { id, date } };
+  const steps = unticked(task.steps);
+  return { ...task, steps, id: `${id}@${date}`, done: false, routine: { id, date } };
 }
 
 export function sameRepeat(a: Repeat | null, b: Repeat | null): boolean {

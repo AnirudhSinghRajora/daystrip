@@ -204,6 +204,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
         theme={theme}
         onExtend={(task, duration) => edit(task.id, { duration })}
         onDone={(task) => toggleDone(task.id, false)}
+        onSteps={(task, steps) => edit(task.id, { steps })}
       />
       <TaskSheet
         draft={draft}

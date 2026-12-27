@@ -11,9 +11,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { longerDuration, nextTask } from '../../domain/focus';
+import { toggleStep } from '../../domain/steps';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
-import { settle } from '../haptics';
+import { settle, tick } from '../haptics';
 import { blockColors, blockInk, type Theme } from '../theme';
 import { Confetti } from '../timeline/Confetti';
 import { useBursts } from '../timeline/useBursts';
@@ -45,6 +46,7 @@ interface Props {
   theme: Theme;
   onExtend: (task: Task, duration: number) => void;
   onDone: (task: Task) => void;
+  onSteps: (task: Task, steps: Task['steps']) => void;
   onClosed: () => void;
 }
 
@@ -54,7 +56,7 @@ interface Props {
  */
 export function FocusScreen(props: Props) {
   const { task, tasks, now, screen, from, topInset, bottomInset, format, theme } = props;
-  const { onExtend, onDone, onClosed } = props;
+  const { onExtend, onDone, onSteps, onClosed } = props;
   const { shown, share } = useCountdown(task);
   const { bursts, burst, endBurst } = useBursts();
 
@@ -119,12 +121,19 @@ export function FocusScreen(props: Props) {
   const block = useAnimatedStyle(() => ({ height: share.value * (screen.height - topInset) }));
 
   const color = blockColors[task.color];
-  const gone: Paint = { ink: theme.ink, main: color, onMain: blockInk, side: theme.chip };
+  const gone: Paint = {
+    ink: theme.ink,
+    main: color,
+    onMain: blockInk,
+    side: theme.chip,
+    behind: theme.background,
+  };
   const inside: Paint = {
     ink: blockInk,
     main: blockInk,
     onMain: '#FFFFFF',
     side: 'rgba(16, 32, 26, 0.13)',
+    behind: color,
   };
   const longer = longerDuration(task, now);
   const face = (paint: Paint) => (
@@ -145,6 +154,10 @@ export function FocusScreen(props: Props) {
       onDone={() => {
         burst(screen.width * 0.72, screen.height - bottomInset - 60);
         onDone(task);
+      }}
+      onToggleStep={(index) => {
+        tick();
+        onSteps(task, toggleStep(task.steps, index));
       }}
     />
   );

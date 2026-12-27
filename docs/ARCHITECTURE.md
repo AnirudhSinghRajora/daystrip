@@ -23,6 +23,7 @@ Daystrip is one Expo app written in TypeScript, with no server.
 - **A backup holds everything.** Anything new that is saved must also go into `Everything`, the backup file and its tests, or restoring would lose it. See [Backup format](BACKUP_FORMAT.md).
 - **The countdown reads the clock.** The focus view works out the time left from the wall clock once a second, instead of counting down, so it is right after the app was away. Asking for more time changes the task itself, so the day always shows the truth.
 - **The logo stays until the day is in place.** `src/ui/opening.ts` holds the opening screen until the timeline has scrolled to now, or for 3 seconds at most.
+- **Steps live inside their task.** They are a short JSON list in the task's own row, because they are always read with it. A routine keeps them unticked, so every day starts fresh.
 - **The ruler stays, tasks move.** Changing the day slides only the tasks, because the hours are the same every day. The next day is loaded while the current one leaves.
 - **Drags run on the UI thread.** React state changes when a finger lifts, or when a snapped value changes, not on every frame.
 - **No internet access.** The release app can't go online, because `app.json` blocks the permission. Development builds get it back from `plugins/withDebugInternet.js`, to load code from your computer. The optional AI feature will need this decision revisited.

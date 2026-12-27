@@ -5,6 +5,7 @@ import Animated, { FadeOut, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { type Grip, type Nudge, nudge, type Times } from '../../domain/adjust';
 import type { Lane } from '../../domain/layout';
+import { progressOf } from '../../domain/steps';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
 import { TAP_SLOP, type Theme } from '../theme';
@@ -96,6 +97,7 @@ export const TaskBlock = memo(function TaskBlock(props: Props) {
     },
   });
 
+  const progress = progressOf(task.steps);
   const range = strings.timeRange(format.time(start), format.time(start + duration));
   const onAction = ({ nativeEvent }: AccessibilityActionEvent) => {
     if (nativeEvent.actionName === 'edit') return drag.onEdit(task);
@@ -117,6 +119,7 @@ export const TaskBlock = memo(function TaskBlock(props: Props) {
         accessibilityRole="checkbox"
         accessibilityLabel={
           strings.taskSummary(task.title, range, formatDuration(duration)) +
+          (progress ? `, ${strings.details.progress(progress.done, progress.total)}` : '') +
           (task.routine ? `, ${strings.repeat.spoken}` : '')
         }
         accessibilityState={{ checked: done, selected }}

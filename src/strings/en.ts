@@ -79,6 +79,25 @@ export const en = {
     extend: '5 more minutes',
     finish: 'Done',
   },
+  details: {
+    none: 'Note and steps',
+    note: 'Note',
+    notePlaceholder: 'Anything worth remembering',
+    step: 'Step',
+    addStep: 'Add a step',
+    removeStep: (title: string) => `Remove ${title || 'this step'}`,
+    /** What a task has, for the button that opens it. At least one of them. */
+    summary: (steps: number, hasNote: boolean) => {
+      const count = steps === 1 ? '1 step' : `${steps} steps`;
+      if (steps === 0) return 'Has a note';
+      return hasNote ? `${count} and a note` : count;
+    },
+    progress: (done: number, total: number) => `${done} of ${total} done`,
+    /** Beside the time on a block, where space is short. */
+    progressShort: (done: number, total: number) => `${done} of ${total}`,
+    hint: 'Opens the note and steps',
+    back: 'Back to the task',
+  },
   inbox: {
     title: 'Inbox',
     open: (count: number) => (count > 0 ? `Inbox, ${count} waiting` : 'Inbox'),

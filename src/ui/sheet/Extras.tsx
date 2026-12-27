@@ -1,5 +1,6 @@
 import Bell from 'lucide-react-native/icons/bell';
 import BellOff from 'lucide-react-native/icons/bell-off';
+import ListChecks from 'lucide-react-native/icons/list-checks';
 import RepeatIcon from 'lucide-react-native/icons/repeat';
 import { useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -10,6 +11,7 @@ import { strings } from '../../strings';
 import { describeRepeat, RepeatOptions } from '../routines/RepeatOptions';
 import { type Theme, type } from '../theme';
 import { formatDuration } from '../useTimeFormat';
+import { type DetailValues, describeDetails } from './Details';
 import { OptionRow } from './OptionRow';
 
 const OFF = -1;
@@ -26,29 +28,33 @@ interface Props {
   remind: Task['remind'] | undefined;
   /** Null for a task that doesn't repeat, undefined where that can't change. */
   repeat: Repeat | null | undefined;
+  details: DetailValues;
   /** The day of the week that is on screen. */
   weekday: Weekday;
   theme: Theme;
   onRemind: (remind: Task['remind']) => void;
   onRepeat: (repeat: Repeat | null) => void;
+  onDetails: () => void;
 }
 
 /** Settings most tasks leave alone. Their choices only open when asked for. */
-export function Extras({ remind, repeat, weekday, theme, onRemind, onRepeat }: Props) {
+export function Extras(props: Props) {
+  const { remind, repeat, details, weekday, theme, onRemind, onRepeat, onDetails } = props;
   const [open, setOpen] = useState<'remind' | 'repeat' | null>(null);
-  const chip = (name: 'remind' | 'repeat', Icon: typeof Bell, summary: string) => {
+  const chip = (name: 'remind' | 'repeat' | 'details', Icon: typeof Bell, summary: string) => {
     const on = open === name;
     const color = on ? theme.ribbon : theme.ink;
     return (
       <Pressable
         onPress={() => {
+          if (name === 'details') return onDetails();
           // Makes room for the choices.
           Keyboard.dismiss();
           setOpen(on ? null : name);
         }}
         accessibilityRole="button"
-        accessibilityState={{ expanded: on }}
-        accessibilityHint={text.change}
+        accessibilityState={name === 'details' ? undefined : { expanded: on }}
+        accessibilityHint={name === 'details' ? strings.details.hint : text.change}
         style={[styles.chip, { backgroundColor: on ? theme.ink : theme.chip }]}
       >
         <Icon size={17} color={color} strokeWidth={2.4} />
@@ -63,13 +69,13 @@ export function Extras({ remind, repeat, weekday, theme, onRemind, onRepeat }: P
     );
   };
 
-  if (remind === undefined && repeat === undefined) return null;
   return (
     <>
       <View style={styles.row}>
         {remind !== undefined &&
           chip('remind', remind === null ? BellOff : Bell, describeRemind(remind))}
         {repeat !== undefined && chip('repeat', RepeatIcon, describeRepeat(repeat))}
+        {chip('details', ListChecks, describeDetails(details))}
       </View>
       {open === 'remind' && remind !== undefined && (
         <OptionRow

@@ -18,6 +18,11 @@ const lunch: Task = {
   duration: 45,
   done: false,
   remind: 0,
+  note: 'Zoë\'s treat\nBring "cash"',
+  steps: [
+    { title: 'Book a table 🍜', done: true },
+    { title: "Ask Sam's sister", done: false },
+  ],
   routine: null,
 };
 const today = '2026-12-26';
@@ -49,7 +54,15 @@ test('tasks are still there after closing and reopening', () => {
 test('saving a task again updates it', () => {
   const { store } = openStore();
   store.save(today, [lunch]);
-  const changed = { ...lunch, start: 800, duration: 20, done: true, remind: null };
+  const changed = {
+    ...lunch,
+    start: 800,
+    duration: 20,
+    done: true,
+    remind: null,
+    note: '',
+    steps: [],
+  };
   store.save(today, [changed]);
   assert.deepEqual(store.tasksOn(today), [changed]);
 });

@@ -16,6 +16,8 @@ const stretch: Routine = {
   start: 420,
   duration: 15,
   remind: 10,
+  note: 'Bring water',
+  steps: [{ title: 'Warm up', done: false }],
   repeat: { every: 1 },
   from: day(1),
   until: null,
@@ -116,6 +118,24 @@ test('a change from one day on replaces later changes, but not finished tasks', 
   assert.deepEqual(week(6), ['Before', 'Stretch', 'Yoga', 'Yoga', 'Stretch!', 'Yoga']);
   // It still belongs to the routine, so it can be changed together with it.
   assert.equal(only(day(5)).routine?.id, 'n');
+});
+
+test('steps ticked on one day stay there, and survive a change to the rule', () => {
+  const { store, only, everything } = openStore(stretch);
+  const started = { ...only(day(3)), steps: [{ title: 'Warm up', done: true }] };
+  store.save(day(3), [started]);
+  assert.deepEqual(only(day(3)).steps, started.steps);
+  assert.deepEqual(only(day(4)).steps, stretch.steps);
+
+  // What the app does when a day that was started is changed from then on.
+  const before = everything();
+  const longer = { ...stretch, id: 's2', duration: 40, from: day(3) };
+  const undo = store.endRoutine(stretch.id, day(3), longer);
+  store.save(day(3), [{ ...started, duration: 40, routine: { id: 's2', date: day(3) } }]);
+  assert.deepEqual(only(day(3)).steps, started.steps);
+  assert.deepEqual(only(day(4)).steps, stretch.steps);
+  undo();
+  assert.deepEqual(everything(), before);
 });
 
 test('ending or changing a routine can be undone completely', () => {

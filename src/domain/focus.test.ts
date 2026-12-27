@@ -20,6 +20,8 @@ const make = (id: string, start: number, duration: number, done = false): Task =
   duration,
   done,
   remind: null,
+  note: '',
+  steps: [],
   routine: null,
 });
 const study = make('study', 600, 60);

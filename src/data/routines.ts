@@ -1,7 +1,7 @@
 import { addDays, type LocalDate } from '../domain/day.ts';
 import type { Repeat, Routine, Weekday } from '../domain/routine.ts';
 import type { Database, SqlValue } from './database.ts';
-import { knownColor, knownIcon, minutesOrNull } from './values.ts';
+import { fromSteps, knownColor, knownIcon, minutesOrNull, toSteps } from './values.ts';
 
 const WEEK: readonly Weekday[] = [0, 1, 2, 3, 4, 5, 6];
 
@@ -21,6 +21,8 @@ const toRoutine = (row: Record<string, unknown>): Routine => ({
   start: Number(row.start),
   duration: Number(row.duration),
   remind: minutesOrNull(row.remind),
+  note: String(row.note),
+  steps: toSteps(row.steps),
   repeat: toRepeat(row),
   from: String(row.first_date),
   until: row.last_date === null ? null : String(row.last_date),
@@ -41,14 +43,29 @@ export function findRoutine(db: Database, id: string, date: LocalDate): Routine 
 }
 
 export function insertRoutine(db: Database, routine: Routine) {
-  const { id, title, icon, color, start, duration, remind, repeat, from, until } = routine;
+  const { id, title, icon, color, start, duration, remind, note, steps, repeat, from, until } =
+    routine;
   const every = 'every' in repeat ? repeat.every : null;
   const weekdays = 'weekdays' in repeat ? toBits(repeat.weekdays) : null;
   db.run(
-    `INSERT INTO routines (id, title, icon, color, start, duration, remind, every, weekdays,
-       first_date, last_date)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [id, title, icon, color, start, duration, remind, every, weekdays, from, until],
+    `INSERT INTO routines (id, title, icon, color, start, duration, remind, note, steps, every,
+       weekdays, first_date, last_date)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      id,
+      title,
+      icon,
+      color,
+      start,
+      duration,
+      remind,
+      note,
+      fromSteps(steps),
+      every,
+      weekdays,
+      from,
+      until,
+    ],
   );
 }
 

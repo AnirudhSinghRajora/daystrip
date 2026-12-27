@@ -160,8 +160,8 @@ export function useTasks(store: TaskStore, date: LocalDate, onSaved: () => void)
       save(() => {
         const undoRule = old ? store.endRoutine(old.id, date, next) : null;
         if (!old && next) store.addRoutine(next);
-        // The rule makes this day's task again, unless it is done or no longer repeats.
-        if (task.done || !next) {
+        // The rule makes this day's task again, unless it was started, or no longer repeats.
+        if (task.done || !next || changes.steps.some(({ done }) => done)) {
           store.save(date, [{ ...task, ...changes, routine: next && { id: next.id, date } }]);
         } else if (!old) {
           store.remove([task]);

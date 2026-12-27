@@ -13,6 +13,8 @@ const lunch: Task = {
   duration: 45,
   done: false,
   remind: 0,
+  note: '',
+  steps: [],
   routine: null,
 };
 const date = '2026-12-26';

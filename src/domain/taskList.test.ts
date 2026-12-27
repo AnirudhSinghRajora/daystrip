@@ -15,6 +15,8 @@ const lunch: Task = {
   duration: 45,
   done: false,
   remind: 0,
+  note: '',
+  steps: [],
   routine: null,
 };
 
