@@ -2,8 +2,18 @@ import { REMIND_BEFORE } from './reminders.ts';
 import { DEFAULT_DURATION, DURATIONS } from './schedule.ts';
 import type { Task } from './task.ts';
 
+/** The moments the app vibrates, in the order the settings list them. */
+export const VIBRATION_KEYS = [
+  'vibrateLift',
+  'vibrateStep',
+  'vibrateSettle',
+  'vibrateDone',
+  'vibrateTap',
+] as const;
+export type VibrationKey = (typeof VIBRATION_KEYS)[number];
+
 /** What people can change about the app. None of it changes their tasks. */
-export interface Settings {
+export interface Settings extends Record<VibrationKey, boolean> {
   /** How tall an hour is on the timeline. */
   hourSize: 'compact' | 'normal' | 'roomy';
   /** Start and end on the ruler for a tapped task. */
@@ -22,6 +32,8 @@ export interface Settings {
   keepAwake: boolean;
   /** What the focus view does when its task runs out of time. */
   timeUp: 'nothing' | 'vibrate' | 'sound';
+  /** Off silences every kind below it, without forgetting which were on. */
+  vibrate: boolean;
 }
 
 const ON_OFF = [true, false] as const;
@@ -38,6 +50,12 @@ export const CHOICES: { readonly [K in keyof Settings]: readonly Settings[K][] }
   confetti: ON_OFF,
   keepAwake: ON_OFF,
   timeUp: ['nothing', 'vibrate', 'sound'],
+  vibrate: ON_OFF,
+  vibrateLift: ON_OFF,
+  vibrateStep: ON_OFF,
+  vibrateSettle: ON_OFF,
+  vibrateDone: ON_OFF,
+  vibrateTap: ON_OFF,
 };
 
 export const DEFAULTS: Settings = {
@@ -51,6 +69,12 @@ export const DEFAULTS: Settings = {
   confetti: true,
   keepAwake: false,
   timeUp: 'nothing',
+  vibrate: true,
+  vibrateLift: true,
+  vibrateStep: true,
+  vibrateSettle: true,
+  vibrateDone: true,
+  vibrateTap: true,
 };
 
 const KEYS = Object.keys(DEFAULTS) as (keyof Settings)[];

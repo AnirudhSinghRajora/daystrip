@@ -10,7 +10,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import type { Span } from '../../domain/layout';
 import type { Task } from '../../domain/task';
 import { clamp, DAY_MINUTES } from '../../domain/time';
-import { tick } from '../haptics';
+import { step } from '../haptics';
 import { blockColors, type Theme } from '../theme';
 
 interface Props {
@@ -42,7 +42,7 @@ export const DayBar = memo(function DayBar(props: Props) {
     const nextHour = Math.floor(minute / 60);
     if (nextHour === hour.value) return;
     hour.value = nextHour;
-    scheduleOnRN(tick);
+    scheduleOnRN(step);
   };
   const pan = usePanGesture({
     minDistance: 0,

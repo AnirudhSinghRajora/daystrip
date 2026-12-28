@@ -15,7 +15,7 @@ import { useSettings } from './useSettings';
 
 const HEIGHT = 208;
 /** The first minute in view. */
-const FROM = 8 * 60 + 47;
+const FROM = 8 * 60 + 48;
 
 const example = (
   id: keyof typeof strings.settings.examples,
@@ -57,6 +57,8 @@ export function Preview({ theme }: { theme: Theme }) {
     () => (exactTimes && tapped ? [tapped.start, tapped.start + tapped.duration] : []),
     [exactTimes, tapped],
   );
+  const { gutter, margin, dayHeight, perMinute } = metrics;
+  const day = { height: dayHeight, top: -FROM * perMinute };
   return (
     <View
       pointerEvents="none"
@@ -64,32 +66,8 @@ export function Preview({ theme }: { theme: Theme }) {
       importantForAccessibility="no-hide-descendants"
       style={[styles.window, { height: HEIGHT * metrics.scale }]}
     >
-      <View style={{ height: metrics.dayHeight, top: -FROM * metrics.perMinute }}>
+      <View style={day}>
         <HourLabels taken={taken} metrics={metrics} format={format} theme={theme} />
-        <Ribbon passed={0} metrics={metrics} theme={theme} />
-        {TASKS.map((task) => {
-          const lane = LANES.get(task.id);
-          if (!lane) return null;
-          const { left, width } = blockBox(lane, metrics);
-          const { height } = blockGeometry(task, width, metrics);
-          return (
-            <View
-              key={task.id}
-              style={[styles.block, { left, width, height, top: task.start * metrics.perMinute }]}
-            >
-              <BlockFace
-                task={task}
-                times={task}
-                width={width}
-                elapsed={0}
-                outlined={task.id === TAPPED}
-                metrics={metrics}
-                format={format}
-                theme={theme}
-              />
-            </View>
-          );
-        })}
         {exactTimes && tapped && (
           <View
             style={[
@@ -104,12 +82,42 @@ export function Preview({ theme }: { theme: Theme }) {
           </View>
         )}
       </View>
+      <View style={[styles.strip, { left: gutter, right: margin }]}>
+        <View style={[day, { marginLeft: -gutter, marginRight: -margin }]}>
+          <Ribbon passed={0} metrics={metrics} theme={theme} />
+          {TASKS.map((task) => {
+            const lane = LANES.get(task.id);
+            if (!lane) return null;
+            const { left, width } = blockBox(lane, metrics);
+            const { height } = blockGeometry(task, width, metrics);
+            return (
+              <View
+                key={task.id}
+                style={[styles.block, { left, width, height, top: task.start * metrics.perMinute }]}
+              >
+                <BlockFace
+                  task={task}
+                  times={task}
+                  width={width}
+                  elapsed={0}
+                  outlined={task.id === TAPPED}
+                  metrics={metrics}
+                  format={format}
+                  theme={theme}
+                />
+              </View>
+            );
+          })}
+        </View>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   window: { overflow: 'hidden' },
+  // Rounds the corners of the part in view. The labels beside it have to stay outside.
+  strip: { position: 'absolute', top: 0, bottom: 0, borderRadius: 19, overflow: 'hidden' },
   block: { position: 'absolute' },
   times: { position: 'absolute', left: 0, right: 0 },
 });

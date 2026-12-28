@@ -57,20 +57,23 @@ interface SwitchRowProps {
   title: string;
   detail?: string;
   on: boolean;
+  disabled?: boolean;
   theme: Theme;
   onChange: (on: boolean) => void;
 }
 
-export function SwitchRow({ title, detail, on, theme, onChange }: SwitchRowProps) {
+export function SwitchRow(props: SwitchRowProps) {
+  const { title, detail, on, disabled = false, theme, onChange } = props;
   return (
     <Pressable
       onPress={() => onChange(!on)}
+      disabled={disabled}
       accessible
       accessibilityRole="switch"
-      accessibilityState={{ checked: on }}
+      accessibilityState={{ checked: on, disabled }}
       accessibilityLabel={title}
       accessibilityHint={detail}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, (pressed || disabled) && styles.pressed]}
     >
       <Words title={title} detail={detail} theme={theme} />
       <Switch on={on} theme={theme} />

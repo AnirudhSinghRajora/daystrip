@@ -13,7 +13,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { dragFreely, dragInSteps } from '../../domain/adjust';
 import { type InboxTask, planned } from '../../domain/inbox';
 import type { Task } from '../../domain/task';
-import { lift, tick } from '../haptics';
+import { lift, step } from '../haptics';
 import { TAP_SLOP } from '../theme';
 import { MIN_HEIGHT } from '../timeline/blockGeometry';
 import type { Lifted } from '../timeline/LiftedBlock';
@@ -80,7 +80,7 @@ export function useInboxDrag(options: Options) {
 
   // Above the reaction, which would otherwise capture it before it exists.
   const onStep = useCallback((next: number) => {
-    tick();
+    step();
     setLanding((current) => current && { ...current, start: next });
   }, []);
 

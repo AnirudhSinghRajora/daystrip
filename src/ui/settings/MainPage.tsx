@@ -1,12 +1,13 @@
 import Bell from 'lucide-react-native/icons/bell';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Save from 'lucide-react-native/icons/save';
+import Vibrate from 'lucide-react-native/icons/vibrate';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ReminderStatus } from '../../../modules/reminders';
 import { version } from '../../../package.json';
 import { DURATIONS } from '../../domain/schedule';
-import { CHOICES, DEFAULTS, isDefault, type Settings } from '../../domain/settings';
+import { CHOICES, DEFAULTS, isDefault, type Settings, VIBRATION_KEYS } from '../../domain/settings';
 import { strings } from '../../strings';
 import { canBackUp } from '../backup/useBackup';
 import type { CalendarAccess } from '../calendar/useCalendar';
@@ -28,6 +29,8 @@ const change = (changes: Partial<Settings>) => {
 };
 const visit = (url: string) => Linking.openURL(url).catch(console.error);
 
+/** A page of its own, behind the main one. */
+export type Subpage = 'vibration';
 export type SettingsPanel = 'reminders' | 'calendar' | 'backup';
 
 interface Props {
@@ -36,9 +39,17 @@ interface Props {
   reminders: ReminderStatus | null;
   calendar: CalendarAccess;
   onOpen: (panel: SettingsPanel) => () => void;
+  onGo: (page: Subpage) => () => void;
 }
 
-export function MainPage({ theme, reminders, calendar, onOpen }: Props) {
+function describeVibration(settings: Settings) {
+  const { on, off } = text;
+  const count = VIBRATION_KEYS.filter((key) => settings[key]).length;
+  if (!settings.vibrate || count === 0) return off;
+  return count === VIBRATION_KEYS.length ? on : text.vibration.some(count, VIBRATION_KEYS.length);
+}
+
+export function MainPage({ theme, reminders, calendar, onOpen, onGo }: Props) {
   const settings = useSettings();
   /** What a reset replaced, so it can be taken back. */
   const [replaced, setReplaced] = useState<Settings | null>(null);
@@ -110,12 +121,21 @@ export function MainPage({ theme, reminders, calendar, onOpen }: Props) {
           />
         </ChoiceRow>
       </Group>
+      <Group title={text.feel} theme={theme}>
+        <LinkRow
+          title={text.vibration.title}
+          detail={describeVibration(settings)}
+          Icon={Vibrate}
+          theme={theme}
+          onPress={onGo('vibration')}
+        />
+      </Group>
       {(reminders || calendar.exists || canBackUp) && (
         <Group title={text.phone} theme={theme}>
           {reminders && (
             <LinkRow
               title={strings.reminders.open}
-              detail={reminders.allowed ? strings.reminders.on : strings.reminders.openBlocked}
+              detail={reminders.allowed ? text.on : text.off}
               Icon={Bell}
               theme={theme}
               onPress={onOpen('reminders')}

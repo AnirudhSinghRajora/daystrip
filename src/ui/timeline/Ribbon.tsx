@@ -73,5 +73,5 @@ const styles = StyleSheet.create({
   elapsed: { position: 'absolute', inset: 0 },
   tick: { position: 'absolute', left: 0, height: 1.5, borderRadius: 1 },
   // Starts where the hour's own mark ends.
-  line: { position: 'absolute', left: 20, right: 0, height: 1, opacity: 0.5 },
+  line: { position: 'absolute', left: 20, right: 0, height: 1, opacity: 0.7 },
 });

@@ -22,7 +22,7 @@ import { useInboxDrag } from './inbox/useInboxDrag';
 import { useReminders } from './reminders/useReminders';
 import { DeleteSheet } from './routines/DeleteSheet';
 import type { SettingsPanel } from './settings/MainPage';
-import { SettingsScreen } from './settings/SettingsScreen';
+import { type SettingsPlace, SettingsScreen } from './settings/SettingsScreen';
 import { useSettings } from './settings/useSettings';
 import { ADD_BUTTON_SIZE } from './sheet/AddButton';
 import { TaskSheet } from './sheet/TaskSheet';
@@ -58,7 +58,15 @@ export function DayScreen({ store }: { store: TaskStore }) {
   const reminders = useReminders(store, format);
   const [panel, setPanel] = useState<Panel | null>(null);
   const closePanel = useCallback(() => setPanel(null), []);
-  const [inSettings, setInSettings] = useState(false);
+  const [place, setPlace] = useState<SettingsPlace | null>(null);
+  const openPlace = (next: SettingsPlace) => () => {
+    tick();
+    setPlace(next);
+  };
+  const leavePlace = useCallback(
+    () => setPlace((current) => (current === 'main' ? null : 'main')),
+    [],
+  );
   const { usualLength } = useSettings();
   const openInbox = useCallback(() => setPanel('inbox'), []);
   const openPanel = (next: Panel) => () => {
@@ -145,14 +153,14 @@ export function DayScreen({ store }: { store: TaskStore }) {
     onCancel: openInbox,
   });
 
-  const busy = !!(draft || selectedId || panel || inSettings || landing || deleting);
+  const busy = !!(draft || selectedId || panel || place || landing || deleting);
   const closeTop = useCallback(() => {
     if (panel) setPanel(null);
-    else if (inSettings) setInSettings(false);
+    else if (place) leavePlace();
     else if (deleting) setDeleting(null);
     else if (draft) closeSheet();
     else select(null);
-  }, [draft, deleting, panel, inSettings, closeSheet, select, setDeleting]);
+  }, [draft, deleting, panel, place, leavePlace, closeSheet, select, setDeleting]);
   useBackButton(busy ? closeTop : null);
 
   return (
@@ -168,10 +176,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
         onReminders={openPanel('reminders')}
         allDay={allDay}
         onAllDay={() => openDay(date)}
-        onSettings={() => {
-          tick();
-          setInSettings(true);
-        }}
+        onSettings={openPlace('main')}
       />
       <DayStrip date={date} today={today} theme={theme} onPick={goTo} />
       <View style={styles.bar}>
@@ -298,7 +303,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
         onClose={() => setDeleting(null)}
       />
       <SettingsScreen
-        open={inSettings}
+        place={place}
         panel={panel}
         store={store}
         reminders={reminders}
@@ -307,13 +312,14 @@ export function DayScreen({ store }: { store: TaskStore }) {
         bottomInset={insets.bottom}
         commit={inbox.commit}
         onOpen={openPanel}
+        onGo={openPlace}
         onRestored={({ tasks, routines }) => {
           closePanel();
-          setInSettings(false);
+          setPlace(null);
           if ([...tasks, ...routines].some(({ remind }) => remind !== null)) ask();
         }}
         onClosePanel={closePanel}
-        onBack={() => setInSettings(false)}
+        onBack={leavePlace}
       />
     </View>
   );

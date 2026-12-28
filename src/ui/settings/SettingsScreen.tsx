@@ -8,11 +8,15 @@ import { RemindersSheet } from '../reminders/RemindersSheet';
 import type { Reminders } from '../reminders/useReminders';
 import type { Theme } from '../theme';
 import type { Commit } from '../useTasks';
-import { MainPage, type SettingsPanel } from './MainPage';
+import { MainPage, type SettingsPanel, type Subpage } from './MainPage';
 import { Page } from './Page';
+import { VibrationPage } from './VibrationPage';
+
+export type SettingsPlace = 'main' | Subpage;
 
 interface Props {
-  open: boolean;
+  /** The page on screen, or null when the settings are closed. */
+  place: SettingsPlace | null;
   /** Which panel is up. It can also be one that isn't in here, or open over the day. */
   panel: string | null;
   store: TaskStore;
@@ -22,6 +26,7 @@ interface Props {
   bottomInset: number;
   commit: Commit;
   onOpen: (panel: SettingsPanel) => () => void;
+  onGo: (page: Subpage) => () => void;
   onRestored: (everything: Everything) => void;
   onClosePanel: () => void;
   onBack: () => void;
@@ -29,13 +34,27 @@ interface Props {
 
 /** Everything behind the settings button, and the panels it leads to. */
 export function SettingsScreen(props: Props) {
-  const { open, panel, store, reminders, calendar, commit, onOpen, onRestored, onBack } = props;
-  const { theme, bottomInset, onClosePanel } = props;
+  const { place, panel, store, reminders, calendar, commit, onRestored, onBack } = props;
+  const { onOpen, onGo, theme, bottomInset, onClosePanel } = props;
   const shared = { theme, bottomInset, onClose: onClosePanel };
   return (
     <>
-      <Page open={open} title={strings.settings.title} theme={theme} onBack={onBack}>
-        <MainPage theme={theme} reminders={reminders.status} calendar={calendar} onOpen={onOpen} />
+      <Page open={place !== null} title={strings.settings.title} theme={theme} onBack={onBack}>
+        <MainPage
+          theme={theme}
+          reminders={reminders.status}
+          calendar={calendar}
+          onOpen={onOpen}
+          onGo={onGo}
+        />
+      </Page>
+      <Page
+        open={place === 'vibration'}
+        title={strings.settings.vibration.title}
+        theme={theme}
+        onBack={onBack}
+      >
+        <VibrationPage theme={theme} />
       </Page>
       {reminders.status && (
         <RemindersSheet

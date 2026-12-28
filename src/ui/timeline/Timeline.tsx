@@ -18,7 +18,7 @@ import type { CalendarEvent } from '../../domain/calendar';
 import type { LocalDate } from '../../domain/day';
 import { minutesInto } from '../../domain/schedule';
 import type { Draft, Task } from '../../domain/task';
-import { lift, settle, tick } from '../haptics';
+import { lift, settle, step, tick } from '../haptics';
 import { useSettings } from '../settings/useSettings';
 import { TAP_SLOP, type Theme } from '../theme';
 import type { TimeFormat } from '../useTimeFormat';
@@ -137,7 +137,7 @@ export function Timeline(props: Props) {
         setEdgeScroll(true);
       },
       onStep: (times) => {
-        tick();
+        step();
         setDragged((current) => current && { ...current, ...times });
       },
       onRelease: (id, times) => {
