@@ -4,7 +4,7 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 import type { TaskColor, TaskIcon } from '../../domain/task';
 import { strings } from '../../strings';
 import { taskIcons } from '../taskIcons';
-import { blockColors, blockInk, type Theme, type } from '../theme';
+import { type Theme, type } from '../theme';
 
 interface Props {
   input: RefObject<ComponentRef<typeof TextInput> | null>;
@@ -23,9 +23,9 @@ export function TitleRow(props: Props) {
   const Icon = taskIcons[icon];
   return (
     <View style={styles.row}>
-      <View style={[styles.badge, { backgroundColor: blockColors[color] }]}>
+      <View style={[styles.badge, { backgroundColor: theme.blocks[color] }]}>
         <Animated.View key={icon} entering={ZoomIn.springify().damping(13).stiffness(280)}>
-          <Icon size={24} color={blockInk} strokeWidth={2.2} />
+          <Icon size={24} color={theme.blockInk} strokeWidth={2.2} />
         </Animated.View>
       </View>
       <TextInput

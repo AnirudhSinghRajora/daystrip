@@ -25,4 +25,9 @@ export function changeSettings(changes: Partial<Settings>) {
   saveSettings(settings);
 }
 
+/** One setting. Only redraws when that one changes. */
+export const useSetting = <K extends keyof Settings>(key: K): Settings[K] =>
+  useSyncExternalStore(listen, () => getSettings()[key]);
+
+/** All of them, for the settings page itself. Everything else needs only `useSetting`. */
 export const useSettings = () => useSyncExternalStore(listen, getSettings);

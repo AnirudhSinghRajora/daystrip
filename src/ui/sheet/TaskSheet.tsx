@@ -202,7 +202,11 @@ export function TaskSheet(props: Props) {
                 theme={theme}
                 onStep={(direction) => change({ start: shown.start + direction * START_STEP })}
               />
-              <ColorPicker selected={shown.color} onSelect={(color) => change({ color })} />
+              <ColorPicker
+                selected={shown.color}
+                theme={theme}
+                onSelect={(color) => change({ color })}
+              />
             </View>
             <OptionRow
               options={durations}

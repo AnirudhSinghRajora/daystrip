@@ -48,6 +48,7 @@ export function Focus({ tasks, now, visible, barBottom, onExtend, onDone, ...res
           task={current}
           minutesLeft={current.start + current.duration - now}
           box={box}
+          theme={rest.theme}
           onPress={() => {
             tick();
             setOpenId(current.id);

@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import Animated, { FadeOut, ZoomIn } from 'react-native-reanimated';
 import type { Draft } from '../../domain/task';
-import { blockColors, type Theme } from '../theme';
+import type { Theme } from '../theme';
 import type { Metrics } from './useMetrics';
 
 /** Where the task being added will land. */
@@ -27,7 +27,7 @@ export function DraftBlock({
           left: metrics.gutter + metrics.inset,
           width: metrics.track,
           borderColor: theme.ink,
-          backgroundColor: `${blockColors[draft.color]}99`,
+          backgroundColor: `${theme.blocks[draft.color]}99`,
         },
       ]}
     />

@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { useDeferredValue, useEffect, useState } from 'react';
+import { Appearance, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -8,6 +8,8 @@ import { openTaskStore, type TaskStore } from './src/data';
 import { DayScreen } from './src/ui/DayScreen';
 import { holdOpening } from './src/ui/opening';
 import { StorageProblem } from './src/ui/StorageProblem';
+import { useSetting } from './src/ui/settings/useSettings';
+import { useTheme } from './src/ui/theme';
 import { saveWidgetActions } from './src/ui/widget/useWidget';
 
 holdOpening();
@@ -35,13 +37,19 @@ function catchUp(store: TaskStore) {
 
 export default function App() {
   const [store] = useState(tryOpening);
+  const theme = useTheme();
+  // The settings show a new theme at once. The day behind them follows when there is time.
+  const dayTheme = useDeferredValue(theme);
+  const mode = useSetting('mode');
+  // For what the phone draws inside the app, such as menus on selected text.
+  useEffect(() => Appearance.setColorScheme(mode === 'phone' ? 'auto' : mode), [mode]);
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <KeyboardProvider>
-          {store ? <DayScreen store={store} /> : <StorageProblem />}
+          {store ? <DayScreen store={store} theme={dayTheme} /> : <StorageProblem />}
         </KeyboardProvider>
-        <StatusBar style="auto" />
+        <StatusBar style={theme.dark ? 'light' : 'dark'} />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

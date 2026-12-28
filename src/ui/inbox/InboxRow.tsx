@@ -5,7 +5,7 @@ import Animated, { LinearTransition } from 'react-native-reanimated';
 import type { InboxTask } from '../../domain/inbox';
 import { strings } from '../../strings';
 import { taskIcons } from '../taskIcons';
-import { blockColors, blockInk, type Theme, type } from '../theme';
+import { type Theme, type } from '../theme';
 import { formatDuration } from '../useTimeFormat';
 import { type InboxDragControls, useRowGestures } from './useInboxDrag';
 
@@ -41,8 +41,8 @@ export function InboxRow({ item, carried, theme, controls, onPick, onDelete }: P
         onAccessibilityAction={onAction}
         style={[styles.row, { backgroundColor: theme.chip, opacity: carried ? 0.3 : 1 }]}
       >
-        <View style={[styles.badge, { backgroundColor: blockColors[item.color] }]}>
-          <Icon size={19} color={blockInk} strokeWidth={2.3} />
+        <View style={[styles.badge, { backgroundColor: theme.blocks[item.color] }]}>
+          <Icon size={19} color={theme.blockInk} strokeWidth={2.3} />
         </View>
         <Text
           numberOfLines={2}

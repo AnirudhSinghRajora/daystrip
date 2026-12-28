@@ -9,7 +9,7 @@ import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import type { Nudge } from '../../domain/adjust';
 import type { TaskColor } from '../../domain/task';
 import { strings } from '../../strings';
-import { blockColors, blockInk, ONE_ROW_TEXT, type Theme, type } from '../theme';
+import { ONE_ROW_TEXT, type Theme, type } from '../theme';
 
 const NUDGES: Array<[Nudge, typeof Plus]> = [
   ['earlier', ArrowUp],
@@ -34,7 +34,7 @@ export function AdjustBar({ color, bottom, theme, onNudge, onEdit, onDelete }: P
   const button = (Icon: typeof Plus, label: string, onPress: () => void, spoken?: string) => {
     // Nudges take the task's colour. Edit and delete are a different kind of action.
     const chip = spoken
-      ? { backgroundColor: blockColors[color] }
+      ? { backgroundColor: theme.blocks[color] }
       : { backgroundColor: `${theme.ink}1F` };
     return (
       <Pressable
@@ -48,7 +48,7 @@ export function AdjustBar({ color, bottom, theme, onNudge, onEdit, onDelete }: P
         ]}
       >
         <View style={[styles.icon, chip]}>
-          <Icon size={18} color={spoken ? blockInk : theme.ink} strokeWidth={2.6} />
+          <Icon size={18} color={spoken ? theme.blockInk : theme.ink} strokeWidth={2.6} />
         </View>
         <Text
           numberOfLines={1}

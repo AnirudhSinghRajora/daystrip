@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import { nativeWidget } from '../../../modules/widget';
 import { applyWidgetActions, type TaskStore, type WidgetAction } from '../../data';
 import { toLocalDate } from '../../domain/day';
+import type { Theme } from '../theme';
 import { widgetPlan } from './widgetPlan';
 
 /** Saves what was done on the widgets since the app last looked. Returns what that was. */
@@ -16,19 +17,19 @@ export function saveWidgetActions(store: TaskStore): WidgetAction[] {
  * Hands the coming days to the home screen widgets, and saves what is done on them. Returns
  * how to hand over after a change. `onActions` runs when the widgets changed something.
  */
-export function useWidget(store: TaskStore, onActions: RefObject<() => void>) {
+export function useWidget(store: TaskStore, theme: Theme, onActions: RefObject<() => void>) {
   const sync = useCallback(() => {
     if (!nativeWidget) return;
     try {
       const handled = saveWidgetActions(store).map(({ key }) => key);
-      const plan = widgetPlan(store, toLocalDate(new Date()));
+      const plan = widgetPlan(store, toLocalDate(new Date()), theme);
       nativeWidget.set(JSON.stringify(plan), handled).catch(console.error);
       if (handled.length > 0) onActions.current();
     } catch (error) {
       // They stay with the widgets, and are tried again next time.
       console.error(error);
     }
-  }, [store, onActions]);
+  }, [store, theme, onActions]);
 
   // The date can change while the app is away, and a widget can be used while it is open.
   useEffect(() => {

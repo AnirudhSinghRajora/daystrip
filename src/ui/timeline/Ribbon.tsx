@@ -1,7 +1,7 @@
 import { memo, useLayoutEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { useSettings } from '../settings/useSettings';
+import { useSetting } from '../settings/useSettings';
 import type { Theme } from '../theme';
 import type { Metrics } from './useMetrics';
 
@@ -35,7 +35,7 @@ interface Props {
 
 /** The day as one strip, marked like a ruler. The part that has passed is shaded. */
 export function Ribbon({ passed, metrics, theme }: Props) {
-  const { hourLines } = useSettings();
+  const hourLines = useSetting('hourLines');
   const shaded = useSharedValue(passed);
   useLayoutEffect(() => {
     shaded.value = withTiming(passed, { duration: 260 });

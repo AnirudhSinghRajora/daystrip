@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 import type { Settings } from '../../domain/settings';
 import { clamp, DAY_MINUTES } from '../../domain/time';
-import { useSettings } from '../settings/useSettings';
+import { useSetting } from '../settings/useSettings';
 
 /** Compact still leaves room for one line of text in a quarter of an hour. */
 const HOUR_HEIGHT: Record<Settings['hourSize'], number> = { compact: 76, normal: 96, roomy: 128 };
@@ -29,7 +29,7 @@ export interface Metrics {
 
 export function useMetrics(): Metrics {
   const { width, fontScale } = useWindowDimensions();
-  const { hourSize } = useSettings();
+  const hourSize = useSetting('hourSize');
   return useMemo(() => {
     const scale = clamp(fontScale, 1, MAX_TEXT_SCALE);
     const perMinute = (HOUR_HEIGHT[hourSize] * scale) / 60;

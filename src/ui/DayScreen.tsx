@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TaskStore } from '../data';
@@ -23,10 +23,10 @@ import { useReminders } from './reminders/useReminders';
 import { DeleteSheet } from './routines/DeleteSheet';
 import type { SettingsPanel } from './settings/MainPage';
 import { type SettingsPlace, SettingsScreen } from './settings/SettingsScreen';
-import { useSettings } from './settings/useSettings';
+import { useSetting } from './settings/useSettings';
 import { ADD_BUTTON_SIZE } from './sheet/AddButton';
 import { TaskSheet } from './sheet/TaskSheet';
-import { space, useTheme } from './theme';
+import { space, type Theme } from './theme';
 import { DayBar } from './timeline/DayBar';
 import { Timeline } from './timeline/Timeline';
 import { useDayScroll } from './timeline/useDayScroll';
@@ -46,8 +46,12 @@ const MORNING = 9 * 60;
 
 type Panel = 'inbox' | SettingsPanel;
 
-export function DayScreen({ store }: { store: TaskStore }) {
-  const theme = useTheme();
+interface Props {
+  store: TaskStore;
+  theme: Theme;
+}
+
+export const DayScreen = memo(function DayScreen({ store, theme }: Props) {
   const insets = useSafeAreaInsets();
   const metrics = useMetrics();
   const format = useTimeFormat();
@@ -67,14 +71,14 @@ export function DayScreen({ store }: { store: TaskStore }) {
     () => setPlace((current) => (current === 'main' ? null : 'main')),
     [],
   );
-  const { usualLength } = useSettings();
+  const usualLength = useSetting('usualLength');
   const openInbox = useCallback(() => setPanel('inbox'), []);
   const openPanel = (next: Panel) => () => {
     tick();
     setPanel(next);
   };
   const onWidgetActions = useRef(() => {});
-  const syncWidget = useWidget(store, onWidgetActions);
+  const syncWidget = useWidget(store, theme, onWidgetActions);
   const { sync: syncReminders } = reminders;
   const onSaved = useCallback(() => {
     syncReminders();
@@ -308,7 +312,6 @@ export function DayScreen({ store }: { store: TaskStore }) {
         store={store}
         reminders={reminders}
         calendar={calendar}
-        theme={theme}
         bottomInset={insets.bottom}
         commit={inbox.commit}
         onOpen={openPanel}
@@ -323,7 +326,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
       />
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },

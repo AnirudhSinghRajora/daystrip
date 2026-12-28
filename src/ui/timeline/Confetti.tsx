@@ -9,8 +9,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { TASK_COLORS } from '../../domain/task';
-import { blockColors } from '../theme';
+import { TASK_COLORS, type TaskColor } from '../../domain/task';
+import type { Theme } from '../theme';
 
 const PIECES = 18;
 const SECONDS = 1.25;
@@ -24,7 +24,7 @@ interface Piece {
   velocityY: number;
   spin: number;
   flutter: number;
-  color: string;
+  color: TaskColor;
   width: number;
   height: number;
 }
@@ -41,14 +41,20 @@ function makePiece(_: unknown, key: number): Piece {
     velocityY: Math.sin(angle) * speed - 120,
     spin: between(-540, 540),
     flutter: between(5, 13),
-    color: blockColors[TASK_COLORS[key % TASK_COLORS.length] ?? 'marigold'],
+    color: TASK_COLORS[key % TASK_COLORS.length] ?? 'marigold',
     // Little timeline blocks: the same width, in different lengths.
     width: 7,
     height: between(7, 17),
   };
 }
 
-function Bit({ piece, progress }: { piece: Piece; progress: SharedValue<number> }) {
+interface BitProps {
+  piece: Piece;
+  progress: SharedValue<number>;
+  theme: Theme;
+}
+
+function Bit({ piece, progress, theme }: BitProps) {
   const style = useAnimatedStyle(() => {
     const t = progress.value * SECONDS;
     const travelled = (1 - Math.exp(-DRAG * t)) / DRAG;
@@ -63,7 +69,8 @@ function Bit({ piece, progress }: { piece: Piece; progress: SharedValue<number> 
     };
   });
   const { width, height, color } = piece;
-  return <Animated.View style={[styles.piece, { width, height, backgroundColor: color }, style]} />;
+  const backgroundColor = theme.blocks[color];
+  return <Animated.View style={[styles.piece, { width, height, backgroundColor }, style]} />;
 }
 
 interface Props {
@@ -71,11 +78,12 @@ interface Props {
   /** Where it bursts from, on the timeline. */
   x: number;
   y: number;
+  theme: Theme;
   onEnd: (id: number) => void;
 }
 
 /** One burst, for one completed task. */
-export function Confetti({ id, x, y, onEnd }: Props) {
+export function Confetti({ id, x, y, theme, onEnd }: Props) {
   const [pieces] = useState(() => Array.from({ length: PIECES }, makePiece));
   const progress = useSharedValue(0);
 
@@ -98,7 +106,7 @@ export function Confetti({ id, x, y, onEnd }: Props) {
       style={[styles.origin, { left: x, top: y }]}
     >
       {pieces.map((piece) => (
-        <Bit key={piece.key} piece={piece} progress={progress} />
+        <Bit key={piece.key} piece={piece} progress={progress} theme={theme} />
       ))}
     </View>
   );

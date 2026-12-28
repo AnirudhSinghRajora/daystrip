@@ -9,7 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import type { Times } from '../../domain/adjust';
 import type { Task } from '../../domain/task';
-import { blockColors, blockInk, type Theme } from '../theme';
+import type { Theme } from '../theme';
 import type { TimeFormat } from '../useTimeFormat';
 import { BlockContent } from './BlockContent';
 import { blockGeometry } from './blockGeometry';
@@ -45,8 +45,8 @@ export function BlockFace(props: Props) {
   const { task, times, width, elapsed, outlined, metrics, format, theme, check } = props;
   const { done } = task;
   const { shape, radius, ringSize } = blockGeometry(times, width, metrics);
-  const color = blockColors[task.color];
-  const ink = done ? theme.doneInk : blockInk;
+  const color = theme.blocks[task.color];
+  const ink = done ? theme.ink : theme.blockInk;
 
   const doneness = useDoneness(done);
   // The colour drains towards the check mark, leaving a pale block behind.
@@ -58,7 +58,7 @@ export function BlockFace(props: Props) {
         progress={doneness}
         size={ringSize}
         ink={ink}
-        tint={theme.dark ? blockInk : color}
+        tint={theme.dark ? theme.blockInk : color}
       />
     </View>
   );

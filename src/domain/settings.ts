@@ -2,6 +2,19 @@ import { REMIND_BEFORE } from './reminders.ts';
 import { DEFAULT_DURATION, DURATIONS } from './schedule.ts';
 import type { Task } from './task.ts';
 
+/** In the order the settings show them. Each has a file in `src/ui/themes`. */
+export const THEME_NAMES = [
+  'daystrip',
+  'contrast',
+  'catppuccin',
+  'rosePine',
+  'everforest',
+  'nord',
+  'gruvbox',
+  'dracula',
+] as const;
+export type ThemeName = (typeof THEME_NAMES)[number];
+
 /** The moments the app vibrates, in the order the settings list them. */
 export const VIBRATION_KEYS = [
   'vibrateLift',
@@ -14,6 +27,11 @@ export type VibrationKey = (typeof VIBRATION_KEYS)[number];
 
 /** What people can change about the app. None of it changes their tasks. */
 export interface Settings extends Record<VibrationKey, boolean> {
+  theme: ThemeName;
+  /** Whether to use the theme's light or dark half. */
+  mode: 'phone' | 'light' | 'dark';
+  /** A black background in the dark, whichever theme it is. */
+  black: boolean;
   /** How tall an hour is on the timeline. */
   hourSize: 'compact' | 'normal' | 'roomy';
   /** Start and end on the ruler for a tapped task. */
@@ -40,6 +58,9 @@ const ON_OFF = [true, false] as const;
 
 /** Every choice there is. Anything else that turns up in saved settings is ignored. */
 export const CHOICES: { readonly [K in keyof Settings]: readonly Settings[K][] } = {
+  theme: THEME_NAMES,
+  mode: ['phone', 'light', 'dark'],
+  black: ON_OFF,
   hourSize: ['compact', 'normal', 'roomy'],
   exactTimes: ON_OFF,
   startTimes: ON_OFF,
@@ -59,6 +80,9 @@ export const CHOICES: { readonly [K in keyof Settings]: readonly Settings[K][] }
 };
 
 export const DEFAULTS: Settings = {
+  theme: 'daystrip',
+  mode: 'phone',
+  black: false,
   hourSize: 'normal',
   exactTimes: true,
   startTimes: false,

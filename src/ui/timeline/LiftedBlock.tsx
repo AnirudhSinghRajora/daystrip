@@ -87,7 +87,13 @@ export function LiftedBlock({ task, lane, grip, lifted, metrics, format, theme }
     >
       <Animated.View style={[styles.edge, edge]}>
         <Animated.View style={[styles.row, grip === 'end' ? { bottom: 0 } : { top: 0 }, tall]}>
-          <RulerTimes color={task.color} times={task} metrics={metrics} format={format} />
+          <RulerTimes
+            color={task.color}
+            times={task}
+            metrics={metrics}
+            format={format}
+            theme={theme}
+          />
           <Animated.View style={[styles.block, place]}>
             <BlockFace
               task={task}

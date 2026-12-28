@@ -11,7 +11,7 @@ import type { Span } from '../../domain/layout';
 import type { Task } from '../../domain/task';
 import { clamp, DAY_MINUTES } from '../../domain/time';
 import { step } from '../haptics';
-import { blockColors, type Theme } from '../theme';
+import type { Theme } from '../theme';
 
 interface Props {
   tasks: readonly Task[];
@@ -93,7 +93,7 @@ export const DayBar = memo(function DayBar(props: Props) {
                 {
                   left: x(task.start),
                   width: Math.max(x(task.duration) - 1, 2),
-                  backgroundColor: blockColors[task.color],
+                  backgroundColor: theme.blocks[task.color],
                   opacity: task.done ? 0.35 : 1,
                 },
               ]}

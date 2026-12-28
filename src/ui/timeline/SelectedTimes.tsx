@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import Animated, { FadeOut, LinearTransition, useAnimatedStyle } from 'react-native-reanimated';
 import type { Task } from '../../domain/task';
-import { SPRING } from '../theme';
+import { SPRING, type Theme } from '../theme';
 import type { TimeFormat } from '../useTimeFormat';
 import type { Lifted } from './LiftedBlock';
 import { RulerTimes } from './RulerTimes';
@@ -18,10 +18,11 @@ interface Props {
   lifted: Lifted;
   metrics: Metrics;
   format: TimeFormat;
+  theme: Theme;
 }
 
 /** When the selected task starts and ends, for blocks too small or far from the ruler to tell. */
-export function SelectedTimes({ task, lifted, metrics, format }: Props) {
+export function SelectedTimes({ task, lifted, metrics, format, theme }: Props) {
   const place = {
     top: task.start * metrics.perMinute,
     height: task.duration * metrics.perMinute,
@@ -36,7 +37,13 @@ export function SelectedTimes({ task, lifted, metrics, format }: Props) {
       style={[styles.row, place]}
     >
       <Animated.View style={[StyleSheet.absoluteFill, hidden]}>
-        <RulerTimes color={task.color} times={task} metrics={metrics} format={format} />
+        <RulerTimes
+          color={task.color}
+          times={task}
+          metrics={metrics}
+          format={format}
+          theme={theme}
+        />
       </Animated.View>
     </Animated.View>
   );

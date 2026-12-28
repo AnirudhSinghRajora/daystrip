@@ -5,7 +5,7 @@ import type { Times } from '../../domain/adjust';
 import { progressOf } from '../../domain/steps';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
-import { useSettings } from '../settings/useSettings';
+import { useSetting } from '../settings/useSettings';
 import { taskIcons } from '../taskIcons';
 import { type } from '../theme';
 import { formatDuration, type TimeFormat } from '../useTimeFormat';
@@ -29,7 +29,7 @@ interface Props {
 export function BlockContent({ task, times, shape, format, scale, ink, ring }: Props) {
   const { start, duration } = times;
   const { done } = task;
-  const { startTimes } = useSettings();
+  const startTimes = useSetting('startTimes');
   const progress = progressOf(task.steps);
   const below = [
     strings.timeRange(format.time(start), format.time(start + duration)),

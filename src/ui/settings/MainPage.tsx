@@ -1,8 +1,9 @@
 import Bell from 'lucide-react-native/icons/bell';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import PaletteIcon from 'lucide-react-native/icons/palette';
 import Save from 'lucide-react-native/icons/save';
 import Vibrate from 'lucide-react-native/icons/vibrate';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ReminderStatus } from '../../../modules/reminders';
 import { version } from '../../../package.json';
@@ -30,7 +31,7 @@ const change = (changes: Partial<Settings>) => {
 const visit = (url: string) => Linking.openURL(url).catch(console.error);
 
 /** A page of its own, behind the main one. */
-export type Subpage = 'vibration';
+export type Subpage = 'theme' | 'vibration';
 export type SettingsPanel = 'reminders' | 'calendar' | 'backup';
 
 interface Props {
@@ -49,7 +50,8 @@ function describeVibration(settings: Settings) {
   return count === VIBRATION_KEYS.length ? on : text.vibration.some(count, VIBRATION_KEYS.length);
 }
 
-export function MainPage({ theme, reminders, calendar, onOpen, onGo }: Props) {
+export const MainPage = memo(function MainPage(props: Props) {
+  const { theme, reminders, calendar, onOpen, onGo } = props;
   const settings = useSettings();
   /** What a reset replaced, so it can be taken back. */
   const [replaced, setReplaced] = useState<Settings | null>(null);
@@ -71,6 +73,25 @@ export function MainPage({ theme, reminders, calendar, onOpen, onGo }: Props) {
   return (
     <>
       <Preview theme={theme} />
+      <Group title={text.look} theme={theme}>
+        <LinkRow
+          title={text.theme.title}
+          detail={text.theme.summary(
+            text.theme.names[settings.theme],
+            text.theme.modeShort[settings.mode],
+          )}
+          Icon={PaletteIcon}
+          theme={theme}
+          onPress={onGo('theme')}
+        />
+        <LinkRow
+          title={text.vibration.title}
+          detail={describeVibration(settings)}
+          Icon={Vibrate}
+          theme={theme}
+          onPress={onGo('vibration')}
+        />
+      </Group>
       <Group title={text.timeline} theme={theme}>
         <ChoiceRow {...text.hourSize} theme={theme}>
           <OptionRow
@@ -120,15 +141,6 @@ export function MainPage({ theme, reminders, calendar, onOpen, onGo }: Props) {
             onSelect={(timeUp) => change({ timeUp })}
           />
         </ChoiceRow>
-      </Group>
-      <Group title={text.feel} theme={theme}>
-        <LinkRow
-          title={text.vibration.title}
-          detail={describeVibration(settings)}
-          Icon={Vibrate}
-          theme={theme}
-          onPress={onGo('vibration')}
-        />
       </Group>
       {(reminders || calendar.exists || canBackUp) && (
         <Group title={text.phone} theme={theme}>
@@ -193,7 +205,7 @@ export function MainPage({ theme, reminders, calendar, onOpen, onGo }: Props) {
       </Text>
     </>
   );
-}
+});
 
 const styles = StyleSheet.create({
   version: { paddingHorizontal: 16, paddingVertical: 14 },

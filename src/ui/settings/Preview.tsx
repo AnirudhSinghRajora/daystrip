@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { assignLanes } from '../../domain/layout';
 import { NO_DETAILS, type Task, type TaskColor, type TaskIcon } from '../../domain/task';
@@ -11,7 +11,7 @@ import { Ribbon } from '../timeline/Ribbon';
 import { RulerTimes } from '../timeline/RulerTimes';
 import { useMetrics } from '../timeline/useMetrics';
 import { useTimeFormat } from '../useTimeFormat';
-import { useSettings } from './useSettings';
+import { useSetting } from './useSettings';
 
 const HEIGHT = 208;
 /** The first minute in view. */
@@ -48,10 +48,10 @@ const LANES = assignLanes(TASKS);
 const TAPPED = 'report';
 
 /** Drawn with the real timeline's own parts, so it can't promise anything the app won't do. */
-export function Preview({ theme }: { theme: Theme }) {
+export const Preview = memo(function Preview({ theme }: { theme: Theme }) {
   const metrics = useMetrics();
   const format = useTimeFormat();
-  const { exactTimes } = useSettings();
+  const exactTimes = useSetting('exactTimes');
   const tapped = TASKS.find((task) => task.id === TAPPED);
   const taken = useMemo(
     () => (exactTimes && tapped ? [tapped.start, tapped.start + tapped.duration] : []),
@@ -78,7 +78,13 @@ export function Preview({ theme }: { theme: Theme }) {
               },
             ]}
           >
-            <RulerTimes color={tapped.color} times={tapped} metrics={metrics} format={format} />
+            <RulerTimes
+              color={tapped.color}
+              times={tapped}
+              metrics={metrics}
+              format={format}
+              theme={theme}
+            />
           </View>
         )}
       </View>
@@ -112,7 +118,7 @@ export function Preview({ theme }: { theme: Theme }) {
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   window: { overflow: 'hidden' },

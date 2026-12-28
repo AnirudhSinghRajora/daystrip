@@ -1,5 +1,6 @@
 import type { Nudge } from '../domain/adjust';
 import type { IconKeywords } from '../domain/guessIcon';
+import type { ThemeName } from '../domain/settings';
 import type { TaskColor } from '../domain/task';
 
 const colors: Record<TaskColor, string> = {
@@ -189,7 +190,25 @@ export const en = {
     keepAwake: { title: 'Keep the screen on' },
     timeUp: { title: 'When time is up', detail: 'While the focus view is on your screen' },
     timeUpChoices: { nothing: 'Nothing', vibrate: 'Vibrate', sound: 'Sound' },
-    feel: 'Touch',
+    look: 'Look and feel',
+    theme: {
+      title: 'Theme',
+      summary: (name: string, mode: string) => `${name}, ${mode}`,
+      modes: { phone: 'Like my phone', light: 'Light', dark: 'Dark' },
+      modeShort: { phone: 'like your phone', light: 'light', dark: 'dark' },
+      names: {
+        daystrip: 'Daystrip',
+        contrast: 'High contrast',
+        catppuccin: 'Catppuccin',
+        rosePine: 'Rosé Pine',
+        everforest: 'Everforest',
+        nord: 'Nord',
+        gruvbox: 'Gruvbox',
+        dracula: 'Dracula',
+      } satisfies Record<ThemeName, string>,
+      inTheDark: 'When it’s dark',
+      black: { title: 'Pure black background', detail: 'Can save battery on OLED screens' },
+    },
     vibration: {
       title: 'Vibration',
       some: (count: number, all: number) => `On for ${count} of ${all}`,

@@ -3,7 +3,7 @@ import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
 import { ADD_BUTTON_SIZE } from '../sheet/AddButton';
 import { taskIcons } from '../taskIcons';
-import { blockColors, blockInk, space, type } from '../theme';
+import { space, type Theme, type } from '../theme';
 import { formatDuration } from '../useTimeFormat';
 
 const MARGIN = 14;
@@ -22,11 +22,12 @@ interface Props {
   task: Task;
   minutesLeft: number;
   box: BarBox;
+  theme: Theme;
   onPress: () => void;
 }
 
 /** What is happening now, always one tap from its full view. */
-export function FocusBar({ task, minutesLeft, box, onPress }: Props) {
+export function FocusBar({ task, minutesLeft, box, theme, onPress }: Props) {
   const Icon = taskIcons[task.icon];
   const left = strings.focus.left(formatDuration(minutesLeft));
   return (
@@ -37,22 +38,22 @@ export function FocusBar({ task, minutesLeft, box, onPress }: Props) {
       style={({ pressed }) => [
         styles.bar,
         box,
-        { backgroundColor: blockColors[task.color], transform: [{ scale: pressed ? 0.97 : 1 }] },
+        { backgroundColor: theme.blocks[task.color], transform: [{ scale: pressed ? 0.97 : 1 }] },
       ]}
     >
-      <Icon size={22} color={blockInk} strokeWidth={2.2} />
+      <Icon size={22} color={theme.blockInk} strokeWidth={2.2} />
       <View style={styles.text}>
         <Text
           numberOfLines={1}
           maxFontSizeMultiplier={1.2}
-          style={[type.block, { color: blockInk }]}
+          style={[type.block, { color: theme.blockInk }]}
         >
           {task.title}
         </Text>
         <Text
           numberOfLines={1}
           maxFontSizeMultiplier={1.2}
-          style={[type.small, styles.left, { color: blockInk }]}
+          style={[type.small, styles.left, { color: theme.blockInk }]}
         >
           {left}
         </Text>

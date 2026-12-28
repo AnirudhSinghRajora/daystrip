@@ -15,7 +15,7 @@ import { toggleStep } from '../../domain/steps';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
 import { settle, tick } from '../haptics';
-import { blockColors, blockInk, type Theme } from '../theme';
+import type { Theme } from '../theme';
 import { Confetti } from '../timeline/Confetti';
 import { useBursts } from '../timeline/useBursts';
 import { useBackButton } from '../useBackButton';
@@ -122,17 +122,17 @@ export function FocusScreen(props: Props) {
   }));
   const block = useAnimatedStyle(() => ({ height: share.value * (screen.height - topInset) }));
 
-  const color = blockColors[task.color];
+  const color = theme.blocks[task.color];
   const gone: Paint = {
     ink: theme.ink,
     main: color,
-    onMain: blockInk,
+    onMain: theme.blockInk,
     side: theme.chip,
     behind: theme.background,
   };
   const inside: Paint = {
-    ink: blockInk,
-    main: blockInk,
+    ink: theme.blockInk,
+    main: theme.blockInk,
     onMain: '#FFFFFF',
     side: 'rgba(16, 32, 26, 0.13)',
     behind: color,
@@ -182,7 +182,7 @@ export function FocusScreen(props: Props) {
             <View style={[styles.anchored, { height: screen.height }]}>{face(inside)}</View>
           </Animated.View>
           {bursts.map(({ id, x, y }) => (
-            <Confetti key={id} id={id} x={x} y={y} onEnd={endBurst} />
+            <Confetti key={id} id={id} x={x} y={y} theme={theme} onEnd={endBurst} />
           ))}
         </Animated.View>
       </Animated.View>

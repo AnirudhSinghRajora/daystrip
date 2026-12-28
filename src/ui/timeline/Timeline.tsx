@@ -19,7 +19,7 @@ import type { LocalDate } from '../../domain/day';
 import { minutesInto } from '../../domain/schedule';
 import type { Draft, Task } from '../../domain/task';
 import { lift, settle, step, tick } from '../haptics';
-import { useSettings } from '../settings/useSettings';
+import { useSetting } from '../settings/useSettings';
 import { TAP_SLOP, type Theme } from '../theme';
 import type { TimeFormat } from '../useTimeFormat';
 import { AdjustBar } from './AdjustBar';
@@ -84,7 +84,7 @@ export function Timeline(props: Props) {
   const { events, onHeight, onTapEmpty, onToggleDone, onOpenEvent } = props;
   const { date, passed, isToday, swipe, slideStyle } = props;
   const { perMinute } = metrics;
-  const { exactTimes } = useSettings();
+  const exactTimes = useSetting('exactTimes');
   const [dragged, setDragged] = useState<(Times & { id: string; grip: Grip }) | null>(null);
   // During a drag, everything makes room as if the task had already landed.
   const arranged = useMemo(() => {
@@ -213,6 +213,7 @@ export function Timeline(props: Props) {
                 lifted={lifted}
                 metrics={metrics}
                 format={format}
+                theme={theme}
               />
             )}
             <LayoutAnimationConfig key={date} skipExiting>
@@ -248,7 +249,7 @@ export function Timeline(props: Props) {
             </LayoutAnimationConfig>
             {draft && <DraftBlock draft={draft} metrics={metrics} theme={theme} />}
             {bursts.map(({ id, x, y }) => (
-              <Confetti key={id} id={id} x={x} y={y} onEnd={endBurst} />
+              <Confetti key={id} id={id} x={x} y={y} theme={theme} onEnd={endBurst} />
             ))}
           </View>
         </GestureDetector>

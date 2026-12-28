@@ -1,3 +1,4 @@
+import { useDeferredValue } from 'react';
 import type { TaskStore } from '../../data';
 import type { Everything } from '../../domain/everything';
 import { strings } from '../../strings';
@@ -6,10 +7,11 @@ import { CalendarSheet } from '../calendar/CalendarSheet';
 import type { CalendarAccess } from '../calendar/useCalendar';
 import { RemindersSheet } from '../reminders/RemindersSheet';
 import type { Reminders } from '../reminders/useReminders';
-import type { Theme } from '../theme';
+import { useTheme } from '../theme';
 import type { Commit } from '../useTasks';
 import { MainPage, type SettingsPanel, type Subpage } from './MainPage';
 import { Page } from './Page';
+import { ThemePage } from './ThemePage';
 import { VibrationPage } from './VibrationPage';
 
 export type SettingsPlace = 'main' | Subpage;
@@ -22,7 +24,6 @@ interface Props {
   store: TaskStore;
   reminders: Reminders;
   calendar: CalendarAccess;
-  theme: Theme;
   bottomInset: number;
   commit: Commit;
   onOpen: (panel: SettingsPanel) => () => void;
@@ -35,18 +36,30 @@ interface Props {
 /** Everything behind the settings button, and the panels it leads to. */
 export function SettingsScreen(props: Props) {
   const { place, panel, store, reminders, calendar, commit, onRestored, onBack } = props;
-  const { onOpen, onGo, theme, bottomInset, onClosePanel } = props;
+  const { onOpen, onGo, bottomInset, onClosePanel } = props;
+  const theme = useTheme();
+  // While another page covers the main one, that page goes first.
+  const later = useDeferredValue(theme);
+  const mainTheme = place === 'main' ? theme : later;
   const shared = { theme, bottomInset, onClose: onClosePanel };
   return (
     <>
-      <Page open={place !== null} title={strings.settings.title} theme={theme} onBack={onBack}>
+      <Page open={place !== null} title={strings.settings.title} theme={mainTheme} onBack={onBack}>
         <MainPage
-          theme={theme}
+          theme={mainTheme}
           reminders={reminders.status}
           calendar={calendar}
           onOpen={onOpen}
           onGo={onGo}
         />
+      </Page>
+      <Page
+        open={place === 'theme'}
+        title={strings.settings.theme.title}
+        theme={theme}
+        onBack={onBack}
+      >
+        <ThemePage theme={theme} />
       </Page>
       <Page
         open={place === 'vibration'}
