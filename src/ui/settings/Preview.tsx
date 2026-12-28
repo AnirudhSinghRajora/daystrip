@@ -13,9 +13,10 @@ import { useMetrics } from '../timeline/useMetrics';
 import { useTimeFormat } from '../useTimeFormat';
 import { useSetting } from './useSettings';
 
-const HEIGHT = 208;
+/** This and the start are chosen so that no label is cut through at the end, in any size. */
+const HEIGHT = 205;
 /** The first minute in view. */
-const FROM = 8 * 60 + 48;
+const FROM = 8 * 60 + 45;
 
 const example = (
   id: keyof typeof strings.settings.examples,
