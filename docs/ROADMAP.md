@@ -14,6 +14,10 @@ Each version has a goal, and is released when the goal is met rather than on a d
 
 **iPhone.** The app is built with iPhone in mind, but reminders and widgets need their own iPhone versions and we don't have one to test on yet. If you can help, please [say hello](https://github.com/AnirudhSinghRajora/daystrip/discussions).
 
+**Windows, Linux and macOS.** Apps for computers come after the browser version, because they are built from it. Linux and Windows first. macOS needs a paid Apple membership, as the iPhone does.
+
+**Staying offline.** Today the app can't go online at all. Sync needs Android's internet permission, which can't be given only to people who use it, so from 0.6 the app will have it. It will still connect to nothing until you set up sync, and only to the project you choose.
+
 **After 1.0.** Optional help from AI, such as turning a messy list into a plan. It would be off by default, use your own key or a model on your own computer, and never be needed for anything.
 
 **Not planned.** A Daystrip account or server, ads, tracking, streaks, or a subscription.
