@@ -1,4 +1,4 @@
-import { memo, useCallback, useLayoutEffect, useRef } from 'react';
+import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TaskStore } from '../data';
@@ -8,6 +8,7 @@ import { nextFreeStart } from '../domain/schedule';
 import type { Task } from '../domain/task';
 import { DAY_MINUTES } from '../domain/time';
 import { strings } from '../strings';
+import { Behind } from './Behind';
 import { openDay, openEvent } from './calendar/openCalendar';
 import { useCalendar } from './calendar/useCalendar';
 import { DayButtons } from './DayButtons';
@@ -59,6 +60,7 @@ export const DayScreen = memo(function DayScreen({ store, theme }: Props) {
   const passed = isToday ? now : date < today ? DAY_MINUTES : 0;
   const reminders = useReminders(store, format);
   const panels = usePanels();
+  const [focused, setFocused] = useState(false);
   const { panel, place, closePanel, openPanel } = panels;
   const usualLength = useSetting('usualLength');
   const onWidgetActions = useRef(() => {});
@@ -152,71 +154,76 @@ export const DayScreen = memo(function DayScreen({ store, theme }: Props) {
   useBackButton(busy ? closeTop : null);
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top }]}>
-      <DayHeader
-        date={date}
-        tasks={tasks}
-        passed={passed}
-        isToday={isToday}
-        theme={theme}
-        remindersOff={reminders.status?.allowed === false}
-        onToday={() => goTo(today)}
-        onReminders={openPanel('reminders')}
-        allDay={allDay}
-        onAllDay={() => openDay(date)}
-        onSettings={panels.openPlace('main')}
-      />
-      <DayStrip date={date} today={today} theme={theme} onPick={goTo} />
-      <View style={styles.bar}>
-        <DayBar
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      <Behind
+        covered={!!(draft || panel || place || deleting || focused)}
+        style={[styles.screen, { paddingTop: insets.top }]}
+      >
+        <DayHeader
+          date={date}
           tasks={tasks}
-          events={events}
           passed={passed}
           isToday={isToday}
           theme={theme}
-          visibleFrom={visibleFrom}
-          visibleTo={visibleTo}
-          onTravel={onTravel}
+          remindersOff={reminders.status?.allowed === false}
+          onToday={() => goTo(today)}
+          onReminders={openPanel('reminders')}
+          allDay={allDay}
+          onAllDay={() => openDay(date)}
+          onSettings={panels.openPlace('main')}
         />
-      </View>
-      <Timeline
-        tasks={tasks}
-        events={events}
-        draft={editing ? null : draft}
-        landing={landing}
-        openStart={draft?.start}
-        selectedId={selectedId}
-        date={date}
-        passed={passed}
-        isToday={isToday}
-        swipe={swipe}
-        slideStyle={slideStyle}
-        metrics={metrics}
-        format={format}
-        theme={theme}
-        bottomInset={bottomInset}
-        barBottom={buttonBottom}
-        scrollRef={scrollRef}
-        scrollY={scrollY}
-        onHeight={onHeight}
-        onTapEmpty={selection.onTapEmpty}
-        onToggleDone={toggleDone}
-        onSelect={select}
-        onReschedule={edit}
-        onEdit={selection.onEdit}
-        onDelete={selection.onDelete}
-        onOpenEvent={openEvent}
-      />
-      <DayButtons
-        visible={!selectedId && !landing}
-        notice={busy ? null : notice}
-        waiting={inbox.items.length}
-        bottom={buttonBottom}
-        theme={theme}
-        onInbox={openPanel('inbox')}
-        onAdd={() => startNew(freeStart())}
-        onNoticeExpire={day.dismissNotice}
-      />
+        <DayStrip date={date} today={today} theme={theme} onPick={goTo} />
+        <View style={styles.bar}>
+          <DayBar
+            tasks={tasks}
+            events={events}
+            passed={passed}
+            isToday={isToday}
+            theme={theme}
+            visibleFrom={visibleFrom}
+            visibleTo={visibleTo}
+            onTravel={onTravel}
+          />
+        </View>
+        <Timeline
+          tasks={tasks}
+          events={events}
+          draft={editing ? null : draft}
+          landing={landing}
+          openStart={draft?.start}
+          selectedId={selectedId}
+          date={date}
+          passed={passed}
+          isToday={isToday}
+          swipe={swipe}
+          slideStyle={slideStyle}
+          metrics={metrics}
+          format={format}
+          theme={theme}
+          bottomInset={bottomInset}
+          barBottom={buttonBottom}
+          scrollRef={scrollRef}
+          scrollY={scrollY}
+          onHeight={onHeight}
+          onTapEmpty={selection.onTapEmpty}
+          onToggleDone={toggleDone}
+          onSelect={select}
+          onReschedule={edit}
+          onEdit={selection.onEdit}
+          onDelete={selection.onDelete}
+          onOpenEvent={openEvent}
+        />
+        <DayButtons
+          visible={!selectedId && !landing}
+          notice={busy ? null : notice}
+          waiting={inbox.items.length}
+          bottom={buttonBottom}
+          theme={theme}
+          onInbox={openPanel('inbox')}
+          onAdd={() => startNew(freeStart())}
+          onNoticeExpire={day.dismissNotice}
+        />
+      </Behind>
       <Focus
         tasks={isToday ? tasks : null}
         now={now}
@@ -229,6 +236,7 @@ export const DayScreen = memo(function DayScreen({ store, theme }: Props) {
         onExtend={(task, duration) => edit(task.id, { duration })}
         onDone={(task) => toggleDone(task.id, false)}
         onSteps={(task, steps) => edit(task.id, { steps })}
+        onOpen={setFocused}
       />
       <TaskSheet
         draft={draft}

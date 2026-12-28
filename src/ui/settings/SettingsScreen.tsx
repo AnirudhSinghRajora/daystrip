@@ -44,7 +44,13 @@ export function SettingsScreen(props: Props) {
   const shared = { theme, bottomInset, onClose: onClosePanel };
   return (
     <>
-      <Page open={place !== null} title={strings.settings.title} theme={mainTheme} onBack={onBack}>
+      <Page
+        open={place !== null}
+        covered={place !== 'main' || panel !== null}
+        title={strings.settings.title}
+        theme={mainTheme}
+        onBack={onBack}
+      >
         <MainPage
           theme={mainTheme}
           reminders={reminders.status}

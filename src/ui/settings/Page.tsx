@@ -17,6 +17,8 @@ const LEAVE = { duration: 220, easing: Easing.in(Easing.quad) };
 
 interface Props {
   open: boolean;
+  /** Whether another page or a panel lies over it. */
+  covered?: boolean;
   title: string;
   theme: Theme;
   onBack: () => void;
@@ -24,7 +26,7 @@ interface Props {
 }
 
 /** A full screen that slides in over the one before it. */
-export function Page({ open, title, theme, onBack, children }: Props) {
+export function Page({ open, covered = false, title, theme, onBack, children }: Props) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const shown = useSharedValue(0);
@@ -49,8 +51,8 @@ export function Page({ open, title, theme, onBack, children }: Props) {
   return (
     <Animated.View
       pointerEvents={open ? 'auto' : 'none'}
-      accessibilityViewIsModal={open}
-      importantForAccessibility={open ? 'yes' : 'no-hide-descendants'}
+      accessibilityViewIsModal={open && !covered}
+      importantForAccessibility={open && !covered ? 'yes' : 'no-hide-descendants'}
       style={[
         StyleSheet.absoluteFill,
         { backgroundColor: theme.background, paddingTop: insets.top },

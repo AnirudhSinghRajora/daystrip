@@ -15,7 +15,7 @@ See your day as a timeline of coloured blocks, not another to-do list.
 
 [How to install](#install) · [First steps](#first-steps) · [Roadmap](docs/ROADMAP.md) · [Questions](#questions) · [Contribute](#contribute)
 
-<img src="docs/images/day.png" width="24%" alt="A day in the dark theme: coloured blocks on a timeline, with a line at the current time"> <img src="docs/images/repeat.png" width="24%" alt="Adding a yoga task that repeats every Monday"> <img src="docs/images/focus.png" width="24%" alt="The focus view: Cook dinner, 30 minutes left, with its steps"> <img src="docs/images/day-light.png" width="24%" alt="The same day in the light theme">
+<img src="docs/images/day.png" width="24%" alt="A day in the dark theme: coloured blocks on a timeline, with a line at the current time"> <img src="docs/images/repeat.png" width="24%" alt="Adding a yoga task that repeats every Monday"> <img src="docs/images/focus.png" width="24%" alt="The focus view: Cook dinner, 31 minutes left, with its steps"> <img src="docs/images/day-light.png" width="24%" alt="The same day in the light theme">
 
 </div>
 
@@ -50,6 +50,12 @@ If you like visual planners such as Tiimo or Structured but want one that's free
 | 💾 **Backup**          | Everything in one file, in a [documented format](docs/BACKUP_FORMAT.md).                                                                          |
 | 🎨 **Themes**          | Eight of them, each light or dark, and the widgets follow. Settings change the timeline, sounds, vibration and more.                              |
 | ♿ **For everyone**    | Large text, screen readers and reduced motion. Everything you can drag also has buttons.                                                          |
+
+### Eight themes
+
+Daystrip, High contrast, Catppuccin, Rosé Pine, Everforest, Nord, Gruvbox and Dracula. Each has a light and a dark half, and every one is tested so its text stays easy to read.
+
+<img src="docs/images/themes.png" alt="The same day in four themes: Catppuccin dark, Rosé Pine light, Nord dark and Gruvbox light" width="100%">
 
 ### Ten home screen widgets
 

@@ -17,6 +17,7 @@ Two steps of the [roadmap](docs/ROADMAP.md) at once: your calendar (0.2) and set
 - **Widgets know your calendar too.** An event no longer counts as free time, even if you added it while Daystrip was closed. The slim strip, the worm's ruler and the clock show events as outlines.
 - **Reminder help for every phone.** One short tip that fits any brand, with one button to the right settings. It's in Settings, then Reminders. The bell at the top now only shows when reminders are off.
 - **New permission:** reading your calendar. Daystrip asks only when you turn this on. It never changes your calendar, and still can't go online.
+- **Screen readers** no longer read the day hidden behind an open panel.
 - Backup has moved into Settings.
 - In light mode, the "5 more minutes" button in the focus view now looks like a button.
 - The line for the current time is a little darker in light mode, so its label is easier to read.

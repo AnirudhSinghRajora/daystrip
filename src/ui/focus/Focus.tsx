@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { currentTask } from '../../domain/focus';
 import type { Task } from '../../domain/task';
@@ -23,16 +23,21 @@ interface Props {
   onExtend: (task: Task, duration: number) => void;
   onDone: (task: Task) => void;
   onSteps: (task: Task, steps: Task['steps']) => void;
+  /** Whether the countdown covers the day. */
+  onOpen: (open: boolean) => void;
 }
 
 /** A small bar for the current task, which opens into a full-screen countdown. */
-export function Focus({ tasks, now, visible, barBottom, onExtend, onDone, ...rest }: Props) {
+export function Focus(props: Props) {
+  const { tasks, now, visible, barBottom, onExtend, onDone, onOpen, ...rest } = props;
   const [screen, setScreen] = useState<{ width: number; height: number } | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const onClosed = useCallback(() => setOpenId(null), []);
 
   // Stays with the task that was opened, even once its time is up or another begins.
   const open = tasks?.find((task) => task.id === openId);
+  const isOpen = !!open;
+  useEffect(() => onOpen(isOpen), [isOpen, onOpen]);
   const current = tasks && currentTask(tasks, now);
   const box = screen && barBox(screen, barBottom);
   return (
