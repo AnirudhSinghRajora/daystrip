@@ -14,8 +14,8 @@ const SETTLE_MS = 400;
 
 const isAllowed = () => nativeCalendar?.allowed() ?? false;
 
-/** The phone's calendar on the day shown. Only ever read. */
-export function useCalendar(date: LocalDate) {
+/** The phone's calendar on the day shown. Only ever read. `onChange` runs when it changes. */
+export function useCalendar(date: LocalDate, onChange: () => void) {
   const [allowed, setAllowed] = useState(isAllowed);
   const [refused, setRefused] = useState(false);
   const [calendars, setCalendars] = useState<readonly PhoneCalendar[]>([]);
@@ -70,18 +70,22 @@ export function useCalendar(date: LocalDate) {
     let timer: ReturnType<typeof setTimeout>;
     const subscription = nativeCalendar.addListener('onChange', () => {
       clearTimeout(timer);
-      timer = setTimeout(read, SETTLE_MS);
+      timer = setTimeout(() => {
+        read();
+        onChange();
+      }, SETTLE_MS);
     });
     return () => {
       clearTimeout(timer);
       subscription.remove();
     };
-  }, [allowed, read]);
+  }, [allowed, read, onChange]);
 
   const ask = useCallback(async () => {
     setRefused(!(await askToRead()));
     read();
-  }, [read]);
+    onChange();
+  }, [read, onChange]);
 
   const show = useCallback(
     (id: string, shown: boolean) => {
@@ -90,8 +94,9 @@ export function useCalendar(date: LocalDate) {
         current.map((item) => (item.id === id ? { ...item, shown } : item)),
       );
       read();
+      onChange();
     },
-    [read],
+    [read, onChange],
   );
 
   const day = useMemo(() => calendarDay(entries, date), [entries, date]);

@@ -1,5 +1,6 @@
 package daystrip.widget
 
+import daystrip.calendar.Busy
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -18,8 +19,11 @@ data class Gap(val start: Int, val end: Int?) {
   val minutes get() = (end ?: DAY) - start
 }
 
-/** The day at one moment, which is all a widget needs to draw itself. */
-class Moment(plan: Plan, val date: LocalDate, val now: Int) {
+/**
+ * The day at one moment, which is all a widget needs to draw itself. `busy` is time taken by the
+ * phone's calendar. It is never something to do or finish, only time that isn't free.
+ */
+class Moment(plan: Plan, val date: LocalDate, val now: Int, val busy: List<Busy> = emptyList()) {
   val today = plan.days[date].orEmpty().sortedWith(ORDER)
   val inbox = plan.inbox
 
@@ -37,9 +41,10 @@ class Moment(plan: Plan, val date: LocalDate, val now: Int) {
   /** The next free time, which may have begun. Null if the rest of the day is full. */
   val gap: Gap? = run {
     var start = now
-    for (item in today.filter { !it.done && it.end > now }) {
-      if (item.start - start >= SHORTEST_GAP) return@run Gap(start, item.start)
-      start = maxOf(start, item.end)
+    val taken = today.filter { !it.done }.map { Busy(it.start, it.end) } + busy
+    for (time in taken.filter { it.end > now }.sortedBy { it.start }) {
+      if (time.start - start >= SHORTEST_GAP) return@run Gap(start, time.start)
+      start = maxOf(start, time.end)
     }
     Gap(start, null).takeIf { it.minutes >= SHORTEST_GAP }
   }
@@ -62,11 +67,11 @@ class Moment(plan: Plan, val date: LocalDate, val now: Int) {
 }
 
 /** Null if the plan has run out, or the clock was set back to before it. */
-fun Plan.at(now: Instant, zone: ZoneId): Moment? {
+fun Plan.at(now: Instant, zone: ZoneId, busyOn: (LocalDate) -> List<Busy> = { emptyList() }): Moment? {
   val clock = now.atZone(zone)
   val date = clock.toLocalDate()
   if (date > through || date < (days.keys.minOrNull() ?: date)) return null
-  return Moment(this, date, clock.hour * 60 + clock.minute)
+  return Moment(this, date, clock.hour * 60 + clock.minute, busyOn(date))
 }
 
 /**
@@ -75,6 +80,7 @@ fun Plan.at(now: Instant, zone: ZoneId): Moment? {
  */
 fun nextChange(moment: Moment?, now: Instant): Instant? {
   if (moment == null) return null
-  val minutes = if (moment.current != null || moment.ahead.isNotEmpty()) 1 else 10 - moment.now % 10
+  val counting = moment.current != null || moment.ahead.isNotEmpty() || moment.busy.any { it.end > moment.now }
+  val minutes = if (counting) 1 else 10 - moment.now % 10
   return now.truncatedTo(ChronoUnit.MINUTES).plus(minutes.toLong(), ChronoUnit.MINUTES)
 }

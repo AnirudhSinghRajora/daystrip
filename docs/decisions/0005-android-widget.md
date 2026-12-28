@@ -7,7 +7,7 @@ Date: 27 December 2026. Status: accepted for Android. The iOS widgets are not bu
 **How it works**
 
 - After every change, `widgetPlan.ts` hands over the tasks of the next two weeks, the inbox and the words to use.
-- `Moment.kt` picks what is on, what comes next and what is free. A `…Face.kt` file draws each widget from that, and `Kind.kt` lists them.
+- `Moment.kt` picks what is on, what comes next and what is free. Time taken by the phone's calendar isn't free (see [decision 6](0006-phone-calendar.md)). A `…Face.kt` file draws each widget from that, and `Kind.kt` lists them.
 - **Pictures, not views.** Android lets a widget use only a few kinds of view and none of an app's fonts. So each widget is drawn at its exact size with our own font, and rearranges itself when it is resized.
 - **Three layers.** The surface and the ink are drawn without colour, and Android colours them for the light or dark theme. A theme change needs no redraw. The third layer has the task colours.
 - **Buttons work with the app closed.** Invisible buttons lie over the drawn ones. A tap is added to a list, the widgets and reminders follow at once, and the app saves the list when it next runs. Each entry says what should be true, such as "done", so saving one twice does no harm.

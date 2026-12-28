@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Build
 import android.text.format.DateFormat
 import android.util.Log
+import daystrip.calendar.Calendars
 import java.time.Instant
 import java.time.ZoneId
 
@@ -18,7 +19,11 @@ class Refresh(private val context: Context) {
   private val store = WidgetStore(context)
   private val now = Instant.now()
   private val plan = store.plan
-  private val moment = plan?.at(now, ZoneId.systemDefault())
+  // Read each time, because calendars change while the app is closed. Not at all with no widget placed.
+  private val moment by lazy {
+    val zone = ZoneId.systemDefault()
+    plan?.at(now, zone) { date -> Calendars(context).busy(date, zone) }
+  }
   private val recent = store.recent?.takeIf { it.until > now.toEpochMilli() }
 
   fun all() {

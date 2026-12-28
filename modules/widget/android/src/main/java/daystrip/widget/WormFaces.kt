@@ -27,6 +27,10 @@ fun Scene.dayWithWorm() {
   fun at(minutes: Int) = now + (minutes - moment.now) * scale
   val (first, last) = moment.now - (now / scale).toInt() - 1 to moment.now + ((w - now) / scale).toInt() + 1
 
+  for (event in moment.busy.filter { it.end > first && it.start < last }) {
+    val (a, b) = at(event.start) + 1 to at(event.end) - 1
+    pen.outline(pen.color, a, ground, maxOf(b, a + 4) - a, floor + 20, 8f, 2f, if (event.end <= moment.now) EVENT_EDGE.at(.5f) else EVENT_EDGE)
+  }
   for (task in moment.today.filter { it.end > first && it.start < last }) {
     val (a, b) = at(task.start) + 1 to at(task.end) - 1
     val over = task.done || task.end <= moment.now

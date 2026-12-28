@@ -15,6 +15,9 @@ import android.text.TextUtils
 
 const val BLOCK_INK = 0xFF10201A.toInt()
 
+/** For calendar events, which are drawn hollow. Clear on both light and dark cards. */
+const val EVENT_EDGE = 0xFF84958C.toInt()
+
 /** How much smaller text may get to fit, before it is cut short. */
 private const val SMALLER = 0.72f
 
@@ -66,6 +69,14 @@ class Pen(private val context: Context, val width: Float, val height: Float, pri
     if (w <= 0 || h <= 0) return
     val corner = minOf(r, w / 2, h / 2)
     on.drawRoundRect(x, y, x + w, y + h, corner, corner, fill(color))
+  }
+
+  /** Only the edge of a box, inside its bounds. */
+  fun outline(on: Canvas, x: Float, y: Float, w: Float, h: Float, r: Float, thick: Float, color: Int) {
+    if (w <= thick || h <= thick) return box(on, x, y, w, h, r, color)
+    val half = thick / 2
+    val corner = minOf(r, w / 2, h / 2)
+    on.drawRoundRect(x + half, y + half, x + w - half, y + h - half, corner, corner, stroke(color, thick))
   }
 
   fun dot(on: Canvas, x: Float, y: Float, r: Float, color: Int) = on.drawCircle(x, y, r, fill(color))

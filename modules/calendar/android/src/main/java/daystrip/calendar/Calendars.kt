@@ -9,7 +9,19 @@ import android.net.Uri
 import android.provider.CalendarContract
 import android.provider.CalendarContract.Attendees
 import android.provider.CalendarContract.Instances
+import android.util.Log
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Locale
+
+/** One time something happens, in milliseconds. */
+data class Event(val id: String, val begin: Long, val end: Long, val title: String, val allDay: Boolean, val color: String) {
+  /** As the app reads it. */
+  fun toMap() = mapOf(
+    "event" to id, "begin" to begin.toDouble(), "end" to end.toDouble(), "title" to title, "allDay" to allDay, "color" to color,
+  )
+}
 
 /** Reads the phone's calendars. Everything here needs the permission, so check `allowed` first. */
 class Calendars(private val context: Context) {
@@ -42,8 +54,22 @@ class Calendars(private val context: Context) {
     }
   }
 
+  /**
+   * The time taken on a day, for the widgets. Nothing without permission, or if the calendar can't
+   * be read just now: a widget must be drawn either way.
+   */
+  fun busy(date: LocalDate, zone: ZoneId): List<Busy> = try {
+    val (from, to) = listOf(date, date.plusDays(1)).map { it.atStartOfDay(zone).toInstant().toEpochMilli() }
+    if (!allowed) emptyList()
+    else events(from, to).filter { !it.allDay }
+      .mapNotNull { busyOn(date, Instant.ofEpochMilli(it.begin), Instant.ofEpochMilli(it.end), zone) }
+  } catch (error: RuntimeException) {
+    Log.w("Daystrip", "The calendar couldn't be read", error)
+    emptyList()
+  }
+
   /** What happens between two moments. A repeating event comes back once for each time. */
-  fun events(from: Long, to: Long): List<Map<String, Any>> {
+  fun events(from: Long, to: Long): List<Event> {
     val shown = list().filter { it["shown"] == true }.map { it["id"] }.toSet()
     val uri = Instances.CONTENT_URI.buildUpon()
       .let { ContentUris.appendId(it, from) }
@@ -57,14 +83,7 @@ class Calendars(private val context: Context) {
       val called = row.getInt(7) != Instances.STATUS_CANCELED
       val going = row.getInt(8) != Attendees.ATTENDEE_STATUS_DECLINED
       if (!called || !going || row.getString(6) !in shown) return@read null
-      mapOf(
-        "event" to row.getString(0),
-        "begin" to row.getLong(1).toDouble(),
-        "end" to row.getLong(2).toDouble(),
-        "title" to (row.getString(3) ?: ""),
-        "allDay" to (row.getInt(4) == 1),
-        "color" to hex(row.getInt(5)),
-      )
+      Event(row.getString(0), row.getLong(1), row.getLong(2), row.getString(3) ?: "", row.getInt(4) == 1, hex(row.getInt(5)))
     }
   }
 

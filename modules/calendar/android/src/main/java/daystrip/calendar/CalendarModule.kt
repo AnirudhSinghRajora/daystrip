@@ -29,7 +29,7 @@ class CalendarModule : Module() {
     AsyncFunction("calendars") { Calendars(context).run { if (allowed) list() else emptyList() } }
 
     AsyncFunction("events") { from: Double, to: Double ->
-      Calendars(context).run { if (allowed) events(from.toLong(), to.toLong()) else emptyList() }
+      Calendars(context).run { if (allowed) events(from.toLong(), to.toLong()).map(Event::toMap) else emptyList() }
     }
 
     Function("show") { id: String, shown: Boolean -> Calendars(context).show(id, shown) }

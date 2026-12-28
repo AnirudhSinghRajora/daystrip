@@ -1,5 +1,6 @@
 package daystrip.widget
 
+import daystrip.calendar.Busy
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -59,6 +60,18 @@ class MomentTest {
     assertNull(plan.copy(days = mapOf(day to listOf(late))).on(1210).gap)
   }
 
+  @Test fun `calendar events aren't free, but aren't tasks either`() {
+    val moment = Moment(plan, day, 692, listOf(Busy(900, 960), Busy(720, 760)))
+    assertEquals(Gap(692, 720), moment.gap)
+    assertEquals(listOf(plants), moment.fitting)
+    assertNull(moment.current)
+    assertEquals(listOf(lunch), moment.ahead)
+    assertEquals(Gap(795, 900), Moment(plan, day, 725, moment.busy).gap)
+  }
+
+  @Test fun `an event around a task leaves no gap inside it`() =
+    assertEquals(Gap(900, null), Moment(plan, day, 700, listOf(Busy(690, 900))).gap)
+
   @Test fun `finished tasks leave their time free`() {
     val done = plan.with(listOf(Action("1", Action.Kind.DONE, "report", day)))
     assertNull(done.on(625).current)
@@ -94,6 +107,8 @@ class MomentTest {
     assertEquals(next, nextChange(plan.on(625), now))
     val later = LocalDateTime.parse("2026-12-27T10:30:00").atZone(india).toInstant()
     assertEquals(later, nextChange(plan.copy(days = mapOf(day to emptyList())).on(625), now))
+    val meeting = Moment(plan.copy(days = mapOf(day to emptyList())), day, 625, listOf(Busy(700, 730)))
+    assertEquals(next, nextChange(meeting, now))
     assertNull(nextChange(null, now))
   }
 

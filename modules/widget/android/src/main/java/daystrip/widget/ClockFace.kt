@@ -14,6 +14,11 @@ fun Scene.clockWithWorm() {
   pen.dot(pen.base, cx, cy, r, Scene.FULL_INK)
   val middle = r - thick / 2
   pen.arc(pen.ink, cx, cy, middle, 0f, 360f, thick, 0x1C000000)
+  for (event in moment.busy) {
+    val start = maxOf(event.start, moment.now)
+    val end = minOf(event.end, moment.now + 12 * 60)
+    if (end > start) pen.arc(pen.color, cx, cy, middle, start / 2f + .8f, maxOf((end - start) / 2f - 1.6f, 1.5f), thick * .3f, EVENT_EDGE)
+  }
   for (item in listOfNotNull(moment.current) + moment.ahead) {
     val start = maxOf(item.start, moment.now)
     val end = minOf(item.end, moment.now + 12 * 60)

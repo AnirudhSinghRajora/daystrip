@@ -2,7 +2,7 @@
 
 Date: 28 December 2026. Status: accepted.
 
-**Choice:** `modules/calendar`, about 180 lines of Kotlin that ask Android for the events of the days around the one on screen. Events are shown on the timeline and never saved, changed or sent anywhere.
+**Choice:** `modules/calendar`, about 210 lines of Kotlin that ask Android for the events of the days around the one on screen. Events are shown on the timeline and never saved, changed or sent anywhere.
 
 **Why**
 
@@ -17,9 +17,10 @@ Date: 28 December 2026. Status: accepted.
 - Cancelled events and invitations that were declined are left out.
 - Until someone chooses calendars in Daystrip, it shows the ones that are visible in their calendar app.
 - That choice is kept in the module's own settings, not in the database or a backup, because a calendar's id means nothing on another phone.
+- Widgets ask the module for today's busy time whenever they are drawn, so an event added while Daystrip is closed counts within minutes. If the calendar can't be read, they are drawn without it.
 - A tap opens the event in the calendar app, which is the place to change it.
 
 **Cost**
 
 - iOS needs its own version. Until then the calendar is missing from the menu there.
-- Widgets don't know about events yet, so their free time can include one.
+- The rule for how much of a day an event takes exists in Kotlin too, in `Busy.kt`, because widgets work with the app closed. `BusyTest.kt` and `calendar.test.ts` check the same cases. Change both together.

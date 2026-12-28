@@ -6,6 +6,9 @@ import android.graphics.Paint
 private const val TRACK = 0x6B0C1310
 private const val PASSED = 0x8C0C1310.toInt()
 
+/** Events from the calendar are hollow. Light, because the strip is dark in both themes. */
+private const val EVENT = 0xCCDCE6E1.toInt()
+
 /** The shortest stretch of day to show, so that two tasks don't fill it. */
 private const val LEAST = 8 * 60
 
@@ -13,8 +16,8 @@ private const val LEAST = 8 * 60
 fun Scene.edge() {
   val lying = w > h
   val day = moment.today
-  var from = minOf(moment.now, day.minOfOrNull { it.start } ?: moment.now)
-  var to = maxOf(moment.now, day.maxOfOrNull { it.end } ?: moment.now)
+  var from = minOf(moment.now, (day.map { it.start } + moment.busy.map { it.start }).minOrNull() ?: moment.now)
+  var to = maxOf(moment.now, (day.map { it.end } + moment.busy.map { it.end }).maxOrNull() ?: moment.now)
   if (to - from < LEAST) {
     from = (from - (LEAST - (to - from)) / 2).coerceIn(0, DAY - LEAST)
     to = maxOf(to, from + LEAST)
@@ -42,6 +45,12 @@ fun Scene.edge() {
 
   strip(start, start + length, thick / 2, TRACK)
   pen.within(if (lying) start else near, if (lying) near else 0f, if (lying) length else thick, if (lying) thick else length, thick / 2) {
+    for (event in moment.busy) {
+      val (a, b) = at(event.start) + 1 to maxOf(at(event.end) - 1, at(event.start) + 4)
+      val color = if (event.end <= moment.now) EVENT.at(.5f) else EVENT
+      if (lying) pen.outline(pen.color, a, near + 1, b - a, thick - 2, 5f, 2f, color)
+      else pen.outline(pen.color, near + 1, a, thick - 2, b - a, 5f, 2f, color)
+    }
     for (task in day) {
       val over = task.done || task.end <= moment.now
       val (a, b) = at(task.start) + 1 to at(task.end) - 1

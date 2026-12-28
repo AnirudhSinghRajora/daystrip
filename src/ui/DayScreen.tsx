@@ -89,7 +89,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
     onRemind: reminders.ask,
   });
   const { draft, editing, tasks, startNew, openTask, close: closeSheet } = editor;
-  const calendar = useCalendar(date);
+  const calendar = useCalendar(date, syncWidget);
   const { timed: events, allDay } = calendar.day;
   const freeStart = (duration?: number) =>
     nextFreeStart([...tasks, ...events], isToday ? now : MORNING, duration);
