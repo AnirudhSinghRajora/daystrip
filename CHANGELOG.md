@@ -6,6 +6,7 @@ What changed in each version, newest first. Versions follow [Semantic Versioning
 
 - **Your calendar on the timeline.** Events from your phone's calendar sit beside your tasks, so you can plan around them. New tasks look for a time that is free in both. Tap an event to open it in your calendar app. Turn it on under ⋯, then Calendar, and choose which calendars to show.
 - **Widgets know your calendar too.** An event no longer counts as free time, even if you added it while Daystrip was closed. The slim strip, the worm's ruler and the clock show events as outlines.
+- **Reminder help for every phone.** The bell now shows one short tip that fits any brand, with one button to the right settings.
 - **New permission:** reading your calendar. Daystrip asks only when you turn this on. It never changes your calendar, and still can't go online.
 - The ⋯ button now opens a menu with Calendar and Backup.
 

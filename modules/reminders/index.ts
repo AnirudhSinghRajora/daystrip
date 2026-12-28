@@ -25,7 +25,6 @@ interface Native {
   sendTest(title: string, body: string, seconds: number, channelName: string): void;
   openNotificationSettings(): void;
   openAppSettings(): void;
-  openAutostartSettings(): void;
 }
 
 /** Null where reminders don't exist yet: on iOS, and in builds made before this module. */

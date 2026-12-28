@@ -94,7 +94,7 @@ Each release lists the file's SHA-256 checksum. Every official version is also s
 5. **Tap the bell** at the top and send yourself a test reminder with the phone locked.
 
 > [!IMPORTANT]
-> **Reminders late or missing?** Some phones, especially from Xiaomi, stop apps in the background to save battery. Tap the bell in Daystrip: it shows what your phone needs and takes you there. On Xiaomi, turn on **Autostart** and set the battery saver to **No restrictions**.
+> **Reminders late or missing?** Many phones pause apps in the background to save battery. Tap the bell in Daystrip, then **Open app settings**. Let Daystrip run without battery limits (often called **Unrestricted** or **No restrictions**), and turn on **auto-start** if your phone has it.
 
 ## Questions
 

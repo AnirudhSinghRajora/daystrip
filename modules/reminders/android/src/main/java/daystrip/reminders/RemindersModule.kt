@@ -1,7 +1,6 @@
 package daystrip.reminders
 
 import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -44,18 +43,6 @@ class RemindersModule : Module() {
     }
 
     Function("openAppSettings") { open(appDetails()) }
-
-    // Xiaomi's own list of apps that may start by themselves. Other phones don't have it.
-    Function("openAutostartSettings") {
-      open(
-        Intent().setComponent(
-          ComponentName(
-            "com.miui.securitycenter",
-            "com.miui.permcenter.autostart.AutoStartManagementActivity",
-          ),
-        ),
-      )
-    }
   }
 
   private fun appDetails() =

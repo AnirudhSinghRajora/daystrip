@@ -146,12 +146,8 @@ export const en = {
     },
     allow: 'Turn on reminders',
     late: 'Your phone isn’t letting Daystrip set exact alarms, so reminders may come late.',
-    xiaomi:
-      'On Xiaomi phones, turn on Autostart for Daystrip. Without it, a restart can stop reminders until you open the app again. Also set its battery saver to “No restrictions”.',
-    strict:
-      'This phone may stop apps in the background, which can make reminders late or lose them. Set battery use for Daystrip to “Unrestricted”.',
-    autostart: 'Open Autostart',
-    battery: 'Open app settings',
+    background:
+      'Many phones pause apps to save battery, which can hold reminders back. For the most reliable ones, let Daystrip run in the background without battery limits, and turn on auto-start if your phone has it.',
     openSettings: 'Open app settings',
     sendTest: 'Send a test reminder',
     testSent: (seconds: number) => `Coming in ${seconds} seconds. Lock your phone.`,
