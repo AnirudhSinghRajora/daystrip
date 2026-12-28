@@ -1,0 +1,43 @@
+name: Something is wrong
+description: A bug, a crash, or a reminder that didn't arrive
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for taking the time. Please leave out anything private from screenshots.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen again?
+      placeholder: |
+        1. Open the inbox
+        2. Hold a task and drag it to 9:00
+        3. …
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: Redmi Note 13, Android 15
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Daystrip version
+      description: In your phone's settings, under Apps, then Daystrip.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: checkboxes
+    id: reminders
+    attributes:
+      label: If a reminder was late or missing
+      options:
+        - label: The test reminder, behind the bell in the app, arrived
+        - label: I followed the battery advice shown there

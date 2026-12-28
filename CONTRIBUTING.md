@@ -10,6 +10,8 @@ These rules apply to everyone, including the maintainer and any AI tools they us
 4. **Run `npm run check`.** It must pass before merging.
 5. **Get it reviewed.** Include a screenshot or short clip for anything visible.
 
+New here? Issues marked [good first issue](https://github.com/AnirudhSinghRajora/daystrip/labels/good%20first%20issue) are a gentle start, and [Discussions](https://github.com/AnirudhSinghRajora/daystrip/discussions) is the place for questions. Please read the [code of conduct](CODE_OF_CONDUCT.md).
+
 `main` always builds. Prototype branches exist to answer a question and are never merged. If the answer is yes, the idea is rebuilt in small changes that follow these rules.
 
 ## Code
@@ -43,6 +45,7 @@ Every screen must:
 - [ ] It was tried on a phone, and the description says which one
 - [ ] It meets the interface rules above
 - [ ] Docs are updated if behaviour, setup or the data format changed
+- [ ] Anything people will notice is in `CHANGELOG.md`, under “Not released yet”
 
 ## Decisions
 
@@ -51,3 +54,12 @@ Write big or hard-to-reverse choices in [`docs/decisions`](docs/decisions/): the
 ## AI tools
 
 They're welcome, and the bar is the same. Whoever opens the change must understand it, have tested it and be able to explain it in review.
+
+## Licence of your work
+
+You keep the rights to what you write. By contributing, you:
+
+- confirm that it's yours to give, and license it under [GPL-3.0](LICENSE) like the rest of Daystrip
+- also allow the maintainer to publish Daystrip, with your work in it, through app stores whose own terms don't fit the GPL, such as Apple's
+
+The second point is there so an iPhone version stays possible. The source stays under GPL-3.0 either way.
