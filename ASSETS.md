@@ -4,8 +4,8 @@
 | ------------------- | ----------------------------- | ----------------------------------------- | ------------------------- |
 | Bricolage Grotesque | All text                      | `@expo-google-fonts/bricolage-grotesque`  | SIL Open Font License 1.1 |
 | Lucide icons        | Task, button and widget icons | `lucide-react-native`                     | ISC                       |
-| Logo and wordmark   | App icon, store, README       | Our own, made by `scripts/make-logo.py`   | Same as Daystrip          |
-| Completion sound    | Completing a task             | Our own, made by `scripts/make-sounds.py` | Same as Daystrip          |
+| Logo and wordmark   | App icon, store, README       | Our own, made by `scripts/make-logo.py`   | GPL-3.0, like Daystrip    |
+| Completion sound    | Completing a task             | Our own, made by `scripts/make-sounds.py` | GPL-3.0, like Daystrip    |
 
 The widgets' copies of the Lucide icons are made by `scripts/make-widget-icons.mjs`. The preview pictures in `modules/widget` are the widgets' own drawings.
 
