@@ -4,9 +4,9 @@ Each version has a goal, and is released when the goal is met rather than on a d
 
 | Version | Goal                                                                                                                                                     |
 | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **0.1** | The whole day in one place: timeline, repeating tasks, inbox, reminders, focus view, widgets and backup. **This is out.**                                |
-| **0.2** | Your calendar on the timeline. Events from the phone's calendar, read-only, so you can plan around them.                                                 |
-| **0.3** | Make it yours. A settings page for the theme, the ruler, sounds, the focus view and which calendars to show.                                             |
+| **0.1** | The whole day in one place: timeline, repeating tasks, inbox, reminders, focus view, widgets and backup.                                                 |
+| **0.2** | Your calendar on the timeline. Events from the phone's calendar, read-only, so you can plan around them. Released as part of 0.3.                        |
+| **0.3** | Make it yours. A settings page for the theme, the ruler, sounds, the focus view and which calendars to show. **This is out.**                            |
 | **0.4** | Easier to get. Daystrip on F-Droid and in more languages, with fixes from people using it every day.                                                     |
 | **0.5** | In your browser. The same planner on a computer, with your tasks kept in that browser and a layout that uses the wider screen.                           |
 | **0.6** | Sync, if you want it. Keep your devices together through a Supabase project of your own. Off until you set it up, and everything still works without it. |

@@ -2,7 +2,9 @@
 
 What changed in each version, newest first. Versions follow [Semantic Versioning](https://semver.org): before 1.0, the middle number goes up for new features and the last one for fixes.
 
-## Not released yet
+## 0.3.0 (28 December 2026)
+
+Two steps of the [roadmap](docs/ROADMAP.md) at once: your calendar (0.2) and settings (0.3).
 
 - **Settings.** Everything you can change is behind the new button at the top, with a small day that shows each choice as you make it.
 - **Eight themes:** Daystrip, High contrast, Catppuccin, Rosé Pine, Everforest, Nord, Gruvbox and Dracula. Each is light or dark, like your phone or as you choose, with a pure black background if you want one. The widgets follow.

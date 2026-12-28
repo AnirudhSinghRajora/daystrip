@@ -31,7 +31,7 @@ body:
     attributes:
       label: Daystrip version
       description: In your phone's settings, under Apps, then Daystrip.
-      placeholder: 0.1.0
+      placeholder: 0.3.0
     validations:
       required: true
   - type: checkboxes
@@ -39,5 +39,5 @@ body:
     attributes:
       label: If a reminder was late or missing
       options:
-        - label: The test reminder, behind the bell in the app, arrived
+        - label: The test reminder, in Settings under Reminders, arrived
         - label: I followed the battery advice shown there

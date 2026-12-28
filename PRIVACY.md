@@ -11,12 +11,12 @@ Daystrip collects nothing. There is no account, no server, no analytics and no a
 
 ## Permissions
 
-| Permission          | Why                                                                                                                |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Notifications       | To show reminders. The app asks, and works if you say no.                                                          |
-| Calendar, read only | From version 0.2, to show your events beside your tasks. It asks only when you turn this on, and works without it. |
-| Exact alarms        | So reminders arrive on the minute                                                                                  |
-| Run at startup      | To set reminders again after your phone restarts                                                                   |
-| Vibration           | Small taps you can feel when you drag or finish a task                                                             |
+| Permission          | Why                                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------------------ |
+| Notifications       | To show reminders. The app asks, and works if you say no.                                        |
+| Calendar, read only | To show your events beside your tasks. It asks only when you turn this on, and works without it. |
+| Exact alarms        | So reminders arrive on the minute                                                                |
+| Run at startup      | To set reminders again after your phone restarts                                                 |
+| Vibration           | Small taps you can feel when you drag or finish a task                                           |
 
 If this ever changes, the change will be in the [changelog](CHANGELOG.md) before it reaches your phone.

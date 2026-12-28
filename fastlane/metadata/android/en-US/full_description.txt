@@ -5,6 +5,7 @@ Daystrip shows your day as a timeline of coloured blocks. A block is as tall as 
 • Repeating tasks: daily, chosen weekdays, or every few days
 • An inbox for things that don't have a time yet
 • Notes and steps, icons and colours
+• Events from your phone's calendar beside your tasks, if you want them
 
 <b>Follow through</b>
 • Reminders at the start, and up to 30 minutes before
@@ -15,4 +16,5 @@ Daystrip shows your day as a timeline of coloured blocks. A block is as tall as 
 • Works completely offline. The app can't even connect to the internet.
 • No account, ads, tracking or subscription
 • Backup to one file, in a documented format
-• Light and dark themes, large text and screen reader support
+• Eight themes, each light or dark, and settings for how the day looks, sounds and feels
+• Large text and screen reader support

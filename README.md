@@ -42,12 +42,14 @@ If you like visual planners such as Tiimo or Structured but want one that's free
 | 🗓️ **Timeline**        | Tap an empty time to add a task. Hold and drag to move it, or pull its edge to change how long it takes. Tasks at the same time sit side by side. |
 | 🔁 **Repeating tasks** | Every day, on the weekdays you choose, or every few days. Change or skip one day without touching the rest.                                       |
 | 📥 **Inbox**           | For things without a time yet. Drag them onto your day when you're ready.                                                                         |
+| 📅 **Your calendar**   | Events from your phone's calendar sit beside your tasks, if you turn it on. Daystrip only reads them.                                             |
 | 🔔 **Reminders**       | At the start, and up to 30 minutes before. They're set again after a restart, and stay at the right local time when you travel.                   |
 | 🎯 **Focus view**      | The current task, its steps and the time left. Add five minutes when you need them.                                                               |
 | 📝 **Notes and steps** | Break a task into small parts and tick them off.                                                                                                  |
 | 📱 **Widgets**         | Ten of them, and they work without opening the app. See below.                                                                                    |
 | 💾 **Backup**          | Everything in one file, in a [documented format](docs/BACKUP_FORMAT.md).                                                                          |
-| ♿ **For everyone**    | Light and dark themes, large text, screen readers and reduced motion. Everything you can drag also has buttons.                                   |
+| 🎨 **Themes**          | Eight of them, each light or dark, and the widgets follow. Settings change the timeline, sounds, vibration and more.                              |
+| ♿ **For everyone**    | Large text, screen readers and reduced motion. Everything you can drag also has buttons.                                                          |
 
 ### Ten home screen widgets
 
@@ -91,10 +93,10 @@ Each release lists the file's SHA-256 checksum. Every official version is also s
 2. **Choose how long it takes,** then tap **Add to day**.
 3. **Hold a block and drag it** if plans change. Tap a block for exact times and small steps of five minutes.
 4. **Tap the circle** when you're done.
-5. **Tap the bell** at the top and send yourself a test reminder with the phone locked.
+5. **Open Settings** at the top, then **Reminders**, and send yourself a test reminder with the phone locked.
 
 > [!IMPORTANT]
-> **Reminders late or missing?** Many phones pause apps in the background to save battery. Tap the bell in Daystrip, then **Open app settings**. Let Daystrip run without battery limits (often called **Unrestricted** or **No restrictions**), and turn on **auto-start** if your phone has it.
+> **Reminders late or missing?** Many phones pause apps in the background to save battery. In Daystrip, open **Settings**, then **Reminders**, then **Open app settings**. Let Daystrip run without battery limits (often called **Unrestricted** or **No restrictions**), and turn on **auto-start** if your phone has it.
 
 ## Questions
 
@@ -113,19 +115,19 @@ Not yet. The app is built so it can run on iPhone, but reminders and widgets nee
 <details>
 <summary><b>Where are my tasks stored, and how do I move them to a new phone?</b></summary>
 <br>
-On your phone, and nowhere else. To move them, tap <b>⋯</b>, then <b>Save a backup</b> (from the next version: <b>Settings</b>, then <b>Backup</b>), copy the file to the new phone and choose <b>Restore a backup</b> there. Uninstalling the app deletes your tasks, so save a backup first.
+On your phone, and nowhere else. To move them, open <b>Settings</b>, then <b>Backup</b>, and tap <b>Save a backup</b>. Copy the file to the new phone and choose <b>Restore a backup</b> there. Your settings aren't in the file, so choose those again. Uninstalling the app deletes your tasks, so save a backup first.
 </details>
 
 <details>
 <summary><b>Does it sync between devices or with my calendar?</b></summary>
 <br>
-It doesn't sync. From version 0.2, which is on its way, it can show your phone's calendar on the timeline, so you can plan around your events. It only reads them.
+It doesn't sync between devices yet. That is <a href="docs/ROADMAP.md">planned</a>, and will be optional. It can show your phone's calendar on the timeline, so you can plan around your events. It only reads them. Turn it on in <b>Settings</b>, then <b>Calendar</b>.
 </details>
 
 <details>
 <summary><b>Which permissions does it use?</b></summary>
 <br>
-Notifications, exact alarms, starting after a restart, and vibration. From version 0.2, reading your calendar, if you turn that on. Never the internet. <a href="PRIVACY.md">The privacy page</a> explains each one.
+Notifications, exact alarms, starting after a restart, and vibration. Reading your calendar, if you turn that on. Never the internet. <a href="PRIVACY.md">The privacy page</a> explains each one.
 </details>
 
 ## Contribute
@@ -162,6 +164,6 @@ The APK is written to `android/app/build/outputs/apk/release/`. It's signed with
 
 ## Licence
 
-Daystrip is free software under the [GNU General Public License v3.0](LICENSE). Fonts and icons made by others are listed in [ASSETS.md](ASSETS.md).
+Daystrip is free software under the [GNU General Public License v3.0](LICENSE). Fonts, icons and theme colours made by others are listed in [ASSETS.md](ASSETS.md).
 
 Daystrip isn't connected to Tiimo or Structured. Those names belong to their owners.
