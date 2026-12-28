@@ -1,0 +1,18 @@
+Daystrip shows your day as a timeline of coloured blocks. A block is as tall as the task is long, so you can see at a glance what fits and where the free time is.
+
+<b>Plan</b>
+• Tap an empty time to add a task, drag to move it, pull its edge to change how long it takes
+• Repeating tasks: daily, chosen weekdays, or every few days
+• An inbox for things that don't have a time yet
+• Notes and steps, icons and colours
+
+<b>Follow through</b>
+• Reminders at the start, and up to 30 minutes before
+• A focus view that counts down the current task
+• Ten home screen widgets you can use without opening the app
+
+<b>Yours</b>
+• Works completely offline. The app can't even connect to the internet.
+• No account, ads, tracking or subscription
+• Backup to one file, in a documented format
+• Light and dark themes, large text and screen reader support

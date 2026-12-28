@@ -1,6 +1,6 @@
 {
   "name": "daystrip",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "main": "index.ts",
   "engines": {
@@ -12,7 +12,7 @@
     "format": "biome check --write .",
     "typecheck": "tsc",
     "test": "node --test \"src/**/*.test.ts\"",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "npm run lint && npm run typecheck && node scripts/check-version.mjs && npm test"
   },
   "dependencies": {
     "@expo-google-fonts/bricolage-grotesque": "^0.4.2",

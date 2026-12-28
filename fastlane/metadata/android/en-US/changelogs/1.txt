@@ -1,0 +1,1 @@
+The first public version: a visual timeline, repeating tasks, an inbox, reminders, a focus view, ten home screen widgets and backup.

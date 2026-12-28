@@ -1,0 +1,19 @@
+# Roadmap
+
+Each version has a goal, and is released when the goal is met rather than on a date. Fixes don't wait: they go out as 0.1.1, 0.1.2 and so on.
+
+| Version | Goal                                                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **0.1** | The whole day in one place: timeline, repeating tasks, inbox, reminders, focus view, widgets and backup. **This is out.**       |
+| **0.2** | Your calendar on the timeline. Events from the phone's calendar, read-only, so you can plan around them.                        |
+| **0.3** | Make it yours. A settings page for the theme, the ruler, sounds, the focus view and which calendars to show.                    |
+| **0.4** | Easier to get. Daystrip on F-Droid and in more languages, with fixes from people using it every day.                            |
+| **1.0** | Proven. A month of daily use on several makes of phone without a missed reminder or lost task, and a promise that backups last. |
+
+**iPhone.** The app is built with iPhone in mind, but reminders and widgets need their own iPhone versions and we don't have one to test on yet. If you can help, please [say hello](https://github.com/AnirudhSinghRajora/daystrip/discussions).
+
+**After 1.0.** Optional help from AI, such as turning a messy list into a plan. It would be off by default, use your own key or a model on your own computer, and never be needed for anything.
+
+**Not planned.** Accounts, ads, tracking, streaks, or a subscription.
+
+Is something you need missing? [Suggest it](https://github.com/AnirudhSinghRajora/daystrip/issues/new/choose).

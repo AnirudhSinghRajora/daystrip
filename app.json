@@ -2,7 +2,7 @@
   "expo": {
     "name": "Daystrip",
     "slug": "daystrip",
-    "version": "0.0.0",
+    "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "io.github.anirudhsinghrajora.daystrip",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#F6BC3B",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -78,6 +79,7 @@
       "expo-status-bar",
       "./plugins/withStatusBarTheme",
       "./plugins/withDebugInternet",
+      "./plugins/withReleaseBuild",
       "expo-sqlite",
       "expo-localization"
     ]
