@@ -24,6 +24,8 @@ data class Plan(
   val days: Map<LocalDate, List<Item>>,
   /** Tasks with no time yet, newest first. Their start means nothing. */
   val inbox: List<Item>,
+  /** Null in a plan from a version without themes. The colours in `res` are used then. */
+  val look: Look? = null,
 )
 
 /** Something done on a widget that the app hasn't saved yet. Each can safely be repeated. */

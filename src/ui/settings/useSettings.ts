@@ -5,7 +5,8 @@ import type { Settings } from '../../domain/settings';
 let settings: Settings | null = null;
 const listeners = new Set<() => void>();
 
-const listen = (listener: () => void) => {
+/** Runs on every change, without redrawing anything. Returns how to stop. */
+export const onSettings = (listener: () => void) => {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -27,7 +28,7 @@ export function changeSettings(changes: Partial<Settings>) {
 
 /** One setting. Only redraws when that one changes. */
 export const useSetting = <K extends keyof Settings>(key: K): Settings[K] =>
-  useSyncExternalStore(listen, () => getSettings()[key]);
+  useSyncExternalStore(onSettings, () => getSettings()[key]);
 
 /** All of them, for the settings page itself. Everything else needs only `useSetting`. */
-export const useSettings = () => useSyncExternalStore(listen, getSettings);
+export const useSettings = () => useSyncExternalStore(onSettings, getSettings);

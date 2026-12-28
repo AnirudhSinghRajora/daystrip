@@ -113,7 +113,7 @@ Not yet. The app is built so it can run on iPhone, but reminders and widgets nee
 <details>
 <summary><b>Where are my tasks stored, and how do I move them to a new phone?</b></summary>
 <br>
-On your phone, and nowhere else. To move them, tap <b>⋯</b>, then <b>Save a backup</b> (under <b>Backup</b> from version 0.2), copy the file to the new phone and choose <b>Restore a backup</b> there. Uninstalling the app deletes your tasks, so save a backup first.
+On your phone, and nowhere else. To move them, tap <b>⋯</b>, then <b>Save a backup</b> (from the next version: <b>Settings</b>, then <b>Backup</b>), copy the file to the new phone and choose <b>Restore a backup</b> there. Uninstalling the app deletes your tasks, so save a backup first.
 </details>
 
 <details>

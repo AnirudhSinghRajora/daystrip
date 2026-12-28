@@ -4,6 +4,7 @@ import { Appearance, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { setNightMode } from './modules/nightmode';
 import { openTaskStore, type TaskStore } from './src/data';
 import { DayScreen } from './src/ui/DayScreen';
 import { holdOpening } from './src/ui/opening';
@@ -42,7 +43,10 @@ export default function App() {
   const dayTheme = useDeferredValue(theme);
   const mode = useSetting('mode');
   // For what the phone draws inside the app, such as menus on selected text.
-  useEffect(() => Appearance.setColorScheme(mode === 'phone' ? 'auto' : mode), [mode]);
+  useEffect(() => {
+    Appearance.setColorScheme(mode === 'phone' ? 'auto' : mode);
+    setNightMode(mode);
+  }, [mode]);
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>

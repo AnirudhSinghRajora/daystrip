@@ -47,7 +47,7 @@ fun Scene.dayWithWorm() {
     val mark = if (low) 16f else floor * .4f
     val open = if (over) a else maxOf(a, now)
     if (minOf(edge, w) - open >= mark + 8) {
-      pen.icon(pen.color, task.icon, if (open == now) open + 7 else (open + minOf(edge, w) - mark) / 2, ground + (floor - mark) / 2, mark)
+      pen.icon(pen.color, task.icon, if (open == now) open + 7 else (open + minOf(edge, w) - mark) / 2, ground + (floor - mark) / 2, mark, blockInk)
     }
   }
   val title = 16 + size * .8f
@@ -73,7 +73,7 @@ fun Scene.dayWithWorm() {
     pen.worm(pen.ink, now, end, ground - 1, thick, minOf(ground - head, thick * 4), Scene.FULL_INK)
   } else {
     pen.worm(pen.color, now, sleeps, ground - 1, resting, resting * 1.8f, Scene.WORM, asleep = true)
-    if (!low) pen.snore(pen.ink, sleeps - 4, ground - resting * 1.9f, resting * .9f, Scene.MUTED)
+    if (!low) pen.snore(pen.ink, sleeps - 4, ground - resting * 1.9f, resting * .9f, muted)
   }
 
   says = "${ahead.title}, ${countdown(ahead)}"
@@ -83,12 +83,12 @@ fun Scene.dayWithWorm() {
   if (low) {
     val left = pen.widthOf(countdown(ahead), 13.5f * s)
     pen.text(pen.ink, ahead.title, 16f, title, size, Scene.FULL_INK, true, most = w - 44 - left)
-    pen.text(pen.ink, countdown(ahead), w - 16, title, 13.5f * s, Scene.MUTED, align = Paint.Align.RIGHT)
+    pen.text(pen.ink, countdown(ahead), w - 16, title, 13.5f * s, muted, align = Paint.Align.RIGHT)
     return
   }
   pen.text(pen.ink, ahead.title, 16f, title, size, Scene.FULL_INK, true, most = w - 32)
-  pen.text(pen.ink, countdown(ahead), 16f, under, 13.5f * s, Scene.MUTED, most = w - 32)
-  if (then.isNotEmpty()) pen.text(pen.ink, then, w - 16, title, 13.5f * s, Scene.MUTED, align = Paint.Align.RIGHT, most = spare)
+  pen.text(pen.ink, countdown(ahead), 16f, under, 13.5f * s, muted, most = w - 32)
+  if (then.isNotEmpty()) pen.text(pen.ink, then, w - 16, title, 13.5f * s, muted, align = Paint.Align.RIGHT, most = spare)
 }
 
 /** A task on a ruler of its own length. The worm measures what is left of it. */
@@ -104,13 +104,13 @@ fun Scene.nowWithWorm() {
   val (x0, x1) = 14f to w - 14
   pen.color.save()
   pen.color.clipRect(0f, ground, w, h)
-  pen.color.drawColor(item.color.mix(BLOCK_INK, .13f))
+  pen.color.drawColor(item.color.mix(blockInk, .13f))
   pen.color.restore()
   val step = if (item.minutes > 100) 15 else 5
   val scale = (x1 - x0) / item.minutes
   for (minute in 0..item.minutes step step) {
     val x = x1 - (item.minutes - minute) * scale
-    pen.line(pen.color, x, ground, x, ground + if (minute % (step * 3) == 0) floor * .4f else floor * .22f, 1.5f, BLOCK_INK)
+    pen.line(pen.color, x, ground, x, ground + if (minute % (step * 3) == 0) floor * .4f else floor * .22f, 1.5f, blockInk)
   }
 
   val big = (if (low) 24 else 32) * s
@@ -118,7 +118,7 @@ fun Scene.nowWithWorm() {
   val time = amount(if (onNow) moment.left else item.start - moment.now)
   val button = if (onNow && h >= 110 && pen.widthOf(time, big, true) < w - 76) 40f else 0f
   val head = 16 + big * .74f
-  val shown = pen.text(pen.color, if (onNow) time else words.with("in", time), 14f, head, if (onNow) big else big * .72f, BLOCK_INK, true, most = w - 28 - button)
+  val shown = pen.text(pen.color, if (onNow) time else words.with("in", time), 14f, head, if (onNow) big else big * .72f, blockInk, true, most = w - 28 - button)
   // On a low widget the worm stands beside the words, once it is short enough.
   val reach = if (onNow) moment.left * scale else x1 - x0
   val wide = pen.widthOf(time, big, true)
@@ -128,14 +128,14 @@ fun Scene.nowWithWorm() {
   val titled = !low || both || below > 40
   // With no room under the time, the name goes next to it.
   val clear = w - 28 - shown - 14 - if (beside) reach + 12 else 0f
-  if (titled) pen.text(pen.color, item.title, 14f, head + small + 5, small, BLOCK_INK, most = w - 28 - button)
+  if (titled) pen.text(pen.color, item.title, 14f, head + small + 5, small, blockInk, most = w - 28 - button)
   else if (clear > 50 * s) {
     val (x, align) = if (beside) 14 + shown + 14 to Paint.Align.LEFT else w - 14 to Paint.Align.RIGHT
-    pen.text(pen.color, item.title, x, head, small, BLOCK_INK, align = align, most = clear)
+    pen.text(pen.color, item.title, x, head, small, blockInk, align = align, most = clear)
   }
   if (button > 0) {
     tick(w - 12 - button, 12f, button, item)
-    if (w > 250) pill(w - 20 - button, 12f, button, "+${amount(5)}", item.color.mix(BLOCK_INK, .16f), longer(item))
+    if (w > 250) pill(w - 20 - button, 12f, button, "+${amount(5)}", item.color.mix(blockInk, .16f), longer(item))
   }
 
   val room = if (beside) ground - 14 else if (titled) below else ground - head - 5
@@ -144,7 +144,7 @@ fun Scene.nowWithWorm() {
   // The closer its feet, the higher it has to arch.
   val tall = (thick * 5.2f - reach * .16f).coerceIn(thick * 2.9f, maxOf(thick * 2.9f, minOf(room, thick * 4.2f)))
   val long = maxOf(reach, thick * SHORTEST)
-  pen.worm(pen.color, x1 - long, x1, ground, thick, minOf(tall, room), BLOCK_INK)
+  pen.worm(pen.color, x1 - long, x1, ground, thick, minOf(tall, room), blockInk)
   eye(x1, ground, thick, minOf(tall, room), item.color)
 }
 
@@ -157,21 +157,21 @@ private fun Scene.finishedWithWorm(recent: Recent) {
   says = "${words["done"]}, ${item.title}"
   cover(item.color)
   val big = 28 * s
-  pen.text(pen.color, words["done"], 14f, 16 + big * .74f, big, BLOCK_INK, true, most = w - 28)
-  pen.text(pen.color, item.title, 14f, 16 + big * .74f + 18 * s, 13 * s, BLOCK_INK, most = w - 28)
-  pill(w - 12, h - 52, 40f, words["undo"], item.color.mix(BLOCK_INK, .16f), undo(recent))
+  pen.text(pen.color, words["done"], 14f, 16 + big * .74f, big, blockInk, true, most = w - 28)
+  pen.text(pen.color, item.title, 14f, 16 + big * .74f + 18 * s, 13 * s, blockInk, most = w - 28)
+  pill(w - 12, h - 52, 40f, words["undo"], item.color.mix(blockInk, .16f), undo(recent))
   // It has earned a rest.
   val ground = h - 64
   val room = ground - (16 + big * .74f + 24 * s)
   val thick = minOf(room * .4f, (w - 28) / 5.5f, 34f)
-  if (thick >= 8) pen.worm(pen.color, 14f, 14 + minOf(w - 28, thick * 9), ground, thick, thick * 1.8f, BLOCK_INK, asleep = true, lid = item.color)
+  if (thick >= 8) pen.worm(pen.color, 14f, 14 + minOf(w - 28, thick * 9), ground, thick, thick * 1.8f, blockInk, asleep = true, lid = item.color)
 }
 
 private fun Scene.napping(title: String, line: String) {
   val big = (if (h < 130 * s) 19 else 24) * s
   val head = 16 + big * .74f
   pen.text(pen.ink, title, 14f, head, big, Scene.FULL_INK, true, most = w - 28)
-  pen.text(pen.ink, line, 14f, head + 19 * s, 13.5f * s, Scene.MUTED, most = w - 28)
+  pen.text(pen.ink, line, 14f, head + 19 * s, 13.5f * s, muted, most = w - 28)
   if (says.isEmpty()) says = "$title $line".trim()
 }
 
@@ -201,7 +201,7 @@ fun Scene.freeWithWorm() {
   val long = maxOf((gap.minutes / 120f).coerceAtMost(1f) * (w - 28 - thick), thick * 4.6f)
   pen.line(pen.ink, 14f, ground + 1, w - 14, ground + 1, 2.2f, Scene.FULL_INK)
   pen.worm(pen.color, 14f, 14 + long, ground, thick, thick * 1.8f, Scene.WORM, asleep = true)
-  if (room > thick * 2.2f) pen.snore(pen.ink, 14 + long - thick * .3f, ground - thick * 1.35f, thick * .75f, Scene.MUTED)
+  if (room > thick * 2.2f) pen.snore(pen.ink, 14 + long - thick * .3f, ground - thick * 1.35f, thick * .75f, muted)
 }
 
 /** Waiting tasks as sticks of their own length. The worm is measuring the top one. */
@@ -236,17 +236,17 @@ fun Scene.waitingWithWorm() {
     val wide = maxOf(item.minutes * scale, if (narrow) 8f else row)
     val end = w - 12 - if (fits != null) 24 else 0
     pen.box(pen.color, 12f, y, minOf(wide, w - 24), row, minOf(9f, wide / 2), item.color)
-    if (wide >= row) pen.icon(pen.color, item.icon, 12 + gap, y + (row - mark) / 2, mark)
+    if (wide >= row) pen.icon(pen.color, item.icon, 12 + gap, y + (row - mark) / 2, mark, blockInk)
     val inside = 12 + lead + pen.widthOf(item.title, size, true) + 8 <= 12 + wide
     val base = y + row / 2 + size * .36f
-    if (inside) pen.text(pen.color, item.title, 12 + lead, base, size, BLOCK_INK, true)
+    if (inside) pen.text(pen.color, item.title, 12 + lead, base, size, blockInk, true)
     else if (end - 24 - wide > (if (narrow) 30 else 44) * s) pen.text(pen.ink, item.title, 12 + wide + 8, base, size, Scene.FULL_INK, true, most = end - 24 - wide)
-    else pen.text(pen.color, item.title, 12 + lead, base, size, BLOCK_INK, true, most = wide - lead - 6)
+    else pen.text(pen.color, item.title, 12 + lead, base, size, blockInk, true, most = wide - lead - 6)
     if (fits != null) {
       val (cx, cy) = w - 22 to y + row / 2
       val on = if (12 + wide > cx - 8) pen.color else pen.ink
-      pen.line(on, cx - 6, cy, cx + 6, cy, 2.4f, BLOCK_INK)
-      pen.line(on, cx, cy - 6, cx, cy + 6, 2.4f, BLOCK_INK)
+      pen.line(on, cx - 6, cy, cx + 6, cy, 2.4f, blockInk)
+      pen.line(on, cx, cy - 6, cx, cy + 6, 2.4f, blockInk)
       tap(w - 44, y, 44f, row, fits)
     }
     y -= 4
@@ -259,5 +259,5 @@ fun Scene.waitingWithWorm() {
   val long = maxOf(stick, thick * SHORTEST)
   pen.worm(pen.ink, 12f, 12 + long, y + 3, thick, minOf(room, thick * 4f), Scene.FULL_INK)
   val note = amount(top.minutes) + if (top in moment.fitting) ", ${words["fits"]}" else ""
-  if (long + 20 + pen.widthOf(note, 12 * s) < w - 12) pen.text(pen.ink, note, w - 12, y - 4, 12 * s, Scene.MUTED, align = Paint.Align.RIGHT)
+  if (long + 20 + pen.widthOf(note, 12 * s) < w - 12) pen.text(pen.ink, note, w - 12, y - 4, 12 * s, muted, align = Paint.Align.RIGHT)
 }

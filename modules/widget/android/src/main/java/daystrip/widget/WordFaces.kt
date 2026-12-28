@@ -35,12 +35,12 @@ private fun Scene.bands(items: List<Item>, top: Float, length: (Item) -> Int, la
     pen.color.drawColor(item.color)
     pen.color.restore()
     val pad = minOf(10f, tall * .18f)
-    pen.title(pen.color, item.title, 14f, y + pad, w - 14 - side - 22, tall - 2 * pad, BLOCK_INK)
+    pen.title(pen.color, item.title, 14f, y + pad, w - 14 - side - 22, tall - 2 * pad, blockInk)
     // The first one keeps clear of the rounded corner.
     val drop = if (y == 0f) 4f else 0f
-    pen.text(pen.color, first, w - 13, if (two) y + pad + size * .76f + drop else y + tall / 2 + size * .36f, size, BLOCK_INK, true, Paint.Align.RIGHT)
+    pen.text(pen.color, first, w - 13, if (two) y + pad + size * .76f + drop else y + tall / 2 + size * .36f, size, blockInk, true, Paint.Align.RIGHT)
     val lift = if (index == items.lastIndex) 4f else 0f
-    if (two) pen.text(pen.color, second, w - 13, y + tall - pad - lift, size, BLOCK_INK, align = Paint.Align.RIGHT)
+    if (two) pen.text(pen.color, second, w - 13, y + tall - pad - lift, size, blockInk, align = Paint.Align.RIGHT)
     y += tall + SEAM
   }
 }
@@ -64,10 +64,10 @@ private fun Scene.finished(recent: Recent) {
   says = "${words["done"]}, ${item.title}"
   cover(item.color)
   val foot = minOf(52 * s, h * .45f)
-  pen.title(pen.color, words["done"], 16f, 14f, w - 32, h - foot - 22, BLOCK_INK)
+  pen.title(pen.color, words["done"], 16f, 14f, w - 32, h - foot - 22, blockInk)
   val tall = minOf(40f, foot - 8)
-  val from = pill(w - 12, h - tall - 12, tall, words["undo"], item.color.mix(BLOCK_INK, .16f), undo(recent))
-  pen.text(pen.color, item.title, 16f, h - 12 - tall / 2 + 5 * s, 14 * s, BLOCK_INK, most = from - 28)
+  val from = pill(w - 12, h - tall - 12, tall, words["undo"], item.color.mix(blockInk, .16f), undo(recent))
+  pen.text(pen.color, item.title, 16f, h - 12 - tall / 2 + 5 * s, 14 * s, blockInk, most = from - 28)
 }
 
 private fun Scene.poster(item: Item, title: String, first: String, second: String, left: Float, buttons: Boolean) {
@@ -87,22 +87,22 @@ private fun Scene.poster(item: Item, title: String, first: String, second: Strin
   val wide = w - 32 - (if (beside) side + 16 else 0f) - (if (tick > 0) tick + 12 else 0f)
   val letters = pen.letters(title, x, y, wide, if (low) h - 2 * y - foot else h - foot - y - 6)
   if (letters.isEmpty) {
-    pen.title(pen.color, title, x, y, wide, h - foot - 2 * y, BLOCK_INK)
+    pen.title(pen.color, title, x, y, wide, h - foot - 2 * y, blockInk)
   } else {
-    pen.fill(pen.color, letters, BLOCK_INK.at(.24f))
+    pen.fill(pen.color, letters, blockInk.at(.24f))
     pen.color.save()
     pen.color.clipRect(x + wide * (1 - left), 0f, w, h)
-    pen.fill(pen.color, letters, BLOCK_INK)
+    pen.fill(pen.color, letters, blockInk)
     pen.color.restore()
   }
 
   if (beside) {
     val right = w - 16 - (if (tick > 0) tick + 12 else 0f)
-    pen.text(pen.color, first, right, h / 2 - 2 * s, big, BLOCK_INK, true, Paint.Align.RIGHT)
-    pen.text(pen.color, second, right, h / 2 + small + 2 * s, small, BLOCK_INK, align = Paint.Align.RIGHT)
+    pen.text(pen.color, first, right, h / 2 - 2 * s, big, blockInk, true, Paint.Align.RIGHT)
+    pen.text(pen.color, second, right, h / 2 + small + 2 * s, small, blockInk, align = Paint.Align.RIGHT)
     if (tick > 0) tick(w - 14 - tick, (h - tick) / 2, tick, item)
   }
-  if (under) pen.text(pen.color, first, x, h - y, big * .9f, BLOCK_INK, true, most = wide)
+  if (under) pen.text(pen.color, first, x, h - y, big * .9f, blockInk, true, most = wide)
   if (low) return
   var right = w - 14
   if (buttons) {
@@ -113,11 +113,11 @@ private fun Scene.poster(item: Item, title: String, first: String, second: Strin
     val more = "+${amount(5)}"
     val room = right - 16 - pen.widthOf(first, big, true) - 12
     if (pen.widthOf(more, 14 * minOf(s, 1.25f), true) + size * .8f < room) {
-      right = pill(right, top, size, more, item.color.mix(BLOCK_INK, .16f), longer(item)) - 8
+      right = pill(right, top, size, more, item.color.mix(blockInk, .16f), longer(item)) - 8
     }
   }
-  pen.text(pen.color, first, 16f, h - 15 - small - 5, big, BLOCK_INK, true, most = right - 20)
-  pen.text(pen.color, second, 16f, h - 15, small, BLOCK_INK, most = right - 20)
+  pen.text(pen.color, first, 16f, h - 15 - small - 5, big, blockInk, true, most = right - 20)
+  pen.text(pen.color, second, 16f, h - 15, small, blockInk, most = right - 20)
 }
 
 /** The next free time, and waiting tasks that would fit in it. */
@@ -177,15 +177,15 @@ fun Scene.waitingInWords() {
     val pad = if (tall > 60) 11f else tall * .27f
     val below = tall > 62 * s
     val edge = if (below) maxOf(side, button) else side + if (button > 0) button + 6 else 0f
-    pen.title(pen.color, item.title, 14f, y + pad, w - 14 - edge - 22, tall - 2 * pad, BLOCK_INK)
+    pen.title(pen.color, item.title, 14f, y + pad, w - 14 - edge - 22, tall - 2 * pad, blockInk)
     val right = w - 12
     val drop = if (y == 0f) 5f else 0f
-    if (below) pen.text(pen.color, label, right, y + 11 + size * .76f + drop, size, BLOCK_INK, true, Paint.Align.RIGHT)
-    else pen.text(pen.color, label, right - (if (button > 0) button + 6 else 0f), y + tall / 2 + size * .36f, size, BLOCK_INK, true, Paint.Align.RIGHT)
+    if (below) pen.text(pen.color, label, right, y + 11 + size * .76f + drop, size, blockInk, true, Paint.Align.RIGHT)
+    else pen.text(pen.color, label, right - (if (button > 0) button + 6 else 0f), y + tall / 2 + size * .36f, size, blockInk, true, Paint.Align.RIGHT)
     if (fits != null) {
       val cy = if (below) y + tall - 11 - button / 2 else y + tall / 2
       val cx = right - button / 2
-      pen.dot(pen.color, cx, cy, button / 2, BLOCK_INK)
+      pen.dot(pen.color, cx, cy, button / 2, blockInk)
       pen.line(pen.color, cx - 5, cy, cx + 5, cy, 2.2f, item.color)
       pen.line(pen.color, cx, cy - 5, cx, cy + 5, 2.2f, item.color)
       tap(cx - button / 2, cy - button / 2, button, button, fits)

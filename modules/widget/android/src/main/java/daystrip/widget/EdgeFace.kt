@@ -61,7 +61,7 @@ fun Scene.edge() {
       val mark = minOf(20f, thick - 14)
       if (b - open < mark + 3) continue
       val (along, aside) = (if (gone > a && !over) open + 3 else (open + b - mark) / 2) to near + (thick - mark) / 2
-      pen.icon(pen.color, task.icon, if (lying) along else aside, if (lying) aside else along, mark, if (over) BLOCK_INK.at(.6f) else BLOCK_INK)
+      pen.icon(pen.color, task.icon, if (lying) along else aside, if (lying) aside else along, mark, if (over) blockInk.at(.6f) else blockInk)
     }
   }
   if (!labelled && label.isNotEmpty()) return marker(label, at(moment.now), size, near, thick, lying)
@@ -93,5 +93,5 @@ private fun Scene.marker(label: String, now: Float, size: Float, near: Float, th
   else w / 2 to now.coerceIn(tall / 2 + 2, h - tall / 2 - 2)
   pen.box(pen.color, cx - wide / 2 - 1, cy - tall / 2 - 1, wide + 2, tall + 2, tall / 2 + 1, 0x660C1310)
   pen.box(pen.color, cx - wide / 2, cy - tall / 2, wide, tall, tall / 2, Color.WHITE)
-  pen.text(pen.color, label, cx, cy + fitting * .36f, fitting, BLOCK_INK, true, Paint.Align.CENTER)
+  pen.text(pen.color, label, cx, cy + fitting * .36f, fitting, Scene.DARK, true, Paint.Align.CENTER)
 }

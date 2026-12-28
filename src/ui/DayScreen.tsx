@@ -1,4 +1,4 @@
-import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useCallback, useLayoutEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TaskStore } from '../data';
@@ -21,8 +21,7 @@ import { useInbox } from './inbox/useInbox';
 import { useInboxDrag } from './inbox/useInboxDrag';
 import { useReminders } from './reminders/useReminders';
 import { DeleteSheet } from './routines/DeleteSheet';
-import type { SettingsPanel } from './settings/MainPage';
-import { type SettingsPlace, SettingsScreen } from './settings/SettingsScreen';
+import { SettingsScreen } from './settings/SettingsScreen';
 import { useSetting } from './settings/useSettings';
 import { ADD_BUTTON_SIZE } from './sheet/AddButton';
 import { TaskSheet } from './sheet/TaskSheet';
@@ -34,6 +33,7 @@ import { useDaySlide } from './timeline/useDaySlide';
 import { useMetrics } from './timeline/useMetrics';
 import { useBackButton } from './useBackButton';
 import { useClock } from './useClock';
+import { usePanels } from './usePanels';
 import { useSelection } from './useSelection';
 import { useTaskEditor } from './useTaskEditor';
 import { useTasks } from './useTasks';
@@ -43,8 +43,6 @@ import { useWidget } from './widget/useWidget';
 
 /** Where the add button starts looking for free time on any day but today. */
 const MORNING = 9 * 60;
-
-type Panel = 'inbox' | SettingsPanel;
 
 interface Props {
   store: TaskStore;
@@ -60,25 +58,11 @@ export const DayScreen = memo(function DayScreen({ store, theme }: Props) {
   const isToday = date === today;
   const passed = isToday ? now : date < today ? DAY_MINUTES : 0;
   const reminders = useReminders(store, format);
-  const [panel, setPanel] = useState<Panel | null>(null);
-  const closePanel = useCallback(() => setPanel(null), []);
-  const [place, setPlace] = useState<SettingsPlace | null>(null);
-  const openPlace = (next: SettingsPlace) => () => {
-    tick();
-    setPlace(next);
-  };
-  const leavePlace = useCallback(
-    () => setPlace((current) => (current === 'main' ? null : 'main')),
-    [],
-  );
+  const panels = usePanels();
+  const { panel, place, closePanel, openPanel } = panels;
   const usualLength = useSetting('usualLength');
-  const openInbox = useCallback(() => setPanel('inbox'), []);
-  const openPanel = (next: Panel) => () => {
-    tick();
-    setPanel(next);
-  };
   const onWidgetActions = useRef(() => {});
-  const syncWidget = useWidget(store, theme, onWidgetActions);
+  const syncWidget = useWidget(store, onWidgetActions);
   const { sync: syncReminders } = reminders;
   const onSaved = useCallback(() => {
     syncReminders();
@@ -99,7 +83,7 @@ export const DayScreen = memo(function DayScreen({ store, theme }: Props) {
     date,
     day,
     inbox,
-    onBackToInbox: openInbox,
+    onBackToInbox: panels.showInbox,
     onRemind: reminders.ask,
   });
   const { draft, editing, tasks, startNew, openTask, close: closeSheet } = editor;
@@ -154,17 +138,17 @@ export const DayScreen = memo(function DayScreen({ store, theme }: Props) {
       },
       [plan, plannedFor, ask],
     ),
-    onCancel: openInbox,
+    onCancel: panels.showInbox,
   });
 
   const busy = !!(draft || selectedId || panel || place || landing || deleting);
+  const closePanels = panels.closeTop;
   const closeTop = useCallback(() => {
-    if (panel) setPanel(null);
-    else if (place) leavePlace();
-    else if (deleting) setDeleting(null);
+    if (closePanels()) return;
+    if (deleting) setDeleting(null);
     else if (draft) closeSheet();
     else select(null);
-  }, [draft, deleting, panel, place, leavePlace, closeSheet, select, setDeleting]);
+  }, [draft, deleting, closePanels, closeSheet, select, setDeleting]);
   useBackButton(busy ? closeTop : null);
 
   return (
@@ -180,7 +164,7 @@ export const DayScreen = memo(function DayScreen({ store, theme }: Props) {
         onReminders={openPanel('reminders')}
         allDay={allDay}
         onAllDay={() => openDay(date)}
-        onSettings={openPlace('main')}
+        onSettings={panels.openPlace('main')}
       />
       <DayStrip date={date} today={today} theme={theme} onPick={goTo} />
       <View style={styles.bar}>
@@ -315,14 +299,13 @@ export const DayScreen = memo(function DayScreen({ store, theme }: Props) {
         bottomInset={insets.bottom}
         commit={inbox.commit}
         onOpen={openPanel}
-        onGo={openPlace}
+        onGo={panels.openPlace}
         onRestored={({ tasks, routines }) => {
-          closePanel();
-          setPlace(null);
+          panels.closeAll();
           if ([...tasks, ...routines].some(({ remind }) => remind !== null)) ask();
         }}
         onClosePanel={closePanel}
-        onBack={leavePlace}
+        onBack={panels.leavePlace}
       />
     </View>
   );

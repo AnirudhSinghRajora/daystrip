@@ -41,13 +41,13 @@ class Refresh(private val context: Context) {
     manager?.getAppWidgetIds(ComponentName(context, kind.provider)) ?: IntArray(0)
 
   private fun draw(kind: Kind, ids: IntArray) {
-    val frame = Frame(context, kind, ::scene.takeIf { moment != null })
+    val frame = Frame(context, kind, plan?.look, scene = ::scene.takeIf { moment != null })
     for (id in ids) manager?.updateAppWidget(id, frame.fitting(manager.getAppWidgetOptions(id)))
   }
 
   private fun scene(pen: Pen): Scene {
     val item = recent?.let { plan?.days?.get(moment!!.date)?.find { item -> item.id == it.id } }
-    return Scene(pen, moment!!, store.words, DateFormat.is24HourFormat(context), item?.let { Recent(it, recent!!.placed) })
+    return Scene(pen, moment!!, store.words, DateFormat.is24HourFormat(context), item?.let { Recent(it, recent!!.placed) }, plan?.look)
   }
 
   private fun wait(next: Instant?) {

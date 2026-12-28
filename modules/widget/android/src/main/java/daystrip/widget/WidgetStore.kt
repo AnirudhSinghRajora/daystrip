@@ -51,8 +51,22 @@ class WidgetStore(context: Context) {
       through = LocalDate.parse(json.getString("through")),
       days = days.keys().asSequence().associate { LocalDate.parse(it) to days.getJSONArray(it).map(::toItem) },
       inbox = json.getJSONArray("inbox").map(::toItem),
+      look = json.optJSONObject("look")?.let(::toLook),
     )
   }
+
+  private fun toLook(look: JSONObject) = Look(
+    light = toShades(look.getJSONObject("light")),
+    dark = toShades(look.getJSONObject("dark")),
+    blockInk = Color.parseColor(look.getString("blockInk")),
+    muted = look.getDouble("muted").toFloat(),
+  )
+
+  private fun toShades(shades: JSONObject) = Shades(
+    surface = Color.parseColor(shades.getString("surface")),
+    seam = Color.parseColor(shades.getString("seam")),
+    ink = Color.parseColor(shades.getString("ink")),
+  )
 
   private fun toItem(item: JSONObject) = Item(
     id = item.getString("id"),

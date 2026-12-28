@@ -30,12 +30,12 @@ fun Scene.clockWithWorm() {
   for (hour in 0 until 12) {
     val angle = Math.toRadians(hour * 30.0)
     val away = r - thick - r * .11f
-    pen.dot(pen.ink, cx + away * sin(angle).toFloat(), cy - away * cos(angle).toFloat(), if (hour % 3 == 0) r * .035f else r * .02f, Scene.MUTED)
+    pen.dot(pen.ink, cx + away * sin(angle).toFloat(), cy - away * cos(angle).toFloat(), if (hour % 3 == 0) r * .035f else r * .02f, muted)
   }
   pen.color.save()
   pen.color.rotate(moment.now % 720 / 2f, cx, cy)
   pen.worm(pen.color, cx - worm * .72f, cx + worm * .72f, cy - r + worm * .1f, worm * .33f, worm, Scene.WORM)
-  pen.dot(pen.color, cx + worm * .72f - worm * .165f, cy - r + worm * .1f - worm * .165f - 60 * worm * .67f / 154, worm * .085f, BLOCK_INK)
+  pen.dot(pen.color, cx + worm * .72f - worm * .165f, cy - r + worm * .1f - worm * .165f - 60 * worm * .67f / 154, worm * .085f, Scene.DARK)
   pen.color.restore()
 
   val item = moment.current ?: moment.ahead.firstOrNull()

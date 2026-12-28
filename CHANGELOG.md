@@ -4,11 +4,19 @@ What changed in each version, newest first. Versions follow [Semantic Versioning
 
 ## Not released yet
 
-- **Your calendar on the timeline.** Events from your phone's calendar sit beside your tasks, so you can plan around them. New tasks look for a time that is free in both. Tap an event to open it in your calendar app. Turn it on under ⋯, then Calendar, and choose which calendars to show.
+- **Settings.** Everything you can change is behind the new button at the top, with a small day that shows each choice as you make it.
+- **Eight themes:** Daystrip, High contrast, Catppuccin, Rosé Pine, Everforest, Nord, Gruvbox and Dracula. Each is light or dark, like your phone or as you choose, with a pure black background if you want one. The widgets follow.
+- **The timeline your way.** Make hours taller or shorter, show lines at every hour, or show when crowded tasks start instead of how long they take. Exact times on the ruler can be turned off.
+- **Your own starting point for new tasks:** how long they usually take, and when to remind you.
+- **Choose what vibrates.** Picking up a task, moving it, dropping it, finishing it and tapping buttons each have a switch.
+- **Focus view:** it can keep the screen on, and can vibrate or play two soft notes when a task's time is up.
+- **Sound and confetti** for finished tasks can be turned off.
+- **Your calendar on the timeline.** Events from your phone's calendar sit beside your tasks, so you can plan around them. New tasks look for a time that is free in both. Tap an event to open it in your calendar app. Turn it on in Settings, then Calendar, and choose which calendars to show.
 - **Widgets know your calendar too.** An event no longer counts as free time, even if you added it while Daystrip was closed. The slim strip, the worm's ruler and the clock show events as outlines.
-- **Reminder help for every phone.** The bell now shows one short tip that fits any brand, with one button to the right settings.
+- **Reminder help for every phone.** One short tip that fits any brand, with one button to the right settings. It's in Settings, then Reminders. The bell at the top now only shows when reminders are off.
 - **New permission:** reading your calendar. Daystrip asks only when you turn this on. It never changes your calendar, and still can't go online.
-- The ⋯ button now opens a menu with Calendar and Backup.
+- Backup has moved into Settings.
+- The line for the current time is a little darker in light mode, so its label is easier to read.
 
 ## 0.1.0 (28 December 2026)
 

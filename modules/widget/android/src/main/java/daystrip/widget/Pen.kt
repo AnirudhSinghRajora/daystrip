@@ -13,8 +13,6 @@ import android.graphics.RectF
 import android.text.TextPaint
 import android.text.TextUtils
 
-const val BLOCK_INK = 0xFF10201A.toInt()
-
 /** For calendar events, which are drawn hollow. Clear on both light and dark cards. */
 const val EVENT_EDGE = 0xFF84958C.toInt()
 
@@ -102,7 +100,7 @@ class Pen(private val context: Context, val width: Float, val height: Float, pri
 
   fun fill(on: Canvas, path: Path, color: Int) = on.drawPath(path, fill(color))
 
-  fun icon(on: Canvas, name: String, x: Float, y: Float, size: Float, color: Int = BLOCK_INK) =
+  fun icon(on: Canvas, name: String, x: Float, y: Float, size: Float, color: Int) =
     drawable(on, taskIcon(name), x, y, size, color)
 
   fun drawable(on: Canvas, id: Int, x: Float, y: Float, size: Float, color: Int) {

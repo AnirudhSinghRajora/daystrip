@@ -5,13 +5,13 @@ import java.time.Instant
 import java.time.ZoneId
 
 /** What a widget stands on. */
-enum class Ground(val drawable: Int) {
+enum class Ground(val drawable: Int, val shade: (Shades) -> Int) {
   /** Nothing: it draws straight on the wallpaper. */
-  BARE(android.R.color.transparent),
-  CARD(R.drawable.widget_card),
+  BARE(android.R.color.transparent, Shades::surface),
+  CARD(R.drawable.widget_card, Shades::surface),
 
   /** Shows between bands, so it stands out from them more than a card would. */
-  SEAM(R.drawable.widget_seam),
+  SEAM(R.drawable.widget_seam, Shades::seam),
 }
 
 /** Every widget people can choose. Two families show the same things in different ways. */

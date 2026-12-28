@@ -32,11 +32,15 @@ Time, repeating tasks, reminders and backups always need tests, because their bu
 Every screen must:
 
 - work in light and dark themes
-- take colours, type and motion from `src/ui/theme.ts`
+- take colours, type and motion from `src/ui/theme.ts`, and look right in every theme
 - stay usable with large text, a screen reader and reduced motion
 - offer another way to do anything that needs a drag
 - never rely on colour alone
 - stay smooth on a real phone, in a release build
+
+To add a theme, copy a file in `src/ui/themes`, add its name to `THEME_NAMES` in `src/domain/settings.ts` and follow the type errors. The tests check that everything on it can be read. If the colours come from another project, add it to `ASSETS.md`.
+
+A new setting needs a reason: people should want both choices, and the default should suit most of them.
 
 ## Done means
 

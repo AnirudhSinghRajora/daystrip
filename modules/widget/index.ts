@@ -13,6 +13,23 @@ export interface WidgetTask {
   remind: number | null;
 }
 
+/** Colours that differ between light and dark, such as #FBFDFC. */
+export interface WidgetShades {
+  surface: string;
+  /** Behind the bands of a day. */
+  seam: string;
+  ink: string;
+}
+
+/** The same shades twice for someone who always wants light, or always dark. */
+export interface WidgetLook {
+  light: WidgetShades;
+  dark: WidgetShades;
+  blockInk: string;
+  /** How strong the ink is for quieter text, up to 1. */
+  muted: number;
+}
+
 export interface WidgetPlan {
   /** The last date it covers. */
   through: string;
@@ -21,6 +38,7 @@ export interface WidgetPlan {
   /** Tasks with no time yet, newest first. */
   inbox: WidgetTask[];
   words: Record<string, string>;
+  look: WidgetLook;
 }
 
 declare class Native extends NativeModule<{ onAction: () => void }> {
