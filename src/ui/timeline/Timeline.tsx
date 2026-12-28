@@ -14,6 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { type Grip, type Nudge, nudge, type Times } from '../../domain/adjust';
+import type { CalendarEvent } from '../../domain/calendar';
 import type { LocalDate } from '../../domain/day';
 import { minutesInto } from '../../domain/schedule';
 import type { Draft, Task } from '../../domain/task';
@@ -23,6 +24,7 @@ import type { TimeFormat } from '../useTimeFormat';
 import { AdjustBar } from './AdjustBar';
 import { Confetti } from './Confetti';
 import { DraftBlock } from './DraftBlock';
+import { EventBlock } from './EventBlock';
 import { CLEARANCE, HourLabels } from './HourLabels';
 import { type Lifted, LiftedBlock } from './LiftedBlock';
 import { NowLine } from './NowLine';
@@ -39,6 +41,8 @@ const FULL_WIDTH = { lane: 0, lanes: 1, span: 1 };
 
 interface Props {
   tasks: readonly Task[];
+  /** From the phone's calendar. They share the space with tasks, but stay put. */
+  events: readonly CalendarEvent[];
   /** A task being added. It isn't in `tasks` yet. */
   draft: Draft | null;
   /** A task being dragged in from the inbox, with the times it would land on. */
@@ -69,13 +73,14 @@ interface Props {
   onReschedule: (id: string, times: Times) => void;
   onEdit: (task: Task) => void;
   onDelete: (task: Task) => void;
+  onOpenEvent: (event: CalendarEvent) => void;
 }
 
 export function Timeline(props: Props) {
   const { tasks, draft, landing, openStart, metrics, format, theme, bottomInset, scrollRef } =
     props;
   const { selectedId, barBottom, scrollY, onSelect, onReschedule, onEdit, onDelete } = props;
-  const { onHeight, onTapEmpty, onToggleDone } = props;
+  const { events, onHeight, onTapEmpty, onToggleDone, onOpenEvent } = props;
   const { date, passed, isToday, swipe, slideStyle } = props;
   const { perMinute } = metrics;
   const [dragged, setDragged] = useState<(Times & { id: string; grip: Grip }) | null>(null);
@@ -88,9 +93,12 @@ export function Timeline(props: Props) {
         : task,
     );
   }, [tasks, dragged, landing]);
-  const lanes = useLanes(arranged);
+  const lanes = useLanes(useMemo(() => [...arranged, ...events], [arranged, events]));
   // Screen readers go through tasks in this order.
-  const ordered = useMemo(() => [...tasks].sort((a, b) => a.start - b.start), [tasks]);
+  const ordered = useMemo(
+    () => [...tasks, ...events].sort((a, b) => a.start - b.start),
+    [tasks, events],
+  );
 
   const { paddingBottom, onViewport } = useDraftScroll({
     start: openStart,
@@ -206,20 +214,33 @@ export function Timeline(props: Props) {
             )}
             <LayoutAnimationConfig key={date} skipExiting>
               <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, slideStyle]}>
-                {ordered.map((task) => (
-                  <TaskBlock
-                    key={task.id}
-                    task={task}
-                    lane={lanes.get(task.id) ?? FULL_WIDTH}
-                    elapsed={minutesInto(task, passed)}
-                    selected={task.id === selectedId}
-                    metrics={metrics}
-                    format={format}
-                    theme={theme}
-                    drag={drag}
-                    onToggleDone={onToggle}
-                  />
-                ))}
+                {ordered.map((item) =>
+                  'entry' in item ? (
+                    <EventBlock
+                      key={item.id}
+                      event={item}
+                      lane={lanes.get(item.id) ?? FULL_WIDTH}
+                      past={item.start + item.duration <= passed}
+                      metrics={metrics}
+                      format={format}
+                      theme={theme}
+                      onOpen={onOpenEvent}
+                    />
+                  ) : (
+                    <TaskBlock
+                      key={item.id}
+                      task={item}
+                      lane={lanes.get(item.id) ?? FULL_WIDTH}
+                      elapsed={minutesInto(item, passed)}
+                      selected={item.id === selectedId}
+                      metrics={metrics}
+                      format={format}
+                      theme={theme}
+                      drag={drag}
+                      onToggleDone={onToggle}
+                    />
+                  ),
+                )}
               </Animated.View>
             </LayoutAnimationConfig>
             {draft && <DraftBlock draft={draft} metrics={metrics} theme={theme} />}

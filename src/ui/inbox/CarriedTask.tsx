@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import type { Span } from '../../domain/layout';
 import type { Task } from '../../domain/task';
 import type { Theme } from '../theme';
 import { type Lifted, LiftedBlock } from '../timeline/LiftedBlock';
@@ -9,7 +10,7 @@ import type { TimeFormat } from '../useTimeFormat';
 interface Props {
   task: Task;
   /** What is already on the day, to show it beside anything it overlaps. */
-  others: readonly Task[];
+  others: readonly Span[];
   lifted: Lifted;
   metrics: Metrics;
   format: TimeFormat;

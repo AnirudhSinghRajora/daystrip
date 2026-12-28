@@ -8,8 +8,9 @@ import { nextFreeStart } from '../domain/schedule';
 import type { Task } from '../domain/task';
 import { DAY_MINUTES } from '../domain/time';
 import { strings } from '../strings';
-import { BackupSheet } from './backup/BackupSheet';
 import { canBackUp } from './backup/useBackup';
+import { openDay, openEvent } from './calendar/openCalendar';
+import { useCalendar } from './calendar/useCalendar';
 import { DayButtons } from './DayButtons';
 import { DayHeader } from './DayHeader';
 import { DayStrip } from './DayStrip';
@@ -19,6 +20,7 @@ import { CarriedTask } from './inbox/CarriedTask';
 import { InboxSheet } from './inbox/InboxSheet';
 import { useInbox } from './inbox/useInbox';
 import { useInboxDrag } from './inbox/useInboxDrag';
+import { type MenuPanel, MenuPanels } from './MenuPanels';
 import { RemindersSheet } from './reminders/RemindersSheet';
 import { useReminders } from './reminders/useReminders';
 import { DeleteSheet } from './routines/DeleteSheet';
@@ -42,7 +44,7 @@ import { useWidget } from './widget/useWidget';
 /** Where the add button starts looking for free time on any day but today. */
 const MORNING = 9 * 60;
 
-type Panel = 'reminders' | 'inbox' | 'backup';
+type Panel = 'reminders' | 'inbox' | MenuPanel;
 
 export function DayScreen({ store }: { store: TaskStore }) {
   const theme = useTheme();
@@ -87,7 +89,10 @@ export function DayScreen({ store }: { store: TaskStore }) {
     onRemind: reminders.ask,
   });
   const { draft, editing, tasks, startNew, openTask, close: closeSheet } = editor;
-  const freeStart = (duration?: number) => nextFreeStart(tasks, isToday ? now : MORNING, duration);
+  const calendar = useCalendar(date);
+  const { timed: events, allDay } = calendar.day;
+  const freeStart = (duration?: number) =>
+    nextFreeStart([...tasks, ...events], isToday ? now : MORNING, duration);
 
   const selection = useSelection({
     store,
@@ -158,12 +163,15 @@ export function DayScreen({ store }: { store: TaskStore }) {
         reminders={reminders.status}
         onToday={() => goTo(today)}
         onReminders={openPanel('reminders')}
-        onBackup={canBackUp ? openPanel('backup') : undefined}
+        allDay={allDay}
+        onAllDay={() => openDay(date)}
+        onMenu={canBackUp || calendar.exists ? openPanel('menu') : undefined}
       />
       <DayStrip date={date} today={today} theme={theme} onPick={goTo} />
       <View style={styles.bar}>
         <DayBar
           tasks={tasks}
+          events={events}
           passed={passed}
           isToday={isToday}
           theme={theme}
@@ -174,6 +182,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
       </View>
       <Timeline
         tasks={tasks}
+        events={events}
         draft={editing ? null : draft}
         landing={landing}
         openStart={draft?.start}
@@ -197,6 +206,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
         onReschedule={edit}
         onEdit={selection.onEdit}
         onDelete={selection.onDelete}
+        onOpenEvent={openEvent}
       />
       <DayButtons
         visible={!selectedId && !landing}
@@ -262,7 +272,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
       {landing && (
         <CarriedTask
           task={landing}
-          others={tasks}
+          others={[...tasks, ...events]}
           lifted={lifted}
           metrics={metrics}
           format={format}
@@ -292,12 +302,14 @@ export function DayScreen({ store }: { store: TaskStore }) {
           onClose={closePanel}
         />
       )}
-      <BackupSheet
-        open={panel === 'backup'}
+      <MenuPanels
+        panel={panel}
         store={store}
+        calendar={calendar}
         theme={theme}
         bottomInset={insets.bottom}
         commit={inbox.commit}
+        onOpen={openPanel}
         onRestored={({ tasks, routines }) => {
           closePanel();
           if ([...tasks, ...routines].some(({ remind }) => remind !== null)) ask();

@@ -157,8 +157,27 @@ export const en = {
     testSent: (seconds: number) => `Coming in ${seconds} seconds. Lock your phone.`,
     test: { title: 'Test reminder', body: 'Reminders can reach you.' },
   },
+  more: 'More',
+  calendar: {
+    title: 'Calendar',
+    off: 'Show your phone’s calendar on the timeline',
+    on: (count: number) => (count === 1 ? 'Showing 1 calendar' : `Showing ${count} calendars`),
+    about:
+      'See your events beside your tasks, so you can plan around them. Daystrip only reads your calendar. It never changes it, and nothing leaves your phone.',
+    allow: 'Show my calendar',
+    refused: 'Your phone isn’t letting Daystrip read your calendar. You can allow it in settings.',
+    openSettings: 'Open app settings',
+    choose: 'Choose what to show.',
+    none: 'There are no calendars on this phone yet. Once you add one, it shows up here.',
+    untitled: 'No title',
+    event: (title: string, range: string) => `${title}, ${range}, from your calendar`,
+    hint: 'Opens it in your calendar app',
+    allDay: (title: string, others: number) => (others > 0 ? `${title} +${others}` : title),
+    allDaySpoken: (titles: string) => `All day: ${titles}`,
+  },
   backup: {
     title: 'Backup',
+    summary: 'Save your tasks to a file, or restore them',
     about:
       'Your tasks are only on this phone. A backup is a file with all of them, to keep somewhere safe or move to a new phone.',
     save: 'Save a backup',

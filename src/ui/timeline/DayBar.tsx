@@ -7,6 +7,7 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import type { Span } from '../../domain/layout';
 import type { Task } from '../../domain/task';
 import { clamp, DAY_MINUTES } from '../../domain/time';
 import { tick } from '../haptics';
@@ -14,6 +15,8 @@ import { blockColors, type Theme } from '../theme';
 
 interface Props {
   tasks: readonly Task[];
+  /** From the phone's calendar. */
+  events: readonly Span[];
   /** Minutes of the day that have gone by. */
   passed: number;
   isToday: boolean;
@@ -27,7 +30,7 @@ interface Props {
 
 /** The whole day at a glance. The frame marks what's on screen. Drag it to travel. */
 export const DayBar = memo(function DayBar(props: Props) {
-  const { tasks, passed, isToday, theme, visibleFrom, visibleTo, onTravel } = props;
+  const { tasks, events, passed, isToday, theme, visibleFrom, visibleTo, onTravel } = props;
   const [width, setWidth] = useState(0);
   const hour = useSharedValue(-1);
 
@@ -72,6 +75,16 @@ export const DayBar = memo(function DayBar(props: Props) {
       >
         <View style={[styles.bar, { backgroundColor: theme.ribbon }]}>
           <View style={[styles.elapsed, { width: x(passed), backgroundColor: theme.elapsed }]} />
+          {events.map(({ id, start, duration }) => (
+            <View
+              key={id}
+              style={[
+                styles.task,
+                styles.event,
+                { left: x(start), width: Math.max(x(duration) - 1, 4), borderColor: theme.muted },
+              ]}
+            />
+          ))}
           {tasks.map((task) => (
             <View
               key={task.id}
@@ -101,6 +114,8 @@ const styles = StyleSheet.create({
   bar: { height: 24, borderRadius: 7, overflow: 'hidden' },
   elapsed: { position: 'absolute', left: 0, top: 0, bottom: 0 },
   task: { position: 'absolute', top: 5, bottom: 5, borderRadius: 3 },
+  // Hollow, so it isn't only the colour that tells an event from a task.
+  event: { borderWidth: 1.5 },
   now: { position: 'absolute', top: 0, bottom: 0, width: 2 },
   frame: { position: 'absolute', top: 1, bottom: 1, borderWidth: 2, borderRadius: 9 },
 });

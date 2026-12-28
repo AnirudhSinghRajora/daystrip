@@ -2,6 +2,12 @@
 
 What changed in each version, newest first. Versions follow [Semantic Versioning](https://semver.org): before 1.0, the middle number goes up for new features and the last one for fixes.
 
+## Not released yet
+
+- **Your calendar on the timeline.** Events from your phone's calendar sit beside your tasks, so you can plan around them. New tasks look for a time that is free in both. Tap an event to open it in your calendar app. Turn it on under ⋯, then Calendar, and choose which calendars to show.
+- **New permission:** reading your calendar. Daystrip asks only when you turn this on. It never changes your calendar, and still can't go online.
+- The ⋯ button now opens a menu with Calendar and Backup.
+
 ## 0.1.0 (28 December 2026)
 
 The first public version, for Android.

@@ -113,19 +113,19 @@ Not yet. The app is built so it can run on iPhone, but reminders and widgets nee
 <details>
 <summary><b>Where are my tasks stored, and how do I move them to a new phone?</b></summary>
 <br>
-On your phone, and nowhere else. To move them, tap <b>⋯</b>, then <b>Save a backup</b>, copy the file to the new phone and choose <b>Restore a backup</b> there. Uninstalling the app deletes your tasks, so save a backup first.
+On your phone, and nowhere else. To move them, tap <b>⋯</b>, then <b>Save a backup</b> (under <b>Backup</b> from version 0.2), copy the file to the new phone and choose <b>Restore a backup</b> there. Uninstalling the app deletes your tasks, so save a backup first.
 </details>
 
 <details>
 <summary><b>Does it sync between devices or with my calendar?</b></summary>
 <br>
-It doesn't sync. Showing events from your phone's calendar on the timeline is next on the <a href="docs/ROADMAP.md">roadmap</a>.
+It doesn't sync. From version 0.2, which is on its way, it can show your phone's calendar on the timeline, so you can plan around your events. It only reads them.
 </details>
 
 <details>
 <summary><b>Which permissions does it use?</b></summary>
 <br>
-Notifications, exact alarms, starting after a restart, and vibration. Never the internet. <a href="PRIVACY.md">The privacy page</a> explains each one.
+Notifications, exact alarms, starting after a restart, and vibration. From version 0.2, reading your calendar, if you turn that on. Never the internet. <a href="PRIVACY.md">The privacy page</a> explains each one.
 </details>
 
 ## Contribute
