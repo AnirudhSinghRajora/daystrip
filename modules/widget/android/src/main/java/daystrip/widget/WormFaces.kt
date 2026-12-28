@@ -2,7 +2,7 @@ package daystrip.widget
 
 import android.graphics.Paint
 
-/** The least length the worm needs to look like itself, for its thickness. Shorter closes its arch. */
+/** The least length the worm needs, for its thickness. Shorter closes its arch. */
 private const val SHORTEST = 4.1f
 
 /** As thick as the room allows, but thinner where a thick worm would reach past what it measures. */
@@ -15,7 +15,7 @@ fun Scene.dayWithWorm() {
   val next = moment.ahead.firstOrNull()
   val ahead = item ?: next ?: return dayOver()
   val low = h < 130 * s
-  val floor = if (low) 28f else (h * .26f).coerceIn(50f, 96f)
+  val floor = if (low) minOf(28f, h * .28f) else (h * .26f).coerceIn(50f, 96f)
   val ground = h - floor
   val size = (if (low) 15 else if (h > 260 && w > 200) 26 else 20) * s
 
@@ -114,14 +114,21 @@ fun Scene.nowWithWorm() {
   val time = amount(if (onNow) moment.left else item.start - moment.now)
   val button = if (onNow && h >= 110 && pen.widthOf(time, big, true) < w - 76) 40f else 0f
   val head = 16 + big * .74f
-  pen.text(pen.color, if (onNow) time else words.with("in", time), 14f, head, if (onNow) big else big * .72f, BLOCK_INK, true, most = w - 28 - button)
+  val shown = pen.text(pen.color, if (onNow) time else words.with("in", time), 14f, head, if (onNow) big else big * .72f, BLOCK_INK, true, most = w - 28 - button)
   // On a low widget the worm stands beside the words, once it is short enough.
   val reach = if (onNow) moment.left * scale else x1 - x0
-  val said = maxOf(pen.widthOf(time, big, true), pen.widthOf(item.title, small))
-  val beside = low && reach < x1 - x0 - said - 12
+  val wide = pen.widthOf(time, big, true)
+  val both = low && head + small + 9 < ground && reach < x1 - x0 - maxOf(wide, pen.widthOf(item.title, small)) - 12
+  val beside = both || (ground - head < 28 && reach < x1 - x0 - wide - 12)
   val below = ground - head - small - 14
-  val titled = !low || beside || below > 40
+  val titled = !low || both || below > 40
+  // With no room under the time, the name goes next to it.
+  val clear = w - 28 - shown - 14 - if (beside) reach + 12 else 0f
   if (titled) pen.text(pen.color, item.title, 14f, head + small + 5, small, BLOCK_INK, most = w - 28 - button)
+  else if (clear > 50 * s) {
+    val (x, align) = if (beside) 14 + shown + 14 to Paint.Align.LEFT else w - 14 to Paint.Align.RIGHT
+    pen.text(pen.color, item.title, x, head, small, BLOCK_INK, align = align, most = clear)
+  }
   if (button > 0) {
     tick(w - 12 - button, 12f, button, item)
     if (w > 250) pill(w - 20 - button, 12f, button, "+${amount(5)}", item.color.mix(BLOCK_INK, .16f), longer(item))
@@ -178,12 +185,12 @@ fun Scene.freeWithWorm() {
   // Room for the worm comes first.
   val chips = ((h - 130 * s) / (chip + 5)).toInt().coerceIn(0, if (placed != null) 1 else moment.fitting.size)
   val low = h < 130 * s
-  val ground = if (chips > 0) h - 14 - chips * (chip + 5) else if (low) h - 12 else h - 24
+  val ground = if (chips > 0) h - 14 - chips * (chip + 5) else if (low) h - 9 else h - 24
   for (index in 0 until chips) {
     val y = h - 8 - chip - (chips - 1 - index) * (chip + 5)
     if (placed != null) placed(placed, 8f, y, w - 16, chip) else offer(moment.fitting[index], 8f, y, w - 16, chip)
   }
-  val top = 16 + (if (low) 19 else 24) * s * .74f + 25 * s
+  val top = 16 + (if (low) 19 else 24) * s * .74f + (if (low) 21 else 25) * s
   val room = ground - top
   if (gap == null || room < 16) return
   val thick = (room * .42f).coerceIn(8f, minOf(38f, w * .13f))
@@ -220,14 +227,16 @@ fun Scene.waitingWithWorm() {
     val mark = minOf(row * .5f, 20f)
     val gap = minOf((row - mark) / 2, 10f)
     val lead = mark + 2 * gap
-    val wide = maxOf(item.minutes * scale, row)
+    // Too narrow for a name beside a square: only the stick then, at its true length.
+    val narrow = w < 150 * s && s < 1.3f
+    val wide = maxOf(item.minutes * scale, if (narrow) 8f else row)
     val end = w - 12 - if (fits != null) 24 else 0
-    pen.box(pen.color, 12f, y, minOf(wide, w - 24), row, 9f, item.color)
-    pen.icon(pen.color, item.icon, 12 + gap, y + (row - mark) / 2, mark)
+    pen.box(pen.color, 12f, y, minOf(wide, w - 24), row, minOf(9f, wide / 2), item.color)
+    if (wide >= row) pen.icon(pen.color, item.icon, 12 + gap, y + (row - mark) / 2, mark)
     val inside = 12 + lead + pen.widthOf(item.title, size, true) + 8 <= 12 + wide
     val base = y + row / 2 + size * .36f
     if (inside) pen.text(pen.color, item.title, 12 + lead, base, size, BLOCK_INK, true)
-    else if (end - 24 - wide > 44 * s) pen.text(pen.ink, item.title, 12 + wide + 8, base, size, Scene.FULL_INK, true, most = end - 24 - wide)
+    else if (end - 24 - wide > (if (narrow) 30 else 44) * s) pen.text(pen.ink, item.title, 12 + wide + 8, base, size, Scene.FULL_INK, true, most = end - 24 - wide)
     else pen.text(pen.color, item.title, 12 + lead, base, size, BLOCK_INK, true, most = wide - lead - 6)
     if (fits != null) {
       val (cx, cy) = w - 22 to y + row / 2

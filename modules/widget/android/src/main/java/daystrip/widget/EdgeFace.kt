@@ -28,9 +28,12 @@ fun Scene.edge() {
   // Any larger would leave no room for the strip itself.
   val size = 12.5f * minOf(s, 1.25f)
   val length = if (lying) w - 8 else h
-  // Room beside the strip for the label.
-  val thick = (if (lying) h - size - 19 else w - 11 - maxOf(24f, pen.widthOf("00m", size, true) + 5)).coerceIn(22f, 56f)
-  val near = if (lying) h - thick - 7 else w - thick - 7
+  // Room beside the strip for the label, unless it is too narrow for both.
+  val across = if (lying) h else w
+  val beside = across - 11 - if (lying) size + 8 else maxOf(24f, pen.widthOf("00m", size, true) + 5)
+  val labelled = beside >= 20
+  val thick = if (labelled) minOf(beside, 56f) else minOf(across - 12, 56f)
+  val near = if (labelled) across - thick - 7 else (across - thick) / 2
   val scale = length / (to - from)
   val start = if (lying) 4f else 0f
   fun at(minutes: Int) = start + (minutes - from) * scale
@@ -48,12 +51,13 @@ fun Scene.edge() {
       val open = if (over) a else maxOf(a, gone + 2)
       val mark = minOf(20f, thick - 14)
       if (b - open < mark + 3) continue
-      val (along, across) = (if (gone > a && !over) open + 3 else (open + b - mark) / 2) to near + (thick - mark) / 2
-      pen.icon(pen.color, task.icon, if (lying) along else across, if (lying) across else along, mark, if (over) BLOCK_INK.at(.6f) else BLOCK_INK)
+      val (along, aside) = (if (gone > a && !over) open + 3 else (open + b - mark) / 2) to near + (thick - mark) / 2
+      pen.icon(pen.color, task.icon, if (lying) along else aside, if (lying) aside else along, mark, if (over) BLOCK_INK.at(.6f) else BLOCK_INK)
     }
   }
+  if (!labelled && label.isNotEmpty()) return marker(label, at(moment.now), size, near, thick, lying)
   val now = at(moment.now).coerceIn(start + 3, start + length - 3)
-  val (a, b) = near - 5 to near + thick + 4
+  val (a, b) = near - 5 to near + thick + 5
   // A dark edge, because the wallpaper can be any colour.
   for ((color, wide) in listOf(0x660C1310 to 6f, Color.WHITE to 3.6f)) {
     if (lying) pen.line(pen.color, now, a, now, b, wide, color) else pen.line(pen.color, a, now, b, now, wide, color)
@@ -63,6 +67,22 @@ fun Scene.edge() {
     val half = pen.widthOf(label, size, true) / 2
     pen.onWallpaper(label, now.coerceIn(half + 4, w - half - 4), near - 9, size, Paint.Align.CENTER)
   } else {
-    pen.onWallpaper(label, near - 9, (now + size * .36f).coerceIn(size, h - 3), size, Paint.Align.RIGHT)
+    // Hours above the minutes when they don't fit next to each other.
+    val lines = if (pen.widthOf(label, size, true) <= near - 10) listOf(label) else label.split(" ")
+    val first = (now + size * .36f - (lines.size - 1) * size * .55f).coerceIn(size, h - 3 - (lines.size - 1) * size * 1.1f)
+    lines.forEachIndexed { index, line -> pen.onWallpaper(line, near - 9, first + index * size * 1.1f, size, Paint.Align.RIGHT) }
   }
+}
+
+/** The line for now with the time on it, where there is no room beside the strip. */
+private fun Scene.marker(label: String, now: Float, size: Float, near: Float, thick: Float, lying: Boolean) {
+  val text = pen.widthOf(label, size, true)
+  val fitting = size * minOf(1f, (w - 10) / text)
+  val wide = if (lying) text + 12 else minOf(w - 2, maxOf(text + 12, thick + 8))
+  val tall = size + 7
+  val (cx, cy) = if (lying) now.coerceIn(wide / 2 + 2, w - wide / 2 - 2) to near + thick / 2
+  else w / 2 to now.coerceIn(tall / 2 + 2, h - tall / 2 - 2)
+  pen.box(pen.color, cx - wide / 2 - 1, cy - tall / 2 - 1, wide + 2, tall + 2, tall / 2 + 1, 0x660C1310)
+  pen.box(pen.color, cx - wide / 2, cy - tall / 2, wide, tall, tall / 2, Color.WHITE)
+  pen.text(pen.color, label, cx, cy + fitting * .36f, fitting, BLOCK_INK, true, Paint.Align.CENTER)
 }

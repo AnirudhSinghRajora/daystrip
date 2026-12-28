@@ -15,6 +15,9 @@ import android.text.TextUtils
 
 const val BLOCK_INK = 0xFF10201A.toInt()
 
+/** How much smaller text may get to fit, before it is cut short. */
+private const val SMALLER = 0.72f
+
 /** Fades a colour. */
 fun Int.at(share: Float) = Color.argb((Color.alpha(this) * share).toInt(), Color.red(this), Color.green(this), Color.blue(this))
 
@@ -102,6 +105,9 @@ class Pen(private val context: Context, val width: Float, val height: Float, pri
     on.restore()
   }
 
+  /** Whether text can be shown whole in a width, if need be a little smaller. */
+  fun fits(text: String, size: Float, most: Float) = widthOf(text, size, heavy = true) * SMALLER <= most
+
   /**
    * Text at its own proportions. Past `most` wide it gets a little smaller, and then ends in
    * dots. Returns its width.
@@ -111,7 +117,7 @@ class Pen(private val context: Context, val width: Float, val height: Float, pri
     heavy: Boolean = false, align: Paint.Align = Paint.Align.LEFT, most: Float = Float.MAX_VALUE,
   ): Float {
     val full = textPaint(size, heavy).measureText(text)
-    val paint = textPaint(size * (most / full).coerceIn(.78f, 1f), heavy).apply { this.color = color }
+    val paint = textPaint(size * (most / full).coerceIn(SMALLER, 1f), heavy).apply { this.color = color }
     val shown = if (most == Float.MAX_VALUE) text
     else TextUtils.ellipsize(text, paint, maxOf(most, 0f), TextUtils.TruncateAt.END).toString()
     val wide = paint.measureText(shown)

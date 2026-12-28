@@ -89,8 +89,13 @@ class Scene(
     val end = x + wide - tall * .35f
     pen.line(pen.color, end - plus, y + tall / 2, end - plus * .2f, y + tall / 2, 2.4f, BLOCK_INK)
     pen.line(pen.color, end - plus * .6f, y + tall / 2 - plus * .4f, end - plus * .6f, y + tall / 2 + plus * .4f, 2.4f, BLOCK_INK)
-    val amount = pen.text(pen.color, amount(item.minutes), end - plus - 7, base, size * .92f, BLOCK_INK, align = Paint.Align.RIGHT)
-    pen.text(pen.color, item.title, x + tall * .38f, base, size, BLOCK_INK, true, most = end - plus - 14 - amount - x - tall * .38f)
+    val room = end - plus - 14 - x - tall * .38f
+    val amount = amount(item.minutes)
+    val side = pen.widthOf(amount, size * .92f)
+    // The name matters more than the length.
+    val both = pen.fits(item.title, size, room - side) || room - side > 90 * s
+    if (both) pen.text(pen.color, amount, end - plus - 7, base, size * .92f, BLOCK_INK, align = Paint.Align.RIGHT)
+    pen.text(pen.color, item.title, x + tall * .38f, base, size, BLOCK_INK, true, most = if (both) room - side else room + 6)
     place(item)?.let { tap(x, y, wide, tall, it) }
   }
 
@@ -101,8 +106,9 @@ class Scene(
     pen.box(pen.color, x, y, wide, tall, tall / 2, recent.item.color)
     val undo = pen.text(pen.color, words["undo"], x + wide - tall * .4f, base, size, BLOCK_INK, true, Paint.Align.RIGHT)
     pen.line(pen.color, x + wide - tall * .4f - undo, base + 3, x + wide - tall * .4f, base + 3, 1.6f, BLOCK_INK)
-    val label = "${time(recent.item.start)}  ${recent.item.title}"
-    pen.text(pen.color, label, x + tall * .38f, base, size, BLOCK_INK, true, most = wide - undo - tall)
+    val room = wide - undo - tall
+    val label = "${time(recent.item.start)}  ${recent.item.title}".takeIf { pen.fits(it, size, room) || room > 130 * s }
+    pen.text(pen.color, label ?: recent.item.title, x + tall * .38f, base, size, BLOCK_INK, true, most = room)
     tap(x, y, wide, tall, undo(recent))
   }
 
