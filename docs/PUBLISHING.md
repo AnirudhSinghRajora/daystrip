@@ -19,7 +19,7 @@
    ```
 
 5. Check the signature with `apksigner verify --print-certs`. It must match the fingerprint in [SECURITY.md](../SECURITY.md).
-6. Install it **over the previous version** on a phone with tasks in it. Check that the tasks are still there, a test reminder arrives and a widget updates.
+6. Install it **over the previous version** on a phone with tasks in it. Check that the tasks are still there, a test reminder arrives and a widget updates. Close it and open it a few times: it should take about a second or less.
 7. Merge, tag it `v0.2.0`, push, and create the GitHub release with the APK named `Daystrip-0.2.0.apk` and its `.sha256` file.
 
 ## The signing key
@@ -35,7 +35,7 @@ Checked on 26 December 2026. Check again before each step.
 | Store           | Needs                                                                                                                                                                             | State                                     |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | GitHub Releases | A signed APK                                                                                                                                                                      | From 0.1.0                                |
-| F-Droid         | A free licence, a build from public source, and no Firebase, Play Services, ads or tracking                                                                                       | Planned for 0.4. Texts are in `fastlane/` |
+| F-Droid         | A free licence, a build from public source, and no Firebase, Play Services, ads or tracking                                                                                       | Planned for 0.5. Texts are in `fastlane/` |
 | Google Play     | A privacy policy and the Data safety form, even when no data is collected. A personal account created after 13 November 2023 also needs 12 testers opted in for 14 days in a row. | Not planned yet                           |
 | App Store       | An Apple Developer membership, a privacy policy linked in the app and the store, and testing on a real iPhone                                                                     | Needs an iPhone version first             |
 
