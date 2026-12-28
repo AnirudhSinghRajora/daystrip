@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
+import { getSettings } from '../settings/useSettings';
 
 export interface Burst {
   id: number;
@@ -15,7 +16,7 @@ export function useBursts() {
 
   const burst = useCallback(
     (x: number, y: number) => {
-      if (calm) return;
+      if (calm || !getSettings().confetti) return;
       nextId.current += 1;
       const id = nextId.current;
       setBursts((current) => [...current, { id, x, y }]);

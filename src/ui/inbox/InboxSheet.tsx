@@ -12,10 +12,10 @@ import {
 } from 'react-native';
 import { guessIcon } from '../../domain/guessIcon';
 import type { InboxTask } from '../../domain/inbox';
-import { DEFAULT_DURATION } from '../../domain/schedule';
 import { NO_DETAILS, TASK_COLORS } from '../../domain/task';
 import type { NewTask } from '../../domain/taskList';
 import { strings } from '../../strings';
+import { getSettings } from '../settings/useSettings';
 import { BottomSheet } from '../sheet/BottomSheet';
 import { useSheetMotion } from '../sheet/useSheetMotion';
 import { type Theme, type } from '../theme';
@@ -61,12 +61,13 @@ export function InboxSheet(props: Props) {
   const submit = () => {
     if (!name) return;
     setTitle('');
+    const { usualLength, usualReminder } = getSettings();
     onAdd({
       title: name,
       icon: guessIcon(name, strings.iconKeywords),
       color: TASK_COLORS[items.length % TASK_COLORS.length] ?? 'marigold',
-      duration: DEFAULT_DURATION,
-      remind: 0,
+      duration: usualLength,
+      remind: usualReminder,
       ...NO_DETAILS,
     });
   };

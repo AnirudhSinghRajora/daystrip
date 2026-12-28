@@ -1,8 +1,11 @@
 import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
+import type { Settings } from '../../domain/settings';
 import { clamp, DAY_MINUTES } from '../../domain/time';
+import { useSettings } from '../settings/useSettings';
 
-const HOUR_HEIGHT = 96;
+/** Compact still leaves room for one line of text in a quarter of an hour. */
+const HOUR_HEIGHT: Record<Settings['hourSize'], number> = { compact: 76, normal: 96, roomy: 128 };
 const GUTTER = 58;
 const MARGIN = 14;
 const INSET = 5;
@@ -26,9 +29,10 @@ export interface Metrics {
 
 export function useMetrics(): Metrics {
   const { width, fontScale } = useWindowDimensions();
+  const { hourSize } = useSettings();
   return useMemo(() => {
     const scale = clamp(fontScale, 1, MAX_TEXT_SCALE);
-    const perMinute = (HOUR_HEIGHT * scale) / 60;
+    const perMinute = (HOUR_HEIGHT[hourSize] * scale) / 60;
     const gutter = GUTTER * scale;
     return {
       scale,
@@ -39,5 +43,5 @@ export function useMetrics(): Metrics {
       inset: INSET,
       track: width - gutter - MARGIN - INSET * 2,
     };
-  }, [width, fontScale]);
+  }, [width, fontScale, hourSize]);
 }

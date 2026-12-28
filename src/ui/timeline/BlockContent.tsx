@@ -5,6 +5,7 @@ import type { Times } from '../../domain/adjust';
 import { progressOf } from '../../domain/steps';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
+import { useSettings } from '../settings/useSettings';
 import { taskIcons } from '../taskIcons';
 import { type } from '../theme';
 import { formatDuration, type TimeFormat } from '../useTimeFormat';
@@ -28,6 +29,7 @@ interface Props {
 export function BlockContent({ task, times, shape, format, scale, ink, ring }: Props) {
   const { start, duration } = times;
   const { done } = task;
+  const { startTimes } = useSettings();
   const progress = progressOf(task.steps);
   const below = [
     strings.timeRange(format.time(start), format.time(start + duration)),
@@ -58,7 +60,7 @@ export function BlockContent({ task, times, shape, format, scale, ink, ring }: P
   const length = shape.length && (
     <View style={[styles.length, shape.range && styles.beside]}>
       {task.routine && <Repeat size={12 * scale} color={ink} strokeWidth={2.4} opacity={0.8} />}
-      {small(formatDuration(duration))}
+      {small(startTimes && shape.crowded ? format.bare(start) : formatDuration(duration))}
     </View>
   );
 

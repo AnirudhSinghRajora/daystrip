@@ -1,8 +1,6 @@
-import Bell from 'lucide-react-native/icons/bell';
 import BellOff from 'lucide-react-native/icons/bell-off';
-import Ellipsis from 'lucide-react-native/icons/ellipsis';
+import SettingsIcon from 'lucide-react-native/icons/settings-2';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import type { ReminderStatus } from '../../modules/reminders';
 import type { CalendarEntry } from '../domain/calendar';
 import type { LocalDate } from '../domain/day';
 import { minutesAhead } from '../domain/layout';
@@ -35,20 +33,19 @@ interface Props {
   passed: number;
   isToday: boolean;
   theme: Theme;
-  /** Null where this phone can't have reminders. */
-  reminders: ReminderStatus | null;
+  /** True when the phone holds reminders back, which has to be easy to see. */
+  remindersOff: boolean;
   onToday: () => void;
   onReminders: () => void;
   /** From the phone's calendar. */
   allDay: readonly CalendarEntry[];
   onAllDay: () => void;
-  /** Undefined when there is nothing in the menu. */
-  onMenu: (() => void) | undefined;
+  onSettings: () => void;
 }
 
 export function DayHeader(props: Props) {
-  const { date, tasks, passed, isToday, theme, reminders, onToday, onReminders } = props;
-  const { allDay, onAllDay, onMenu } = props;
+  const { date, tasks, passed, isToday, theme, remindersOff, onToday, onReminders } = props;
+  const { allDay, onAllDay, onSettings } = props;
   // Large text gets more lines. Otherwise the timeline would jump on days with an all-day event.
   const flexWrap = useWindowDimensions().fontScale > ONE_ROW_TEXT ? 'wrap' : 'nowrap';
   const muted = [type.body, { color: theme.muted }];
@@ -67,32 +64,24 @@ export function DayHeader(props: Props) {
           <Text maxFontSizeMultiplier={MAX_TEXT_SCALE} style={muted}>
             {dayAndMonth(date)}
           </Text>
-          {reminders && (
+          {remindersOff && (
             <Pressable
               onPress={onReminders}
               accessibilityRole="button"
-              accessibilityLabel={
-                reminders.allowed ? strings.reminders.open : strings.reminders.openBlocked
-              }
+              accessibilityLabel={strings.reminders.openBlocked}
               hitSlop={ICON_REACH}
             >
-              {reminders.allowed ? (
-                <Bell size={20} color={theme.muted} strokeWidth={2.4} />
-              ) : (
-                <BellOff size={20} color={theme.now} strokeWidth={2.4} />
-              )}
+              <BellOff size={20} color={theme.now} strokeWidth={2.4} />
             </Pressable>
           )}
-          {onMenu && (
-            <Pressable
-              onPress={onMenu}
-              accessibilityRole="button"
-              accessibilityLabel={strings.more}
-              hitSlop={ICON_REACH}
-            >
-              <Ellipsis size={20} color={theme.muted} strokeWidth={2.4} />
-            </Pressable>
-          )}
+          <Pressable
+            onPress={onSettings}
+            accessibilityRole="button"
+            accessibilityLabel={strings.settings.open}
+            hitSlop={ICON_REACH}
+          >
+            <SettingsIcon size={21} color={theme.muted} strokeWidth={2.4} />
+          </Pressable>
         </View>
       </View>
       <View style={[styles.row, { flexWrap }]}>

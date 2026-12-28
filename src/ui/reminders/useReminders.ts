@@ -72,3 +72,5 @@ export function useReminders(store: TaskStore, format: TimeFormat) {
 
   return { status, sync, ask, sendTest };
 }
+
+export type Reminders = ReturnType<typeof useReminders>;

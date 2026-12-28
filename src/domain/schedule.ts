@@ -2,6 +2,8 @@ import type { Span } from './layout.ts';
 import { clamp, DAY_MINUTES } from './time.ts';
 
 export const DEFAULT_DURATION = 30;
+/** Lengths to choose from, in minutes. */
+export const DURATIONS = [15, 30, 45, 60, 90, 120] as const;
 const START_STEP = 15;
 
 /** Keeps the whole task inside the day. */

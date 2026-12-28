@@ -4,22 +4,16 @@ import ListChecks from 'lucide-react-native/icons/list-checks';
 import RepeatIcon from 'lucide-react-native/icons/repeat';
 import { useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
-import { REMIND_BEFORE } from '../../domain/reminders';
 import type { Repeat, Weekday } from '../../domain/routine';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
+import { RemindOptions } from '../reminders/RemindOptions';
 import { describeRepeat, RepeatOptions } from '../routines/RepeatOptions';
 import { type Theme, type } from '../theme';
 import { formatDuration } from '../useTimeFormat';
 import { type DetailValues, describeDetails } from './Details';
-import { OptionRow } from './OptionRow';
-
-const OFF = -1;
-const REMIND_OPTIONS = [OFF, ...REMIND_BEFORE];
 
 const text = strings.reminders;
-const remindOption = (minutes: number) =>
-  minutes === OFF ? text.off : minutes === 0 ? text.start : formatDuration(minutes);
 const describeRemind = (remind: Task['remind']) =>
   remind === null ? text.none : remind === 0 ? text.atStart : text.before(formatDuration(remind));
 
@@ -78,13 +72,7 @@ export function Extras(props: Props) {
         {chip('details', ListChecks, describeDetails(details))}
       </View>
       {open === 'remind' && remind !== undefined && (
-        <OptionRow
-          options={REMIND_OPTIONS}
-          selected={remind ?? OFF}
-          label={remindOption}
-          theme={theme}
-          onSelect={(minutes) => onRemind(minutes === OFF ? null : minutes)}
-        />
+        <RemindOptions remind={remind} theme={theme} onChange={onRemind} />
       )}
       {open === 'repeat' && repeat !== undefined && (
         <RepeatOptions repeat={repeat} weekday={weekday} theme={theme} onChange={onRepeat} />

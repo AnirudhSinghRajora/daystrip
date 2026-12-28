@@ -23,6 +23,7 @@ import type { TimeFormat } from '../useTimeFormat';
 import type { BarBox } from './FocusBar';
 import { FocusFace, type Paint } from './FocusFace';
 import { useCountdown } from './useCountdown';
+import { useFocusChoices } from './useFocusChoices';
 
 const GROW = { mass: 0.8, damping: 24, stiffness: 210, overshootClamping: true };
 const SHRINK = { duration: 240, easing: Easing.inOut(Easing.cubic) };
@@ -95,6 +96,7 @@ export function FocusScreen(props: Props) {
     return () => clearTimeout(timer);
   }, [task.done, close]);
   const over = shown === 0;
+  useFocusChoices(task, over);
   useEffect(() => {
     if (over) AccessibilityInfo.announceForAccessibility(strings.focus.over);
   }, [over]);

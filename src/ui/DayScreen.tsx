@@ -8,7 +8,6 @@ import { nextFreeStart } from '../domain/schedule';
 import type { Task } from '../domain/task';
 import { DAY_MINUTES } from '../domain/time';
 import { strings } from '../strings';
-import { canBackUp } from './backup/useBackup';
 import { openDay, openEvent } from './calendar/openCalendar';
 import { useCalendar } from './calendar/useCalendar';
 import { DayButtons } from './DayButtons';
@@ -20,10 +19,11 @@ import { CarriedTask } from './inbox/CarriedTask';
 import { InboxSheet } from './inbox/InboxSheet';
 import { useInbox } from './inbox/useInbox';
 import { useInboxDrag } from './inbox/useInboxDrag';
-import { type MenuPanel, MenuPanels } from './MenuPanels';
-import { RemindersSheet } from './reminders/RemindersSheet';
 import { useReminders } from './reminders/useReminders';
 import { DeleteSheet } from './routines/DeleteSheet';
+import type { SettingsPanel } from './settings/MainPage';
+import { SettingsScreen } from './settings/SettingsScreen';
+import { useSettings } from './settings/useSettings';
 import { ADD_BUTTON_SIZE } from './sheet/AddButton';
 import { TaskSheet } from './sheet/TaskSheet';
 import { space, useTheme } from './theme';
@@ -44,7 +44,7 @@ import { useWidget } from './widget/useWidget';
 /** Where the add button starts looking for free time on any day but today. */
 const MORNING = 9 * 60;
 
-type Panel = 'reminders' | 'inbox' | MenuPanel;
+type Panel = 'inbox' | SettingsPanel;
 
 export function DayScreen({ store }: { store: TaskStore }) {
   const theme = useTheme();
@@ -58,6 +58,8 @@ export function DayScreen({ store }: { store: TaskStore }) {
   const reminders = useReminders(store, format);
   const [panel, setPanel] = useState<Panel | null>(null);
   const closePanel = useCallback(() => setPanel(null), []);
+  const [inSettings, setInSettings] = useState(false);
+  const { usualLength } = useSettings();
   const openInbox = useCallback(() => setPanel('inbox'), []);
   const openPanel = (next: Panel) => () => {
     tick();
@@ -91,7 +93,7 @@ export function DayScreen({ store }: { store: TaskStore }) {
   const { draft, editing, tasks, startNew, openTask, close: closeSheet } = editor;
   const calendar = useCalendar(date, syncWidget);
   const { timed: events, allDay } = calendar.day;
-  const freeStart = (duration?: number) =>
+  const freeStart = (duration = usualLength) =>
     nextFreeStart([...tasks, ...events], isToday ? now : MORNING, duration);
 
   const selection = useSelection({
@@ -143,13 +145,14 @@ export function DayScreen({ store }: { store: TaskStore }) {
     onCancel: openInbox,
   });
 
-  const busy = !!(draft || selectedId || panel || landing || deleting);
+  const busy = !!(draft || selectedId || panel || inSettings || landing || deleting);
   const closeTop = useCallback(() => {
     if (panel) setPanel(null);
+    else if (inSettings) setInSettings(false);
     else if (deleting) setDeleting(null);
     else if (draft) closeSheet();
     else select(null);
-  }, [draft, deleting, panel, closeSheet, select, setDeleting]);
+  }, [draft, deleting, panel, inSettings, closeSheet, select, setDeleting]);
   useBackButton(busy ? closeTop : null);
 
   return (
@@ -160,12 +163,15 @@ export function DayScreen({ store }: { store: TaskStore }) {
         passed={passed}
         isToday={isToday}
         theme={theme}
-        reminders={reminders.status}
+        remindersOff={reminders.status?.allowed === false}
         onToday={() => goTo(today)}
         onReminders={openPanel('reminders')}
         allDay={allDay}
         onAllDay={() => openDay(date)}
-        onMenu={canBackUp || calendar.exists ? openPanel('menu') : undefined}
+        onSettings={() => {
+          tick();
+          setInSettings(true);
+        }}
       />
       <DayStrip date={date} today={today} theme={theme} onPick={goTo} />
       <View style={styles.bar}>
@@ -291,20 +297,11 @@ export function DayScreen({ store }: { store: TaskStore }) {
         }}
         onClose={() => setDeleting(null)}
       />
-      {reminders.status && (
-        <RemindersSheet
-          open={panel === 'reminders'}
-          status={reminders.status}
-          theme={theme}
-          bottomInset={insets.bottom}
-          onAllow={() => reminders.ask(true)}
-          onTest={reminders.sendTest}
-          onClose={closePanel}
-        />
-      )}
-      <MenuPanels
+      <SettingsScreen
+        open={inSettings}
         panel={panel}
         store={store}
+        reminders={reminders}
         calendar={calendar}
         theme={theme}
         bottomInset={insets.bottom}
@@ -312,9 +309,11 @@ export function DayScreen({ store }: { store: TaskStore }) {
         onOpen={openPanel}
         onRestored={({ tasks, routines }) => {
           closePanel();
+          setInSettings(false);
           if ([...tasks, ...routines].some(({ remind }) => remind !== null)) ask();
         }}
-        onClose={closePanel}
+        onClosePanel={closePanel}
+        onBack={() => setInSettings(false)}
       />
     </View>
   );

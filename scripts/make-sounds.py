@@ -9,10 +9,7 @@ import struct
 import wave
 
 RATE = 44_100
-OUTPUTS = [
-    "modules/sounds/android/src/main/res/raw/task_done.wav",
-    "modules/sounds/ios/task_done.wav",
-]
+FOLDERS = ["modules/sounds/android/src/main/res/raw", "modules/sounds/ios"]
 
 
 def pluck(t: float, pitch: float, decay: float) -> float:
@@ -36,6 +33,13 @@ def task_done(t: float) -> float:
     )
 
 
+def time_up(t: float) -> float:
+    """Two slow falling notes, B5 then E5, twice. Calmer than an alarm."""
+    return sum(
+        pluck(t - at, 987.77, 5.0) + 0.9 * pluck(t - at - 0.2, 659.26, 4.0) for at in (0, 0.75)
+    )
+
+
 def render(sound, seconds: float, peak: float = 0.55) -> bytes:
     count = int(RATE * seconds)
     samples = [sound(i / RATE) for i in range(count)]
@@ -47,11 +51,13 @@ def render(sound, seconds: float, peak: float = 0.55) -> bytes:
 
 
 if __name__ == "__main__":
-    data = render(task_done, 0.7)
-    for path in OUTPUTS:
-        with wave.open(path, "wb") as file:
-            file.setnchannels(1)
-            file.setsampwidth(2)
-            file.setframerate(RATE)
-            file.writeframes(data)
-        print("wrote", path)
+    for sound, seconds in ((task_done, 0.7), (time_up, 1.9)):
+        data = render(sound, seconds)
+        for folder in FOLDERS:
+            path = f"{folder}/{sound.__name__}.wav"
+            with wave.open(path, "wb") as file:
+                file.setnchannels(1)
+                file.setsampwidth(2)
+                file.setframerate(RATE)
+                file.writeframes(data)
+            print("wrote", path)

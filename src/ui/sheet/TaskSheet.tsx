@@ -4,12 +4,13 @@ import type { LocalDate } from '../../domain/day';
 import { guessIcon } from '../../domain/guessIcon';
 import type { InboxTask } from '../../domain/inbox';
 import { type Repeat, sameRepeat, weekdayOf } from '../../domain/routine';
-import { fitStart } from '../../domain/schedule';
+import { DURATIONS, fitStart } from '../../domain/schedule';
 import { tidySteps } from '../../domain/steps';
 import { type Draft, NO_DETAILS, type Task } from '../../domain/task';
 import type { NewTask } from '../../domain/taskList';
 import { strings } from '../../strings';
 import { tick } from '../haptics';
+import { getSettings } from '../settings/useSettings';
 import type { Theme } from '../theme';
 import { useBackButton } from '../useBackButton';
 import { formatDuration, type TimeFormat } from '../useTimeFormat';
@@ -26,7 +27,6 @@ import { TitleRow } from './TitleRow';
 import { useSheetMotion } from './useSheetMotion';
 
 const START_STEP = 15;
-const DURATIONS = [15, 30, 45, 60, 90, 120];
 const CLOSED: Shown = {
   draft: { start: 0, duration: 30, color: 'marigold' },
   editing: null,
@@ -111,7 +111,7 @@ export function TaskSheet(props: Props) {
     const before = editing ?? item;
     setTitle(before?.title ?? '');
     setDay(date);
-    setRemind(before ? before.remind : 0);
+    setRemind(before ? before.remind : getSettings().usualReminder);
     setRepeat(savedRepeat);
     setDetails(before ? { note: before.note, steps: before.steps } : NO_DETAILS);
     setWriting(false);

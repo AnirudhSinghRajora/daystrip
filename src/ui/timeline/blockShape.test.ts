@@ -8,6 +8,7 @@ const HOUR = 94;
 test('a full-width task keeps everything on one line', () => {
   assert.deepEqual(blockShape(324, HOUR), {
     layout: 'row',
+    crowded: false,
     icon: true,
     text: 'normal',
     smallRing: false,
@@ -41,5 +42,12 @@ test('there is always room for the title', () => {
       if (shape.layout === 'stack')
         assert.ok(headerHeight(shape.smallRing) + shape.titleLines * LINE[shape.text] <= height);
     }
+  }
+});
+
+test('a task beside others knows it is crowded, whatever its height', () => {
+  for (const height of [22, 46, HOUR, HOUR * 2]) {
+    assert.equal(blockShape(155, height).crowded, true);
+    assert.equal(blockShape(324, height).crowded, false);
   }
 });

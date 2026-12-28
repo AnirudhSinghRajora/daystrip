@@ -2,11 +2,11 @@ import { useCallback, useMemo, useState } from 'react';
 import type { TaskStore } from '../data';
 import type { LocalDate } from '../domain/day';
 import type { InboxTask } from '../domain/inbox';
-import { DEFAULT_DURATION } from '../domain/schedule';
 import { type Draft, TASK_COLORS, type Task } from '../domain/task';
 import type { NewTask } from '../domain/taskList';
 import { settle, tick } from './haptics';
 import type { Inbox } from './inbox/useInbox';
+import { getSettings } from './settings/useSettings';
 import type { TaskChange } from './sheet/TaskSheet';
 import type { DayTasks } from './useTasks';
 
@@ -53,7 +53,8 @@ export function useTaskEditor(options: Options) {
     (start: number) => {
       tick();
       const color = TASK_COLORS[count % TASK_COLORS.length] ?? 'marigold';
-      setOpen({ draft: { start, duration: DEFAULT_DURATION, color }, task: null, item: null });
+      const duration = getSettings().usualLength;
+      setOpen({ draft: { start, duration, color }, task: null, item: null });
     },
     [count],
   );

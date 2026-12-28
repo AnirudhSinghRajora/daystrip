@@ -9,6 +9,7 @@ import { type NewTask, type TaskAction, updateTasks } from '../domain/taskList';
 import { strings } from '../strings';
 import { dateShort } from './dates';
 import { celebrate, settle, tick } from './haptics';
+import { getSettings } from './settings/useSettings';
 
 export const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -132,7 +133,7 @@ export function useTasks(store: TaskStore, date: LocalDate, onSaved: () => void)
         tick();
       } else {
         celebrate();
-        playDone();
+        if (getSettings().doneSound) playDone();
       }
       change({ type: 'toggleDone', id });
     },

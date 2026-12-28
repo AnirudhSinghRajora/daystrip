@@ -4,6 +4,7 @@ import type { LocalDate } from '../domain/day';
 import { startAt } from '../domain/schedule';
 import type { Task } from '../domain/task';
 import { tick } from './haptics';
+import { useSettings } from './settings/useSettings';
 
 interface Options {
   store: TaskStore;
@@ -19,10 +20,11 @@ export function useSelection({ store, date, onNew, onOpen, onRemove }: Options) 
   /** A repeating task, while asking how much of it to delete. */
   const [deleting, setDeleting] = useState<Task | null>(null);
 
+  const { usualLength } = useSettings();
   // With a task selected, a tap beside it just lets go of it.
   const onTapEmpty = useCallback(
-    (minute: number) => (selectedId ? select(null) : onNew(startAt(minute))),
-    [selectedId, onNew],
+    (minute: number) => (selectedId ? select(null) : onNew(startAt(minute, usualLength))),
+    [selectedId, onNew, usualLength],
   );
   const onEdit = useCallback(
     (task: Task) => {

@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import type Animated from 'react-native-reanimated';
 import {
   scrollTo,
@@ -44,6 +44,19 @@ export function useDayScroll(perMinute: number, now: number) {
     },
     [height, now, perMinute, scrollRef],
   );
+
+  // When an hour changes size, the middle of the screen stays at the same time.
+  const measured = useRef(perMinute);
+  useEffect(() => {
+    if (measured.current === perMinute) return;
+    const half = height.value / 2;
+    const middle = (scrollY.value + half) / measured.current;
+    measured.current = perMinute;
+    const frame = requestAnimationFrame(() =>
+      scrollRef.current?.scrollTo({ y: Math.max(0, middle * perMinute - half), animated: false }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [perMinute, height, scrollY, scrollRef]);
 
   const onTravel = useCallback(
     (minute: number) => {

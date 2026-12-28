@@ -19,6 +19,7 @@ import type { LocalDate } from '../../domain/day';
 import { minutesInto } from '../../domain/schedule';
 import type { Draft, Task } from '../../domain/task';
 import { lift, settle, tick } from '../haptics';
+import { useSettings } from '../settings/useSettings';
 import { TAP_SLOP, type Theme } from '../theme';
 import type { TimeFormat } from '../useTimeFormat';
 import { AdjustBar } from './AdjustBar';
@@ -83,6 +84,7 @@ export function Timeline(props: Props) {
   const { events, onHeight, onTapEmpty, onToggleDone, onOpenEvent } = props;
   const { date, passed, isToday, swipe, slideStyle } = props;
   const { perMinute } = metrics;
+  const { exactTimes } = useSettings();
   const [dragged, setDragged] = useState<(Times & { id: string; grip: Grip }) | null>(null);
   // During a drag, everything makes room as if the task had already landed.
   const arranged = useMemo(() => {
@@ -151,7 +153,8 @@ export function Timeline(props: Props) {
   );
 
   const selected = arranged.find((task) => task.id === selectedId);
-  const held = landing ?? selected;
+  // Something being dragged always says where it would land.
+  const held = landing ?? (exactTimes || dragged ? selected : undefined);
   const ends = held ? [held.start, held.start + held.duration] : [];
   const taken = isToday ? [passed, ...ends] : ends;
   const nowCovered = ends.some((time) => Math.abs(time - passed) < CLEARANCE);
@@ -203,7 +206,7 @@ export function Timeline(props: Props) {
                 theme={theme}
               />
             )}
-            {selected && (
+            {selected && exactTimes && (
               <SelectedTimes
                 key={selected.id}
                 task={selected}

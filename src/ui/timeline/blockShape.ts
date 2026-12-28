@@ -1,6 +1,8 @@
 export interface BlockShape {
   /** `row` puts everything on one line. `stack` gives the title the full width below. */
   layout: 'row' | 'stack';
+  /** It shares its time with others, so there is less room for words. */
+  crowded: boolean;
   icon: boolean;
   text: 'normal' | 'small' | 'tiny';
   smallRing: boolean;
@@ -29,6 +31,7 @@ export function blockShape(width: number, height: number): BlockShape {
   if (width >= NARROW) {
     return {
       layout: 'row',
+      crowded: false,
       icon: true,
       text: height < 38 ? 'small' : 'normal',
       smallRing: height < 30,
@@ -47,6 +50,7 @@ export function blockShape(width: number, height: number): BlockShape {
     const smallRing = compact || height < 30;
     return {
       layout: 'row',
+      crowded: true,
       icon: width >= 140,
       text,
       smallRing,
@@ -61,6 +65,7 @@ export function blockShape(width: number, height: number): BlockShape {
   const room = height - header - PADDING - (below ? DETAIL : 0);
   return {
     layout: 'stack',
+    crowded: true,
     icon: width >= 50,
     text,
     smallRing: compact,
