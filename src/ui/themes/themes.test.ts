@@ -7,6 +7,8 @@ import { between, channels, contrast, READABLE } from './measure.ts';
 
 /** Enough to tell a mark on the ruler from what is behind it. */
 const VISIBLE = 1.25;
+/** Enough for a large shape. Its words are measured apart from this. */
+const DISTINCT = 1.07;
 /** How strong a finished task's colour stays. The same as in BlockFace. */
 const DONE_SHARE = 0.3;
 
@@ -36,6 +38,12 @@ for (const name of CHOICES.theme) {
           check(`words on ${color}`, theme.blockInk, channels(value), READABLE);
           const pale = between(channels(theme.ribbon), channels(value), DONE_SHARE);
           check(`words on finished ${color}`, theme.ink, pale, READABLE);
+        }
+      });
+
+      test(`${half}: buttons and panels stand out from the background`, () => {
+        for (const place of ['ribbon', 'raised'] as const) {
+          check(place, theme[place], channels(theme.background), DISTINCT);
         }
       });
 

@@ -9,9 +9,9 @@ export interface Shades {
   elapsed: string;
   /** Marks on the ruler. */
   tick: string;
-  /** Buttons and fields on a panel. */
+  /** Buttons and fields on a panel. In light themes it can be the same as the background. */
   chip: string;
-  /** Small panels floating over the timeline. */
+  /** Small panels over the timeline, and buttons right on the background. */
   raised: string;
   ink: string;
   muted: string;

@@ -16,6 +16,7 @@ What changed in each version, newest first. Versions follow [Semantic Versioning
 - **Reminder help for every phone.** One short tip that fits any brand, with one button to the right settings. It's in Settings, then Reminders. The bell at the top now only shows when reminders are off.
 - **New permission:** reading your calendar. Daystrip asks only when you turn this on. It never changes your calendar, and still can't go online.
 - Backup has moved into Settings.
+- In light mode, the "5 more minutes" button in the focus view now looks like a button.
 - The line for the current time is a little darker in light mode, so its label is easier to read.
 
 ## 0.1.0 (28 December 2026)

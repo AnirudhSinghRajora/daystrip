@@ -127,7 +127,7 @@ export function FocusScreen(props: Props) {
     ink: theme.ink,
     main: color,
     onMain: theme.blockInk,
-    side: theme.chip,
+    side: theme.raised,
     behind: theme.background,
   };
   const inside: Paint = {
