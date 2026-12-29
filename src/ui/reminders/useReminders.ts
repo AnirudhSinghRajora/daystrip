@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { nativeReminders, type ReminderStatus } from '../../../modules/reminders';
+import {
+  type NativeReminder,
+  nativeReminders,
+  type ReminderStatus,
+  type ReminderWords,
+} from '../../../modules/reminders';
 import type { TaskStore } from '../../data';
 import { addDays, toLocalDate } from '../../domain/day';
 import { remindersFor } from '../../domain/reminders';
@@ -9,6 +14,7 @@ import type { TimeFormat } from '../useTimeFormat';
 import { askPermission } from './askPermission';
 
 const text = strings.reminders;
+const words: ReminderWords = text.onReminder;
 
 /**
  * How far ahead the phone knows about repeating tasks. It starts over each time the
@@ -34,15 +40,15 @@ export function useReminders(store: TaskStore, format: TimeFormat) {
       .flatMap(([date, tasks]) => remindersFor(date, tasks))
       .sort((a, b) => (a.date === b.date ? a.at - b.at : a.date < b.date ? -1 : 1))
       .slice(0, MOST_REMINDERS)
-      .map(({ minutesBefore, ...reminder }) => {
+      .map(({ minutesBefore, ...reminder }): NativeReminder => {
         const start = format.time(reminder.at + minutesBefore);
         const body =
           minutesBefore > 0
             ? text.startsAt(start)
             : strings.timeRange(start, format.time(reminder.until));
-        return { ...reminder, body };
+        return { ...reminder, body, early: minutesBefore > 0 };
       });
-    nativeReminders.set(JSON.stringify(reminders), text.channel).catch(console.error);
+    nativeReminders.set(JSON.stringify(reminders), JSON.stringify(words)).catch(console.error);
   }, [store, format]);
 
   // Permissions, the clock format and the date can all change while the app is away.
@@ -67,7 +73,7 @@ export function useReminders(store: TaskStore, format: TimeFormat) {
   }, []);
 
   const sendTest = useCallback((seconds: number) => {
-    nativeReminders?.sendTest(text.test.title, text.test.body, seconds, text.channel);
+    nativeReminders?.sendTest(seconds);
   }, []);
 
   return { status, sync, ask, sendTest };

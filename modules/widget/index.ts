@@ -19,6 +19,8 @@ export interface WidgetShades {
   /** Behind the bands of a day. */
   seam: string;
   ink: string;
+  /** The theme's own colour, for reminders. */
+  accent: string;
 }
 
 /** The same shades twice for someone who always wants light, or always dark. */
@@ -39,6 +41,8 @@ export interface WidgetPlan {
   inbox: WidgetTask[];
   words: Record<string, string>;
   look: WidgetLook;
+  /** How reminders are drawn. */
+  reminders: 'block' | 'simple' | 'strip';
 }
 
 declare class Native extends NativeModule<{ onAction: () => void }> {

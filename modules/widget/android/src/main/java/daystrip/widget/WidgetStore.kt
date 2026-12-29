@@ -52,6 +52,8 @@ class WidgetStore(context: Context) {
       days = days.keys().asSequence().associate { LocalDate.parse(it) to days.getJSONArray(it).map(::toItem) },
       inbox = json.getJSONArray("inbox").map(::toItem),
       look = json.optJSONObject("look")?.let(::toLook),
+      reminders = ReminderLook.entries.find { it.name.equals(json.optString("reminders"), ignoreCase = true) }
+        ?: ReminderLook.BLOCK,
     )
   }
 
@@ -66,6 +68,7 @@ class WidgetStore(context: Context) {
     surface = Color.parseColor(shades.getString("surface")),
     seam = Color.parseColor(shades.getString("seam")),
     ink = Color.parseColor(shades.getString("ink")),
+    accent = Color.parseColor(shades.optString("accent").ifEmpty { shades.getString("ink") }),
   )
 
   private fun toItem(item: JSONObject) = Item(

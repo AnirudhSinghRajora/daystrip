@@ -4,17 +4,19 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-/** An alarm went off. */
+/** An alarm went off, or a button on a reminder was tapped. */
 class AlarmReceiver : BroadcastReceiver() {
-  override fun onReceive(context: Context, intent: Intent) {
-    val title = intent.getStringExtra("title")
-    if (title == null) return Scheduler(context).refresh()
-    Notifications(context).show(
-      Scheduler.TEST_ID,
-      title,
-      intent.getStringExtra("body").orEmpty(),
-      intent.getStringExtra("channelName").orEmpty(),
-    )
+  override fun onReceive(context: Context, intent: Intent) = when (intent.action) {
+    TEST -> Scheduler(context).showTest()
+    HIDE -> Notifications(context).hide(intent.getStringExtra("taskId").orEmpty())
+    AGAIN -> Scheduler(context).later(intent.getStringExtra("key").orEmpty(), intent.getStringExtra("taskId").orEmpty())
+    else -> Scheduler(context).refresh()
+  }
+
+  companion object {
+    const val TEST = "test"
+    const val HIDE = "hide"
+    const val AGAIN = "again"
   }
 }
 

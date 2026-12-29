@@ -2,10 +2,11 @@ import type { WidgetLook, WidgetShades } from '../../../modules/widget';
 import type { Settings } from '../../domain/settings.ts';
 import { type Theme, themeFor } from '../themes/index.ts';
 
-const shadesOf = ({ dark, background, ribbon, ink }: Theme): WidgetShades => ({
+const shadesOf = ({ dark, background, ribbon, ink, now }: Theme): WidgetShades => ({
   surface: ribbon,
   seam: dark ? background : ribbon,
   ink,
+  accent: now,
 });
 
 const brightness = (color: string) =>

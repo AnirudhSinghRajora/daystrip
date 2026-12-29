@@ -1,7 +1,13 @@
 package daystrip.widget
 
 /** The colours that differ between light and dark. */
-data class Shades(val surface: Int, val seam: Int, val ink: Int)
+data class Shades(
+  val surface: Int,
+  val seam: Int,
+  val ink: Int,
+  /** The theme's own colour, for the small icon and the buttons of a reminder. */
+  val accent: Int,
+)
 
 /** The theme chosen in the app. Both halves, because Android picks one without telling us. */
 data class Look(

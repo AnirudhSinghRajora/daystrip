@@ -86,4 +86,37 @@ class PlanTest {
     val tomorrow = reminder(780, 825, day.plusDays(1))
     assertEquals(listOf(tomorrow), adjusted(listOf(lunch, tomorrow), hidden, listOf(tomorrow)))
   }
+
+  @Test fun `comes back ten minutes after it was put off, not after it came`() {
+    val lunch = reminder(780, 825)
+    val again = lunch.again(LocalDateTime.parse("2026-12-26T13:04:10"))
+    assertEquals(794L, again.at)
+    assertEquals(listOf(again to at("2026-12-26T13:14:00")), planAt("2026-12-26T13:04:10", lunch, again, shown = setOf(lunch.key)).upcoming)
+  }
+
+  @Test fun `comes back even if the task is over by then`() {
+    val again = reminder(780, 785).again(LocalDateTime.parse("2026-12-26T13:03:00"))
+    assertEquals(listOf(again), planAt("2026-12-26T13:13:00", again).due)
+  }
+
+  @Test fun `can be put off past midnight`() {
+    val again = reminder(1430, 1470).again(LocalDateTime.parse("2026-12-26T23:55:00"))
+    assertEquals(listOf(again to at("2026-12-27T00:05:00")), planAt("2026-12-26T23:55:00", again).upcoming)
+  }
+
+  @Test fun `putting it off twice leaves only the last time`() {
+    val once = reminder(780, 825).again(LocalDateTime.parse("2026-12-26T13:00:00"))
+    val twice = once.again(LocalDateTime.parse("2026-12-26T13:10:00"))
+    assertEquals(listOf(twice), listOf(once).plusAgain(twice))
+    assertEquals(800L, twice.at)
+  }
+
+  @Test fun `one that was put off follows its task`() {
+    val lunch = reminder(780, 825)
+    val again = lunch.again(LocalDateTime.parse("2026-12-26T13:00:00"))
+    assertEquals(listOf(again.copy(title = "Late lunch")), stillWanted(listOf(again), listOf(lunch.copy(title = "Late lunch"))))
+    // Moved, finished or deleted: the reminder it was about no longer exists.
+    assertEquals(emptyList<Reminder>(), stillWanted(listOf(again), listOf(reminder(900, 945))))
+    assertEquals(emptyList<Reminder>(), adjusted(listOf(again), setOf(taskOn("a", day)), emptyList()))
+  }
 }

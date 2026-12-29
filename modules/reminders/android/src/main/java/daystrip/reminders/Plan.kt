@@ -1,7 +1,9 @@
 package daystrip.reminders
 
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 
 /** A reminder at a wall-clock time, so it moves with the phone's clock and time zone. */
@@ -15,7 +17,32 @@ data class Reminder(
   val at: Long,
   /** From here on it is too late to be useful. */
   val until: Long,
+  /** Comes before the start, with another one to follow. */
+  val early: Boolean = false,
 )
+
+/** Minutes until a reminder comes back when someone asks for more time. */
+const val LATER = 10L
+private const val AGAIN = "|again|"
+
+/** The key it had when it came the first time. */
+private val Reminder.first get() = key.substringBefore(AGAIN)
+
+/** The same reminder once more. It comes even if the task is over by then, because they asked. */
+fun Reminder.again(now: LocalDateTime): Reminder {
+  // To the nearest minute, because reminders have no seconds.
+  val at = Duration.between(date.atStartOfDay(), now.plusSeconds(30)).toMinutes() + LATER
+  return copy(key = "$first$AGAIN$at", at = at, until = maxOf(until, at + LATER))
+}
+
+/** Adds one that comes back, in place of an earlier request for the same reminder. */
+fun List<Reminder>.plusAgain(again: Reminder) = filter { it.first != again.first } + again
+
+/** Those that should still come back after the app changed the list, with any new wording. */
+fun stillWanted(again: List<Reminder>, reminders: List<Reminder>): List<Reminder> {
+  val known = reminders.associateBy { it.key }
+  return again.mapNotNull { item -> known[item.first]?.let { item.copy(title = it.title, body = it.body) } }
+}
 
 /** A task on a day, as [adjusted] knows it. */
 fun taskOn(taskId: String, date: LocalDate) = "$taskId|$date"

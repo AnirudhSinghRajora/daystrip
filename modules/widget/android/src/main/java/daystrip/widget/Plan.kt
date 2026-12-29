@@ -26,7 +26,11 @@ data class Plan(
   val inbox: List<Item>,
   /** Null in a plan from a version without themes. The colours in `res` are used then. */
   val look: Look? = null,
+  val reminders: ReminderLook = ReminderLook.BLOCK,
 )
+
+/** How reminders look, as chosen in the app. */
+enum class ReminderLook { BLOCK, SIMPLE, STRIP }
 
 /** Something done on a widget that the app hasn't saved yet. Each can safely be repeated. */
 data class Action(

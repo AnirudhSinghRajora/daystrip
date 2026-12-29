@@ -26,6 +26,14 @@ test('someone who always wants one half gets it whatever the phone does', () => 
   }
 });
 
+for (const theme of CHOICES.theme) {
+  test(`${theme}: reminders get the theme's own colour, one for light and one for dark`, () => {
+    const { look } = widgetLook({ theme, mode: 'phone', black: false });
+    for (const { accent } of [look.light, look.dark]) assert.match(accent, /^#[0-9A-F]{6}$/i);
+    assert.notEqual(look.light.accent, look.dark.accent);
+  });
+}
+
 test('a pure black background shows between the bands', () => {
   const { look } = widgetLook({ theme: 'daystrip', mode: 'phone', black: true });
   assert.equal(look.dark.seam, '#000000');

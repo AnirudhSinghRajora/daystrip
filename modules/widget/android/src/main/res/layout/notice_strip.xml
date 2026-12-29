@@ -1,0 +1,19 @@
+<!-- The words are a stencil, because the phone decides whether the card behind them is light or dark. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/notice"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content">
+  <ImageView
+    android:id="@+id/color"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:importantForAccessibility="no"
+    android:scaleType="fitStart" />
+  <ImageView
+    android:id="@+id/ink"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:importantForAccessibility="no"
+    android:scaleType="fitStart"
+    android:tint="@color/notice_ink" />
+</FrameLayout>

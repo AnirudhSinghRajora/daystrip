@@ -2,6 +2,12 @@
 
 What changed in each version, newest first. Versions follow [Semantic Versioning](https://semver.org): before 1.0, the middle number goes up for new features and the last one for fixes.
 
+## Not released yet
+
+- **Reminders that look like Daystrip.** They use your theme, the task's own colour and icon, and name what comes next. Choose between the task's block, a simple one and a strip of your day in Settings, then Reminders.
+- **Done and 10 more minutes,** right on the reminder, without opening the app.
+- Reminders now show the worm instead of three bars.
+
 ## 0.3.0 (28 December 2026)
 
 Two steps of the [roadmap](docs/ROADMAP.md) at once: your calendar (0.2) and settings (0.3).

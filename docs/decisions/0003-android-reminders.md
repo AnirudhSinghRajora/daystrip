@@ -12,6 +12,7 @@ Date: 26 December 2026. Status: accepted for Android. iOS reminders are not buil
 - Only the next 64 reminders have alarms. Each one that fires sets the next ones again.
 - Alarms are set again after a restart, an app update, or a change of clock, time zone or permission.
 - A reminder missed while the phone was off still shows if its task is still on. After that it is dropped, not piled up.
+- What a reminder looks like is [decision 8](0008-how-reminders-look.md).
 
 ## Why
 

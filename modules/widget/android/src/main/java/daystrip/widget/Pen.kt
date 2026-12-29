@@ -135,7 +135,16 @@ class Pen(private val context: Context, val width: Float, val height: Float, pri
       Paint.Align.CENTER -> x - wide / 2
       Paint.Align.RIGHT -> x - wide
     }
-    on.drawText(shown, left, y, paint)
+    if (!inkLayer.isInitialized() || on !== ink || !EMOJI.containsMatchIn(shown)) {
+      on.drawText(shown, left, y, paint)
+      return wide
+    }
+    // The ink layer is a stencil, where a small picture would become a blot.
+    var at = left
+    for ((part, picture) in parts(shown)) {
+      (if (picture) this.color else on).drawText(part, at, y, paint)
+      at += paint.measureText(part)
+    }
     return wide
   }
 
@@ -169,6 +178,15 @@ class Pen(private val context: Context, val width: Float, val height: Float, pri
       addRoundRect(box, r, r, Path.Direction.CW)
     }
     on.drawPath(outside, fill(Color.BLACK).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
+  }
+
+  /** Breaks text between words into lines of at most `most` wide. The last one takes what is left. */
+  fun lines(text: String, size: Float, most: Float, count: Int): List<String> {
+    if (count == 1 || widthOf(text, size, heavy = true) <= most) return listOf(text)
+    val words = text.split(" ")
+    val first = (words.size - 1 downTo 1).map { words.take(it).joinToString(" ") }
+      .firstOrNull { widthOf(it, size, heavy = true) <= most } ?: return listOf(text)
+    return listOf(first) + lines(text.drop(first.length + 1), size, most, count - 1)
   }
 
   fun widthOf(text: String, size: Float, heavy: Boolean = false) = textPaint(size, heavy).measureText(text)

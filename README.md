@@ -37,19 +37,19 @@ If you like visual planners such as Tiimo or Structured but want one that's free
 
 ## What it does
 
-|                        |                                                                                                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🗓️ **Timeline**        | Tap an empty time to add a task. Hold and drag to move it, or pull its edge to change how long it takes. Tasks at the same time sit side by side. |
-| 🔁 **Repeating tasks** | Every day, on the weekdays you choose, or every few days. Change or skip one day without touching the rest.                                       |
-| 📥 **Inbox**           | For things without a time yet. Drag them onto your day when you're ready.                                                                         |
-| 📅 **Your calendar**   | Events from your phone's calendar sit beside your tasks, if you turn it on. Daystrip only reads them.                                             |
-| 🔔 **Reminders**       | At the start, and up to 30 minutes before. They're set again after a restart, and stay at the right local time when you travel.                   |
-| 🎯 **Focus view**      | The current task, its steps and the time left. Add five minutes when you need them.                                                               |
-| 📝 **Notes and steps** | Break a task into small parts and tick them off.                                                                                                  |
-| 📱 **Widgets**         | Ten of them, and they work without opening the app. See below.                                                                                    |
-| 💾 **Backup**          | Everything in one file, in a [documented format](docs/BACKUP_FORMAT.md).                                                                          |
-| 🎨 **Themes**          | Eight of them, each light or dark, and the widgets follow. Settings change the timeline, sounds, vibration and more.                              |
-| ♿ **For everyone**    | Large text, screen readers and reduced motion. Everything you can drag also has buttons.                                                          |
+|                        |                                                                                                                                                                                                            |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🗓️ **Timeline**        | Tap an empty time to add a task. Hold and drag to move it, or pull its edge to change how long it takes. Tasks at the same time sit side by side.                                                          |
+| 🔁 **Repeating tasks** | Every day, on the weekdays you choose, or every few days. Change or skip one day without touching the rest.                                                                                                |
+| 📥 **Inbox**           | For things without a time yet. Drag them onto your day when you're ready.                                                                                                                                  |
+| 📅 **Your calendar**   | Events from your phone's calendar sit beside your tasks, if you turn it on. Daystrip only reads them.                                                                                                      |
+| 🔔 **Reminders**       | At the start, and up to 30 minutes before, in three designs. Tap Done or get 10 more minutes without opening the app. They're set again after a restart, and stay at the right local time when you travel. |
+| 🎯 **Focus view**      | The current task, its steps and the time left. Add five minutes when you need them.                                                                                                                        |
+| 📝 **Notes and steps** | Break a task into small parts and tick them off.                                                                                                                                                           |
+| 📱 **Widgets**         | Ten of them, and they work without opening the app. See below.                                                                                                                                             |
+| 💾 **Backup**          | Everything in one file, in a [documented format](docs/BACKUP_FORMAT.md).                                                                                                                                   |
+| 🎨 **Themes**          | Eight of them, each light or dark, and the widgets follow. Settings change the timeline, sounds, vibration and more.                                                                                       |
+| ♿ **For everyone**    | Large text, screen readers and reduced motion. Everything you can drag also has buttons.                                                                                                                   |
 
 ### Eight themes
 

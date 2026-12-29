@@ -22,7 +22,8 @@ const toWidgetTask = (task: Task | InboxTask, blocks: Theme['blocks']): WidgetTa
 
 /** The coming days as the widgets need them, so they can follow the day without the app. */
 export function widgetPlan(store: TaskStore, today: LocalDate): WidgetPlan {
-  const { look, blocks } = widgetLook(getSettings());
+  const settings = getSettings();
+  const { look, blocks } = widgetLook(settings);
   const through = addDays(today, DAYS - 1);
   const days = [...store.daysFrom(today, through)].filter(([date]) => date <= through);
   return {
@@ -44,5 +45,6 @@ export function widgetPlan(store: TaskStore, today: LocalDate): WidgetPlan {
     inbox: store.inbox().map((task) => toWidgetTask(task, blocks)),
     words: strings.widget,
     look,
+    reminders: settings.reminderLook,
   };
 }

@@ -44,6 +44,8 @@ export interface Settings extends Record<VibrationKey, boolean> {
   usualLength: number;
   /** As in a task: minutes before the start, 0 for at the start, null for none. */
   usualReminder: Task['remind'];
+  /** How reminders are drawn: as the task's block, like any other app, or on a strip of the day. */
+  reminderLook: 'block' | 'simple' | 'strip';
   doneSound: boolean;
   confetti: boolean;
   /** Only while the focus view is open. */
@@ -67,6 +69,7 @@ export const CHOICES: { readonly [K in keyof Settings]: readonly Settings[K][] }
   hourLines: ON_OFF,
   usualLength: DURATIONS,
   usualReminder: [null, ...REMIND_BEFORE],
+  reminderLook: ['block', 'simple', 'strip'],
   doneSound: ON_OFF,
   confetti: ON_OFF,
   keepAwake: ON_OFF,
@@ -89,6 +92,7 @@ export const DEFAULTS: Settings = {
   hourLines: false,
   usualLength: DEFAULT_DURATION,
   usualReminder: 0,
+  reminderLook: 'block',
   doneSound: true,
   confetti: true,
   keepAwake: false,

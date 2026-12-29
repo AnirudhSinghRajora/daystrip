@@ -9,6 +9,7 @@ import { BottomSheet } from '../sheet/BottomSheet';
 import { SheetButton } from '../sheet/SheetButton';
 import { useSheetMotion } from '../sheet/useSheetMotion';
 import { type Theme, type } from '../theme';
+import { ReminderLooks } from './ReminderLooks';
 
 const text = strings.reminders;
 /** Long enough to lock the phone, which is when reminders are most likely to be held back. */
@@ -58,6 +59,7 @@ export function RemindersSheet(props: Props) {
           <SheetButton label={text.allow} theme={theme} primary onPress={onAllow} />
         </>
       )}
+      {status.allowed && <ReminderLooks theme={theme} />}
       <Pressable
         disabled={!status.allowed}
         onPress={() => {

@@ -18,8 +18,8 @@ class RemindersModule : Module() {
     Name("DaystripReminders")
 
     // In the background, because setting many alarms takes a moment.
-    AsyncFunction("set") { json: String, channelName: String ->
-      Scheduler(context).replace(json, channelName)
+    AsyncFunction("set") { json: String, words: String ->
+      Scheduler(context).replace(json, words)
     }
 
     Function("status") {
@@ -31,9 +31,7 @@ class RemindersModule : Module() {
       )
     }
 
-    Function("sendTest") { title: String, body: String, seconds: Int, channelName: String ->
-      Scheduler(context).test(title, body, seconds, channelName)
-    }
+    Function("sendTest") { seconds: Int -> Scheduler(context).test(seconds) }
 
     Function("openNotificationSettings") {
       open(

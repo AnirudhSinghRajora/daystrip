@@ -1,0 +1,26 @@
+<!-- The ground follows the words. A FrameLayout wouldn't stretch it. -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/notice"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content">
+  <ImageView
+    android:id="@+id/ground"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_alignTop="@+id/main"
+    android:layout_alignBottom="@+id/main"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY"
+    android:src="@drawable/notice_block" />
+  <ImageView
+    android:id="@id/main"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:importantForAccessibility="no" />
+  <ImageView
+    android:id="@+id/aside"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_alignParentEnd="true"
+    android:importantForAccessibility="no" />
+</RelativeLayout>

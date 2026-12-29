@@ -31,6 +31,7 @@ const iconKeywords: IconKeywords = {
 
 /** English is the source language. Copy this file to add another one. */
 export const en = {
+  appName: 'Daystrip',
   duration: (hours: number, minutes: number) =>
     [hours > 0 && `${hours}h`, (minutes > 0 || hours === 0) && `${minutes}m`]
       .filter(Boolean)
@@ -129,8 +130,6 @@ export const en = {
     spoken: 'repeats',
   },
   reminders: {
-    /** Shown in the phone's own notification settings. */
-    channel: 'Task reminders',
     off: 'Off',
     start: 'Start',
     none: 'No reminder',
@@ -152,7 +151,19 @@ export const en = {
     openSettings: 'Open app settings',
     sendTest: 'Send a test reminder',
     testSent: (seconds: number) => `Coming in ${seconds} seconds. Lock your phone.`,
-    test: { title: 'Test reminder', body: 'Reminders can reach you.' },
+    look: 'How they look',
+    /** On the small example. */
+    until: (time: string) => `until ${time}`,
+    looks: { block: 'Block', simple: 'Simple', strip: 'Day strip' },
+    /** Used by the phone while the app is closed. */
+    onReminder: {
+      /** Shown in the phone's own notification settings. */
+      channel: 'Task reminders',
+      done: 'Done',
+      later: '10 more minutes',
+      testTitle: 'Test reminder',
+      testBody: 'Reminders can reach you.',
+    },
   },
   settings: {
     title: 'Settings',
@@ -316,6 +327,8 @@ export const en = {
     /** In reminders for tasks added on a widget. */
     range: '% – %',
     startsAt: 'Starts at %',
+    /** In reminders: the next task, and when it starts. */
+    thenAt: 'Then % at %',
   },
   titlePlaceholder: 'What are you doing?',
   close: 'Close',

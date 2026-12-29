@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <application>
     <receiver android:name=".TapReceiver" android:exported="false" />
+    <!-- Starts with the app's process, to draw reminders. See ReminderNotice.kt. -->
+    <provider
+      android:name=".ReminderNoticeSetup"
+      android:authorities="${applicationId}.reminders"
+      android:exported="false" />
     <receiver android:name=".TickReceiver" android:exported="false">
       <intent-filter>
         <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />

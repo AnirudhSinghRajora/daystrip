@@ -6,9 +6,8 @@ import org.json.JSONObject
 class Words(private val all: JSONObject) {
   operator fun get(name: String): String = all.optString(name)
 
-  /** Fills the gap in a sentence such as "until %". */
-  fun with(name: String, vararg values: String): String =
-    values.fold(get(name)) { text, value -> text.replaceFirst("%", value) }
+  /** Fills the gaps in a sentence such as "until %". */
+  fun with(name: String, vararg values: String): String = fill(get(name), *values)
 
   /** Such as 1h 30m. */
   fun duration(minutes: Int): String {
@@ -18,6 +17,14 @@ class Words(private val all: JSONObject) {
       rest == 0 -> with("hours", "$hours")
       else -> "${with("hours", "$hours")} ${with("minutes", "$rest")}"
     }
+  }
+}
+
+/** Puts values in the gaps, in order. A % in a value, as in "50% off", is not a gap. */
+fun fill(text: String, vararg values: String): String {
+  val parts = text.split("%")
+  return parts.withIndex().joinToString("") { (index, part) ->
+    if (index == parts.lastIndex) part else part + values.getOrElse(index) { "%" }
   }
 }
 

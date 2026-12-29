@@ -8,6 +8,18 @@ export interface NativeReminder {
   date: string;
   at: number;
   until: number;
+  /** Comes before the start, with another one to follow. */
+  early: boolean;
+}
+
+/** What the phone writes on reminders by itself. */
+export interface ReminderWords {
+  /** Their name in the phone's own notification settings. */
+  channel: string;
+  done: string;
+  later: string;
+  testTitle: string;
+  testBody: string;
 }
 
 export interface ReminderStatus {
@@ -20,9 +32,11 @@ export interface ReminderStatus {
 }
 
 interface Native {
-  set(json: string, channelName: string): Promise<void>;
+  /** Takes a list of NativeReminder and the ReminderWords, both as JSON. */
+  set(reminders: string, words: string): Promise<void>;
   status(): ReminderStatus;
-  sendTest(title: string, body: string, seconds: number, channelName: string): void;
+  /** Uses the words that were last handed over. */
+  sendTest(seconds: number): void;
   openNotificationSettings(): void;
   openAppSettings(): void;
 }

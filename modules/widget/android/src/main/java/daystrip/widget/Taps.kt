@@ -49,7 +49,7 @@ class Taps(private val context: Context) {
     val before = item.remind ?: return emptyList()
     fun reminder(before: Int, until: Int, body: String): Reminder {
       val at = item.start - before
-      return Reminder("${item.id}|$date|$at|$before", item.id, item.title, body, date, at.toLong(), until.toLong())
+      return Reminder("${item.id}|$date|$at|$before", item.id, item.title, body, date, at.toLong(), until.toLong(), early = before > 0)
     }
     val atStart = reminder(0, item.end, store.words.with("range", time(item.start), time(item.end)))
     val early = reminder(before, item.start, store.words.with("startsAt", time(item.start)))
