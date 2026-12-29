@@ -100,8 +100,14 @@ class Pen(private val context: Context, val width: Float, val height: Float, pri
 
   fun fill(on: Canvas, path: Path, color: Int) = on.drawPath(path, fill(color))
 
-  fun icon(on: Canvas, name: String, x: Float, y: Float, size: Float, color: Int) =
-    drawable(on, taskIcon(name), x, y, size, color)
+  /** A task's icon, from its drawing. */
+  fun icon(on: Canvas, drawing: String, x: Float, y: Float, size: Float, color: Int) {
+    on.save()
+    on.translate(x, y)
+    on.scale(size / 24, size / 24)
+    on.drawPath(iconPath(drawing), stroke(color, 2.2f))
+    on.restore()
+  }
 
   fun drawable(on: Canvas, id: Int, x: Float, y: Float, size: Float, color: Int) {
     val picture = context.getDrawable(id)?.mutate() ?: return

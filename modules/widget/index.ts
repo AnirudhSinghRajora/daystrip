@@ -3,6 +3,7 @@ import { NativeModule, requireOptionalNativeModule } from 'expo';
 export interface WidgetTask {
   id: string;
   title: string;
+  /** A name in the plan's `icons`. */
   icon: string;
   /** Such as #F6BC3B. */
   color: string;
@@ -39,6 +40,8 @@ export interface WidgetPlan {
   days: Record<string, WidgetTask[]>;
   /** Tasks with no time yet, newest first. */
   inbox: WidgetTask[];
+  /** The drawings of the icons these tasks have, by name. See src/ui/icons/drawings.ts. */
+  icons: Record<string, string>;
   words: Record<string, string>;
   look: WidgetLook;
   /** How reminders are drawn. */

@@ -6,6 +6,7 @@ import java.time.LocalDate
 data class Item(
   val id: String,
   val title: String,
+  /** Its drawing, or empty if there is none. */
   val icon: String,
   val color: Int,
   val start: Int,

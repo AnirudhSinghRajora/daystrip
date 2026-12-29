@@ -23,7 +23,7 @@ Date: 27 December 2026. Status: accepted for Android. The iOS widgets are not bu
 - The rules for "now" and for reminders exist in Kotlin as well as TypeScript, because a tap has to work while the app is closed. `MomentTest.kt` covers the Kotlin side. Change both together.
 - A screen reader gets one description for the whole widget, plus one for each button, because the text is part of a picture.
 - Android limits the memory for a widget's pictures. Very large ones are drawn a little less sharp to stay below it.
-- The colours in `values/colors.xml` repeat a few from the Daystrip theme, for widgets drawn before the app was opened. The icons are copies made by `scripts/make-widget-icons.mjs`.
+- The colours in `values/colors.xml` repeat a few from the Daystrip theme, for widgets drawn before the app was opened. The icons come with the plan as drawings, so a new one needs no change here.
 - The pictures in the phone's list of widgets (`preview_….png`) are saved drawings. Replace them when a widget's look changes.
 - After two weeks without opening the app, the widgets ask to be opened.
 - The names in the phone's list are Android resources, not in `src/strings`.

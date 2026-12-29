@@ -1,7 +1,7 @@
 import type { Nudge } from '../domain/adjust';
-import type { IconKeywords } from '../domain/guessIcon';
 import type { ThemeName } from '../domain/settings';
 import type { TaskColor } from '../domain/task';
+import { iconGroups, iconKeywords, iconWords } from './enIcons.ts';
 
 const colors: Record<TaskColor, string> = {
   marigold: 'Marigold',
@@ -12,24 +12,7 @@ const colors: Record<TaskColor, string> = {
   lagoon: 'Lagoon',
 };
 
-/** Words in a task's title that pick its icon. Lower case, whole words. */
-const iconKeywords: IconKeywords = {
-  call: ['call', 'phone', 'ring', 'meeting', 'standup', 'interview'],
-  coffee: ['coffee', 'tea', 'chai', 'break'],
-  meal: ['breakfast', 'lunch', 'dinner', 'cook', 'eat', 'meal'],
-  exercise: ['gym', 'workout', 'exercise', 'yoga', 'run', 'stretch', 'training'],
-  walk: ['walk', 'dog', 'hike'],
-  study: ['study', 'read', 'class', 'lecture', 'homework', 'revise', 'exam'],
-  shopping: ['shop', 'shopping', 'groceries', 'buy'],
-  home: ['clean', 'laundry', 'tidy', 'dishes', 'chores'],
-  travel: ['drive', 'commute', 'bus', 'train', 'flight', 'travel'],
-  music: ['music', 'guitar', 'piano', 'practice', 'sing'],
-  sleep: ['sleep', 'nap', 'bed', 'wind'],
-  sun: ['morning', 'wake', 'shower', 'routine'],
-  work: ['work', 'code', 'write', 'email', 'emails', 'report', 'project', 'focus'],
-};
-
-/** English is the source language. Copy this file to add another one. */
+/** English is the source language. Copy this file and `enIcons.ts` to add another one. */
 export const en = {
   appName: 'Daystrip',
   duration: (hours: number, minutes: number) =>
@@ -347,6 +330,20 @@ export const en = {
     longer: 'Longer',
   } satisfies Record<Nudge, string>,
   colors,
+  icons: {
+    choose: (icon: string) => `Icon: ${icon}`,
+    chooseHint: 'Choose another icon',
+    title: 'Icons',
+    search: 'Search icons',
+    clear: 'Clear the search',
+    recent: 'Recent',
+    /** Goes back to the icon that fits the name. */
+    automatic: 'Match name',
+    automaticHint: 'Picks the icon from the task’s name',
+    none: 'No icon found. Try a simpler word.',
+    groups: iconGroups,
+    words: iconWords,
+  },
   iconKeywords,
 };
 

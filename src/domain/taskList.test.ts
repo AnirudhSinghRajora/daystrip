@@ -48,7 +48,7 @@ test('a new task starts unfinished', () => {
 test('guesses icons from whole words only', () => {
   assert.equal(guessIcon('Gym with Sam', en.iconKeywords), 'exercise');
   assert.equal(guessIcon('Buy a brunch gift', en.iconKeywords), 'shopping');
-  assert.equal(guessIcon('Trunk repair', en.iconKeywords), 'circle');
+  assert.equal(guessIcon('Trunk show', en.iconKeywords), 'circle');
   assert.equal(guessIcon('', en.iconKeywords), 'circle');
 });
 

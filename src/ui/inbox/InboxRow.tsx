@@ -4,7 +4,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 import type { InboxTask } from '../../domain/inbox';
 import { strings } from '../../strings';
-import { taskIcons } from '../taskIcons';
+import { TaskIcon } from '../icons/TaskIcon';
 import { type Theme, type } from '../theme';
 import { formatDuration } from '../useTimeFormat';
 import { type InboxDragControls, useRowGestures } from './useInboxDrag';
@@ -23,7 +23,6 @@ interface Props {
 
 export function InboxRow({ item, carried, theme, controls, onPick, onDelete }: Props) {
   const gestures = useRowGestures(item, controls, () => onPick(item));
-  const Icon = taskIcons[item.icon];
   const duration = formatDuration(item.duration);
   const onAction = ({ nativeEvent }: AccessibilityActionEvent) =>
     nativeEvent.actionName === 'delete' ? onDelete(item) : onPick(item);
@@ -42,7 +41,7 @@ export function InboxRow({ item, carried, theme, controls, onPick, onDelete }: P
         style={[styles.row, { backgroundColor: theme.chip, opacity: carried ? 0.3 : 1 }]}
       >
         <View style={[styles.badge, { backgroundColor: theme.blocks[item.color] }]}>
-          <Icon size={19} color={theme.blockInk} strokeWidth={2.3} />
+          <TaskIcon icon={item.icon} size={19} color={theme.blockInk} strokeWidth={2.3} />
         </View>
         <Text
           numberOfLines={2}

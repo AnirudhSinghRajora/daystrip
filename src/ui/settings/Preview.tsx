@@ -1,7 +1,8 @@
 import { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { TaskIcon } from '../../domain/icons';
 import { assignLanes } from '../../domain/layout';
-import { NO_DETAILS, type Task, type TaskColor, type TaskIcon } from '../../domain/task';
+import { NO_DETAILS, type Task, type TaskColor } from '../../domain/task';
 import { strings } from '../../strings';
 import type { Theme } from '../theme';
 import { BlockFace } from '../timeline/BlockFace';

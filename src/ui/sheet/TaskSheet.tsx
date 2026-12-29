@@ -1,16 +1,14 @@
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, type TextInput, View } from 'react-native';
 import type { LocalDate } from '../../domain/day';
-import { guessIcon } from '../../domain/guessIcon';
 import type { InboxTask } from '../../domain/inbox';
 import { type Repeat, sameRepeat, weekdayOf } from '../../domain/routine';
 import { DURATIONS, fitStart } from '../../domain/schedule';
-import { tidySteps } from '../../domain/steps';
-import { type Draft, NO_DETAILS, type Task } from '../../domain/task';
+import type { Draft, Task } from '../../domain/task';
 import type { NewTask } from '../../domain/taskList';
 import { strings } from '../../strings';
 import { tick } from '../haptics';
-import { getSettings } from '../settings/useSettings';
+import { IconPicker } from '../icons/IconPicker';
 import type { Theme } from '../theme';
 import { useBackButton } from '../useBackButton';
 import { formatDuration, type TimeFormat } from '../useTimeFormat';
@@ -25,6 +23,7 @@ import { SheetButton } from './SheetButton';
 import { Stepper } from './Stepper';
 import { TitleRow } from './TitleRow';
 import { useSheetMotion } from './useSheetMotion';
+import { useTaskForm } from './useTaskForm';
 
 const START_STEP = 15;
 const CLOSED: Shown = {
@@ -85,18 +84,20 @@ export function TaskSheet(props: Props) {
   const typing = open && editing === null && item === null;
   const motion = useSheetMotion(open, typing, bottomInset);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
-  const [title, setTitle] = useState('');
-  const [day, setDay] = useState(date);
-  const [remind, setRemind] = useState<Task['remind']>(0);
-  const [repeat, setRepeat] = useState<Repeat | null>(null);
-  const [details, setDetails] = useState(NO_DETAILS);
-  /** Details take the place of the rest, so the sheet stays short over the keyboard. */
-  const [writing, setWriting] = useState(false);
-  const stopWriting = useCallback(() => {
+  const form = useTaskForm({ open, saved: editing ?? item, savedRepeat, date });
+  const { day, repeat, details, values } = form;
+  /** These take the place of the rest, so the sheet stays short over the keyboard. */
+  const [inside, setInside] = useState<'details' | 'icons' | null>(null);
+  const goInside = (next: 'details' | 'icons') => {
+    tick();
     Keyboard.dismiss();
-    setWriting(false);
+    setInside(next);
+  };
+  const comeBack = useCallback(() => {
+    Keyboard.dismiss();
+    setInside(null);
   }, []);
-  useBackButton(open && writing ? stopWriting : null);
+  useBackButton(open && inside ? comeBack : null);
 
   // Keeps showing the last task while the sheet slides away.
   const [last, setLast] = useState(CLOSED);
@@ -108,15 +109,9 @@ export function TaskSheet(props: Props) {
 
   useEffect(() => {
     if (!open) return Keyboard.dismiss();
-    const before = editing ?? item;
-    setTitle(before?.title ?? '');
-    setDay(date);
-    setRemind(before ? before.remind : getSettings().usualReminder);
-    setRepeat(savedRepeat);
-    setDetails(before ? { note: before.note, steps: before.steps } : NO_DETAILS);
-    setWriting(false);
-    if (!before) input.current?.focus();
-  }, [open, editing, item, savedRepeat, date]);
+    setInside(null);
+    if (typing) input.current?.focus();
+  }, [open, typing]);
 
   const change = (part: Partial<Draft>) => {
     tick();
@@ -124,29 +119,12 @@ export function TaskSheet(props: Props) {
     onChange({ ...next, start: fitStart(next.start, next.duration) });
   };
 
-  const changeDay = (next: LocalDate) => {
-    tick();
-    setDay(next);
-  };
-
-  const name = title.trim();
-  const guess = guessIcon(name, strings.iconKeywords);
-  // A new name only changes the icon if it clearly suggests another one.
-  const keepIcon = before && (name === before.title || guess === 'circle');
-  const icon = keepIcon ? before.icon : guess;
+  const name = values.title;
   // A task stretched by hand can have any length, so that joins the usual ones.
   const durations = before
     ? [...new Set([...DURATIONS, before.duration])].sort((a, b) => a - b)
     : DURATIONS;
-  const { note, steps } = details;
-  const task = {
-    ...shown,
-    title: name,
-    icon,
-    remind,
-    note: note.trim(),
-    steps: tidySteps(steps),
-  };
+  const task = { ...shown, ...values };
   const submit = (following: boolean) => {
     if (!name) return;
     onSubmit({ task, day: original ? day : date, repeat, following });
@@ -169,23 +147,44 @@ export function TaskSheet(props: Props) {
     <BottomSheet open={open} motion={motion} theme={theme} onClose={onClose}>
       <TitleRow
         input={input}
-        title={title}
-        icon={icon}
+        title={form.title}
+        icon={values.icon}
         color={shown.color}
         theme={theme}
-        onChange={setTitle}
+        onChange={form.setTitle}
+        onIcon={() => (inside === 'icons' ? comeBack() : goInside('icons'))}
         onFocus={motion.expectKeyboard}
         onSubmit={() => submit(scopes[0].following)}
       />
-      {writing ? (
+      {inside === 'icons' ? (
+        <IconPicker
+          selected={values.icon}
+          color={shown.color}
+          theme={theme}
+          onPick={(icon) => {
+            form.setPicked(icon);
+            comeBack();
+          }}
+          onAutomatic={
+            form.iconIsChosen
+              ? () => {
+                  tick();
+                  form.setPicked('auto');
+                  comeBack();
+                }
+              : undefined
+          }
+          onFocus={motion.expectKeyboard}
+        />
+      ) : inside === 'details' ? (
         <>
           <Details
             value={details}
             theme={theme}
-            onChange={setDetails}
+            onChange={form.setDetails}
             onFocus={motion.expectKeyboard}
           />
-          <SheetButton label={strings.details.back} theme={theme} onPress={stopWriting} />
+          <SheetButton label={strings.details.back} theme={theme} onPress={comeBack} />
         </>
       ) : (
         <>
@@ -215,26 +214,33 @@ export function TaskSheet(props: Props) {
               theme={theme}
               onSelect={(duration) => change({ duration })}
             />
-            {original && <DayRow day={day} today={today} theme={theme} onChange={changeDay} />}
+            {original && (
+              <DayRow
+                day={day}
+                today={today}
+                theme={theme}
+                onChange={(next) => {
+                  tick();
+                  form.setDay(next);
+                }}
+              />
+            )}
             <Extras
               key={`${before?.id} ${open}`}
-              remind={canRemind ? remind : undefined}
+              remind={canRemind ? values.remind : undefined}
               repeat={canRepeat ? repeat : undefined}
               details={details}
               weekday={weekdayOf(date)}
               theme={theme}
               onRemind={(next) => {
                 tick();
-                setRemind(next);
+                form.setRemind(next);
               }}
               onRepeat={(next) => {
                 tick();
-                setRepeat(next);
+                form.setRepeat(next);
               }}
-              onDetails={() => {
-                tick();
-                setWriting(true);
-              }}
+              onDetails={() => goInside('details')}
             />
           </ScrollView>
           <SheetActions

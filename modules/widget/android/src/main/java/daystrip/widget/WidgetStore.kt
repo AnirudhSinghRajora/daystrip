@@ -47,10 +47,12 @@ class WidgetStore(context: Context) {
 
   private fun parse(json: JSONObject): Plan {
     val days = json.getJSONObject("days")
+    val icons = json.optJSONObject("icons") ?: JSONObject()
+    val toItem = { item: JSONObject -> toItem(item, icons) }
     return Plan(
       through = LocalDate.parse(json.getString("through")),
-      days = days.keys().asSequence().associate { LocalDate.parse(it) to days.getJSONArray(it).map(::toItem) },
-      inbox = json.getJSONArray("inbox").map(::toItem),
+      days = days.keys().asSequence().associate { LocalDate.parse(it) to days.getJSONArray(it).map(toItem) },
+      inbox = json.getJSONArray("inbox").map(toItem),
       look = json.optJSONObject("look")?.let(::toLook),
       reminders = ReminderLook.entries.find { it.name.equals(json.optString("reminders"), ignoreCase = true) }
         ?: ReminderLook.BLOCK,
@@ -71,10 +73,10 @@ class WidgetStore(context: Context) {
     accent = Color.parseColor(shades.optString("accent").ifEmpty { shades.getString("ink") }),
   )
 
-  private fun toItem(item: JSONObject) = Item(
+  private fun toItem(item: JSONObject, icons: JSONObject) = Item(
     id = item.getString("id"),
     title = item.getString("title"),
-    icon = item.getString("icon"),
+    icon = icons.optString(item.getString("icon")),
     color = Color.parseColor(item.getString("color")),
     start = item.optInt("start"),
     minutes = item.getInt("minutes"),

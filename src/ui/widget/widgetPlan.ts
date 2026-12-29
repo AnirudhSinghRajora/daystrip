@@ -4,6 +4,7 @@ import { addDays, type LocalDate } from '../../domain/day';
 import type { InboxTask } from '../../domain/inbox';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
+import { drawings } from '../icons/drawings';
 import { getSettings } from '../settings/useSettings';
 import type { Theme } from '../themes';
 import { widgetLook } from './widgetLook';
@@ -26,6 +27,8 @@ export function widgetPlan(store: TaskStore, today: LocalDate): WidgetPlan {
   const { look, blocks } = widgetLook(settings);
   const through = addDays(today, DAYS - 1);
   const days = [...store.daysFrom(today, through)].filter(([date]) => date <= through);
+  const inbox = store.inbox();
+  const used = new Set([...days.flatMap(([, tasks]) => tasks), ...inbox].map(({ icon }) => icon));
   return {
     through,
     days: {
@@ -42,7 +45,8 @@ export function widgetPlan(store: TaskStore, today: LocalDate): WidgetPlan {
         ]),
       ),
     },
-    inbox: store.inbox().map((task) => toWidgetTask(task, blocks)),
+    inbox: inbox.map((task) => toWidgetTask(task, blocks)),
+    icons: Object.fromEntries([...used].map((icon) => [icon, drawings[icon]])),
     words: strings.widget,
     look,
     reminders: settings.reminderLook,

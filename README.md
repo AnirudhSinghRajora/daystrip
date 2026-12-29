@@ -45,6 +45,7 @@ If you like visual planners such as Tiimo or Structured but want one that's free
 | 📅 **Your calendar**   | Events from your phone's calendar sit beside your tasks, if you turn it on. Daystrip only reads them.                                                                                                      |
 | 🔔 **Reminders**       | At the start, and up to 30 minutes before, in three designs. Tap Done or get 10 more minutes without opening the app. They're set again after a restart, and stay at the right local time when you travel. |
 | 🎯 **Focus view**      | The current task, its steps and the time left. Add five minutes when you need them.                                                                                                                        |
+| 🧩 **Task icons**      | 372 to choose from, by group or by searching. A new task gets one that fits its name.                                                                                                                      |
 | 📝 **Notes and steps** | Break a task into small parts and tick them off.                                                                                                                                                           |
 | 📱 **Widgets**         | Ten of them, and they work without opening the app. See below.                                                                                                                                             |
 | 💾 **Backup**          | Everything in one file, in a [documented format](docs/BACKUP_FORMAT.md).                                                                                                                                   |
@@ -95,7 +96,7 @@ Each release lists the file's SHA-256 checksum. Every official version is also s
 
 ## First steps
 
-1. **Tap an empty time** on the timeline and type what you're doing. Daystrip picks an icon for you.
+1. **Tap an empty time** on the timeline and type what you're doing. Daystrip picks an icon for you, and a tap on it lets you choose another.
 2. **Choose how long it takes,** then tap **Add to day**.
 3. **Hold a block and drag it** if plans change. Tap a block for exact times and small steps of five minutes.
 4. **Tap the circle** when you're done.

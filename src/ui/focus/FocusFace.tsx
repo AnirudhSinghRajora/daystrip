@@ -3,7 +3,7 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
-import { taskIcons } from '../taskIcons';
+import { TaskIcon } from '../icons/TaskIcon';
 import { space, type } from '../theme';
 import { formatDuration, type TimeFormat } from '../useTimeFormat';
 import { FocusSteps } from './FocusSteps';
@@ -42,7 +42,6 @@ export const FocusFace = memo(function FocusFace(props: Props) {
   const { task, next, shown, canExtend, paint, format, top, bottom } = props;
   const { ink } = paint;
   const hasSteps = task.steps.length > 0;
-  const Icon = taskIcons[task.icon];
   const end = task.start + task.duration;
   const over = shown === 0;
   const time = shown < 60 ? text.seconds(shown) : formatDuration(shown / 60);
@@ -93,7 +92,7 @@ export const FocusFace = memo(function FocusFace(props: Props) {
         </Text>
       </View>
       <View style={hasSteps ? styles.above : styles.middle}>
-        <Icon size={36} color={ink} strokeWidth={2.2} />
+        <TaskIcon icon={task.icon} size={36} color={ink} strokeWidth={2.2} />
         <Text
           accessibilityRole="header"
           numberOfLines={hasSteps ? 2 : 3}

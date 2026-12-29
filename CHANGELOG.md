@@ -4,6 +4,8 @@ What changed in each version, newest first. Versions follow [Semantic Versioning
 
 ## Not released yet
 
+- **372 icons for your tasks,** up from 14. Tap the icon beside a task's name to choose one, by group or by searching for words like "dentist" or "bins". The ones you choose come first next time.
+- **Better guesses.** Many more names now get a fitting icon by themselves, and an icon you chose stays when you rename the task.
 - **Reminders that look like Daystrip.** They use your theme, the task's own colour and icon, and name what comes next. Choose between the task's block, a simple one and a strip of your day in Settings, then Reminders.
 - **Done and 10 more minutes,** right on the reminder, without opening the app.
 - Reminders now show the worm instead of three bars.

@@ -16,6 +16,6 @@
 
 The borrowed themes use colours only, no code. Where text would have been hard to read, we changed a shade. Nord has no light theme, so that half is ours, made from its colours. The Daystrip and High contrast themes are our own.
 
-The widgets' copies of the Lucide icons are made by `scripts/make-widget-icons.mjs`. The preview pictures in `modules/widget` are the widgets' own drawings.
+The task icons are drawings made from Lucide's by `scripts/make-icons.mjs`, and the widgets use the same ones. The preview pictures in `modules/widget` are the widgets' own drawings.
 
 The images in `assets/` are made from the logo by `scripts/make-logo.py`. The wordmark's letters are drawn by us, not set in a font. The line under it in the README header is Bricolage Grotesque, converted to outlines.

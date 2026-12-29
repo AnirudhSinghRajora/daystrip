@@ -3,15 +3,14 @@ import Svg, { G, Path } from 'react-native-svg';
 import { CHOICES, type Settings } from '../../domain/settings';
 import { strings } from '../../strings';
 import { tick } from '../haptics';
+import { TaskIcon } from '../icons/TaskIcon';
 import { changeSettings, useSetting } from '../settings/useSettings';
 import { OptionRow } from '../sheet/OptionRow';
-import { taskIcons } from '../taskIcons';
 import { type Theme, type } from '../theme';
 import { useTimeFormat } from '../useTimeFormat';
 
 const text = strings.reminders;
 const MAX_TEXT_SCALE = 1.4;
-const Icon = taskIcons.meal;
 const TITLE = strings.settings.examples.breakfast;
 const END = 9 * 60 + 30;
 
@@ -48,7 +47,7 @@ function Example({ look, theme }: { look: Settings['reminderLook']; theme: Theme
   if (look === 'block') {
     return (
       <View style={[styles.row, styles.block, { backgroundColor: blocks.marigold }]}>
-        <Icon size={22} color={blockInk} strokeWidth={2.2} />
+        <TaskIcon icon="meal" size={22} color={blockInk} strokeWidth={2.2} />
         <View style={styles.grow}>{words(TITLE, type.block, blockInk)}</View>
         {words(until, type.small, blockInk)}
       </View>
@@ -62,7 +61,7 @@ function Example({ look, theme }: { look: Settings['reminderLook']; theme: Theme
           {words(until, type.small, theme.muted)}
         </View>
         <View style={[styles.tile, { backgroundColor: blocks.marigold }]}>
-          <Icon size={24} color={blockInk} strokeWidth={2.2} />
+          <TaskIcon icon="meal" size={24} color={blockInk} strokeWidth={2.2} />
         </View>
       </View>
     );

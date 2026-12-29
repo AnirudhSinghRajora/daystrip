@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
+import { TaskIcon } from '../icons/TaskIcon';
 import { ADD_BUTTON_SIZE } from '../sheet/AddButton';
-import { taskIcons } from '../taskIcons';
 import { space, type Theme, type } from '../theme';
 import { formatDuration } from '../useTimeFormat';
 
@@ -28,7 +28,6 @@ interface Props {
 
 /** What is happening now, always one tap from its full view. */
 export function FocusBar({ task, minutesLeft, box, theme, onPress }: Props) {
-  const Icon = taskIcons[task.icon];
   const left = strings.focus.left(formatDuration(minutesLeft));
   return (
     <Pressable
@@ -41,7 +40,7 @@ export function FocusBar({ task, minutesLeft, box, theme, onPress }: Props) {
         { backgroundColor: theme.blocks[task.color], transform: [{ scale: pressed ? 0.97 : 1 }] },
       ]}
     >
-      <Icon size={22} color={theme.blockInk} strokeWidth={2.2} />
+      <TaskIcon icon={task.icon} size={22} color={theme.blockInk} strokeWidth={2.2} />
       <View style={styles.text}>
         <Text
           numberOfLines={1}

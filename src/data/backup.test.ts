@@ -132,7 +132,7 @@ test('a file written by hand can leave out the details', () => {
     "tasks": [{ "id": "1", "title": "Tea", "duration": 10, "date": "2026-12-27", "start": "07:05" }],
     "routines": [{ "id": "2", "title": "Run", "duration": 30, "start": "18:00",
       "weekdays": ["fri", "mon"], "from": "2026-12-27" }],
-    "inbox": [{ "id": "3", "title": "Post", "duration": 5, "icon": "rocket" }] }`);
+    "inbox": [{ "id": "3", "title": "Post", "duration": 5, "icon": "spaceship" }] }`);
   const plain = { icon: 'circle', color: 'marigold', remind: null, note: '', steps: [] };
   assert.deepEqual(read, {
     saved: today,

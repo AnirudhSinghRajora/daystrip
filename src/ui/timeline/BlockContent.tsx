@@ -5,8 +5,8 @@ import type { Times } from '../../domain/adjust';
 import { progressOf } from '../../domain/steps';
 import type { Task } from '../../domain/task';
 import { strings } from '../../strings';
+import { TaskIcon } from '../icons/TaskIcon';
 import { useSetting } from '../settings/useSettings';
-import { taskIcons } from '../taskIcons';
 import { type } from '../theme';
 import { formatDuration, type TimeFormat } from '../useTimeFormat';
 import type { BlockShape } from './blockShape';
@@ -35,9 +35,13 @@ export function BlockContent({ task, times, shape, format, scale, ink, ring }: P
     strings.timeRange(format.time(start), format.time(start + duration)),
     progress && strings.details.progressShort(progress.done, progress.total),
   ];
-  const Icon = taskIcons[task.icon];
   const icon = shape.icon && (
-    <Icon size={(shape.smallRing ? 14 : 20) * scale} color={ink} strokeWidth={2.2} />
+    <TaskIcon
+      icon={task.icon}
+      size={(shape.smallRing ? 14 : 20) * scale}
+      color={ink}
+      strokeWidth={2.2}
+    />
   );
   const title = (
     <Text

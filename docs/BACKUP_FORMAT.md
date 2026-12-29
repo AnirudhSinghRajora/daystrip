@@ -65,7 +65,8 @@ Dates are `YYYY-MM-DD` and times are `HH:MM` on a 24-hour clock. Both are the us
 | `id`                | All      | Any text, used once in its list                                                         | Refused             |
 | `title`             | All      | Any text                                                                                | Refused             |
 | `duration`          | All      | 1 to 1440                                                                               | Refused             |
-| `icon`, `color`     | All      | A name from `src/domain/task.ts`                                                        | The first one there |
+| `icon`              | All      | A name from `src/domain/icons.ts`                                                       | `circle`            |
+| `color`             | All      | A name from `src/domain/task.ts`                                                        | The first one there |
 | `remind`            | All      | Minutes before the start, `0` for only at the start, `null` for none                    | `null`              |
 | `note`              | All      | Any text                                                                                | Empty               |
 | `steps`             | All      | A list of `{ "title", "done" }`, in order. A routine's days always start with none done | None                |
@@ -82,5 +83,5 @@ Dates are `YYYY-MM-DD` and times are `HH:MM` on a 24-hour clock. Both are the us
 
 - Restoring replaces everything in the app. It doesn't merge.
 - The whole file is checked first. If any value is wrong, nothing is restored.
-- Fields the app doesn't know are ignored. An unknown icon or colour becomes the first one.
+- Fields the app doesn't know are ignored. An unknown icon becomes `circle`, such as one from a newer version. An unknown colour becomes the first one.
 - `format` goes up only when older versions couldn't read the file properly. They then say the backup is from a newer version. Newer versions must always read older formats.

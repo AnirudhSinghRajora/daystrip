@@ -3,7 +3,6 @@
   <color name="widget_surface">#FBFDFC</color>
   <color name="widget_ink">#10201A</color>
   <color name="widget_seam">#FBFDFC</color>
-  <color name="widget_block_ink">#10201A</color>
   <!-- On the card of a notification, which the phone draws. -->
   <color name="notice_ink">#1C1C1E</color>
 </resources>

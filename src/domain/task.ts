@@ -1,25 +1,8 @@
 import type { LocalDate } from './day';
+import type { TaskIcon } from './icons';
 
 export const TASK_COLORS = ['marigold', 'coral', 'sky', 'moss', 'rose', 'lagoon'] as const;
 export type TaskColor = (typeof TASK_COLORS)[number];
-
-export const TASK_ICONS = [
-  'circle',
-  'sun',
-  'coffee',
-  'meal',
-  'work',
-  'call',
-  'study',
-  'exercise',
-  'walk',
-  'shopping',
-  'home',
-  'travel',
-  'music',
-  'sleep',
-] as const;
-export type TaskIcon = (typeof TASK_ICONS)[number];
 
 /** A small part of a task, ticked off on its own. */
 export interface Step {

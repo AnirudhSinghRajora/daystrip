@@ -116,6 +116,6 @@ test('if one task of several cannot be saved, none are', () => {
 test('a task with an icon or colour we do not know still shows', () => {
   const { db, store } = openStore();
   store.save(today, [lunch]);
-  db.exec("UPDATE tasks SET icon = 'rocket', color = 'plaid'");
+  db.exec("UPDATE tasks SET icon = 'spaceship', color = 'plaid'");
   assert.deepEqual(store.tasksOn(today), [{ ...lunch, icon: 'circle', color: 'marigold' }]);
 });

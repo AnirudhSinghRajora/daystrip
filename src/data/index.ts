@@ -3,6 +3,7 @@ import { migrate } from './migrations';
 import { createTaskStore, type TaskStore } from './taskStore';
 
 export { type Backup, readBackup, writeBackup } from './backup';
+export { recentIcons, rememberIcon } from './recentIcons';
 export { loadSettings, saveSettings } from './settings';
 export type { TaskStore } from './taskStore';
 export { applyWidgetActions, type WidgetAction } from './widgetActions';
