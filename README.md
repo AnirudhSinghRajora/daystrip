@@ -15,7 +15,7 @@ See your day as a timeline of coloured blocks, not another to-do list.
 
 [How to install](#install) · [First steps](#first-steps) · [Roadmap](docs/ROADMAP.md) · [Questions](#questions) · [Contribute](#contribute)
 
-<img src="docs/images/day.png" width="24%" alt="A day in the dark theme: coloured blocks on a timeline, with a line at the current time"> <img src="docs/images/repeat.png" width="24%" alt="Adding a yoga task that repeats every Monday"> <img src="docs/images/focus.png" width="24%" alt="The focus view: Cook dinner, 31 minutes left, with its steps"> <img src="docs/images/day-light.png" width="24%" alt="The same day in the light theme">
+<img src="docs/images/day.png" width="24%" alt="A day in the dark theme: coloured blocks on a timeline, with a line at the current time"> <img src="docs/images/icons.png" width="24%" alt="Choosing an icon for “Football with Sam”: rows of sport icons, with the football selected"> <img src="docs/images/focus.png" width="24%" alt="The focus view: Bake bread, 34 minutes left, with its steps"> <img src="docs/images/day-light.png" width="24%" alt="The same day in the light theme">
 
 </div>
 
@@ -51,6 +51,12 @@ If you like visual planners such as Tiimo or Structured but want one that's free
 | 💾 **Backup**          | Everything in one file, in a [documented format](docs/BACKUP_FORMAT.md).                                                                                                                                   |
 | 🎨 **Themes**          | Eight of them, each light or dark, and the widgets follow. Settings change the timeline, sounds, vibration and more.                                                                                       |
 | ♿ **For everyone**    | Large text, screen readers and reduced motion. Everything you can drag also has buttons.                                                                                                                   |
+
+### Reminders you can act on
+
+In your theme, with the task's own colour and icon, and buttons for when you're done or need a little longer. Choose the task's block, a strip of your day or a simple one.
+
+<img src="docs/images/reminders.png" alt="The same reminder to cook dinner in three designs: a coloured block, a strip of the evening, and simple text" width="100%">
 
 ### Eight themes
 

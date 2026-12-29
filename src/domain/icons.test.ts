@@ -76,6 +76,12 @@ test('an icon that came from the name follows a new one', () => {
   assert.equal(guessIcon('Something else', keywords), 'circle');
 });
 
+test('the time of day only picks an icon when nothing else does', () => {
+  assert.equal(guessIcon('Morning walk', keywords), 'walk');
+  assert.equal(guessIcon('Morning routine', keywords), 'sun');
+  assert.equal(guessIcon('Read in the morning', keywords), 'study');
+});
+
 test('recent icons are newest first, once each, and never too many', () => {
   assert.deepEqual(withRecent(['dog', 'cat'], 'cat'), ['cat', 'dog']);
   const many = TASK_ICONS.reduce<ReturnType<typeof withRecent>>(withRecent, []);

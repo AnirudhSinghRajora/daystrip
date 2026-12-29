@@ -2,13 +2,16 @@
 
 What changed in each version, newest first. Versions follow [Semantic Versioning](https://semver.org): before 1.0, the middle number goes up for new features and the last one for fixes.
 
-## Not released yet
+## 0.4.0 (29 December 2026)
+
+Reminders and icons that feel like Daystrip.
 
 - **372 icons for your tasks,** up from 14. Tap the icon beside a task's name to choose one, by group or by searching for words like "dentist" or "bins". The ones you choose come first next time.
 - **Better guesses.** Many more names now get a fitting icon by themselves, and an icon you chose stays when you rename the task.
 - **Reminders that look like Daystrip.** They use your theme, the task's own colour and icon, and name what comes next. Choose between the task's block, a simple one and a strip of your day in Settings, then Reminders.
 - **Done and 10 more minutes,** right on the reminder, without opening the app.
 - Reminders now show the worm instead of three bars.
+- After updating, widgets show a plain ring instead of icons until you open the app once.
 
 ## 0.3.0 (28 December 2026)
 

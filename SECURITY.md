@@ -10,4 +10,4 @@ Say what you found, which version you have and how to repeat it. You'll get an a
 15:98:C8:EE:79:4E:FD:F1:9B:99:EE:F5:52:CF:CE:16:FE:1A:FC:DA:20:B2:41:EB:6C:8C:E1:14:0C:7C:64:43
 ```
 
-To compare it yourself: `apksigner verify --print-certs Daystrip-0.3.0.apk`
+To compare it yourself: `apksigner verify --print-certs Daystrip-0.4.0.apk`

@@ -81,6 +81,7 @@ export const iconKeywords: IconKeywords = {
   'gamepad-2': ['game', 'games', 'gaming'],
   tv: ['tv', 'series', 'episode'],
   film: ['movie', 'film', 'cinema'],
+  'pencil-ruler': ['design'],
   palette: ['paint', 'painting', 'art', 'draw'],
   camera: ['photo', 'photos'],
   ticket: ['concert'],

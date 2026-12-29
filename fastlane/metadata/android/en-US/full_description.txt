@@ -4,11 +4,11 @@ Daystrip shows your day as a timeline of coloured blocks. A block is as tall as 
 • Tap an empty time to add a task, drag to move it, pull its edge to change how long it takes
 • Repeating tasks: daily, chosen weekdays, or every few days
 • An inbox for things that don't have a time yet
-• Notes and steps, icons and colours
+• Notes and steps, six colours, and 372 icons to choose from
 • Events from your phone's calendar beside your tasks, if you want them
 
 <b>Follow through</b>
-• Reminders at the start, and up to 30 minutes before
+• Reminders at the start, and up to 30 minutes before, with Done and 10 more minutes on them
 • A focus view that counts down the current task
 • Ten home screen widgets you can use without opening the app
 
