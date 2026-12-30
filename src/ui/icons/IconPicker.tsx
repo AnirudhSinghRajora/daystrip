@@ -1,5 +1,13 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import {
+  FlatList,
+  type NativeScrollEvent,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { recentIcons, rememberIcon } from '../../data';
 import { findIcons } from '../../domain/findIcons';
 import type { TaskIcon } from '../../domain/icons';
@@ -8,14 +16,22 @@ import { strings } from '../../strings';
 import { tick } from '../haptics';
 import { space, type Theme, type } from '../theme';
 import { GROUP_BAR, GroupBar } from './GroupBar';
-import { foundRows, GROUPS, type GridRow, gridRows, ROW_HEIGHT, rowOffsets } from './gridRows';
+import {
+  foundRows,
+  GROUPS,
+  type GridRow,
+  gridRows,
+  ROW_HEIGHT,
+  rowOffsets,
+  type Section,
+  sectionAt,
+} from './gridRows';
 import { IconRow } from './IconRow';
 import { SearchField } from './SearchField';
 
 const text = strings.icons;
 /** Room for one icon, so a finger can hit it. */
 const CELL = 52;
-const TOP_ROW = { itemVisiblePercentThreshold: 50 };
 
 interface Props {
   selected: TaskIcon;
@@ -38,7 +54,8 @@ export function IconPicker({ selected, color, theme, onPick, onAutomatic, onFocu
   const [recent] = useState(recentIcons);
   const all = useMemo(() => gridRows(recent, columns), [recent, columns]);
   const sections = recent.length > 0 ? (['recent', ...GROUPS] as const) : GROUPS;
-  const [current, setCurrent] = useState(sections[0]);
+  const [current, setCurrent] = useState<Section | undefined>(sections[0]);
+  const tapped = useRef<Section | null>(null);
 
   const searching = query.trim() !== '';
   const rows = useMemo(
@@ -55,13 +72,13 @@ export function IconPicker({ selected, color, theme, onPick, onAutomatic, onFocu
     },
     [onPick],
   );
-  const onViewable = useCallback(
-    ({ viewableItems }: { viewableItems: readonly { item: GridRow }[] }) => {
-      const top = viewableItems[0]?.item;
-      if (top) setCurrent(top.section);
-    },
-    [],
-  );
+  const onScroll = ({ contentOffset, contentSize, layoutMeasurement }: NativeScrollEvent) => {
+    if (searching) return;
+    const scroll = { y: contentOffset.y, end: contentSize.height - layoutMeasurement.height };
+    const section = sectionAt(rows, offsets, scroll, tapped.current);
+    if (section !== tapped.current) tapped.current = null;
+    setCurrent(section);
+  };
 
   return (
     <>
@@ -71,6 +88,8 @@ export function IconPicker({ selected, color, theme, onPick, onAutomatic, onFocu
           theme={theme}
           onChange={(value) => {
             setQuery(value);
+            tapped.current = null;
+            setCurrent(sections[0]);
             list.current?.scrollToOffset({ offset: 0, animated: false });
           }}
           onFocus={onFocus}
@@ -95,6 +114,8 @@ export function IconPicker({ selected, color, theme, onPick, onAutomatic, onFocu
           theme={theme}
           onJump={(section) => {
             tick();
+            tapped.current = section;
+            setCurrent(section);
             const index = all.findIndex((row) => row.section === section);
             list.current?.scrollToOffset({ offset: offsets[index] ?? 0, animated: false });
           }}
@@ -125,8 +146,11 @@ export function IconPicker({ selected, color, theme, onPick, onAutomatic, onFocu
         windowSize={7}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        onViewableItemsChanged={onViewable}
-        viewabilityConfig={TOP_ROW}
+        onScroll={({ nativeEvent }) => onScroll(nativeEvent)}
+        scrollEventThrottle={32}
+        // The last update before it stops may have been skipped.
+        onScrollEndDrag={({ nativeEvent }) => onScroll(nativeEvent)}
+        onMomentumScrollEnd={({ nativeEvent }) => onScroll(nativeEvent)}
         ListEmptyComponent={
           <Text
             accessibilityLiveRegion="polite"

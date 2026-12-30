@@ -1,4 +1,4 @@
-import { ICON_GROUPS, type IconGroup, type TaskIcon } from '../../domain/icons';
+import { ICON_GROUPS, type IconGroup, type TaskIcon } from '../../domain/icons.ts';
 
 export type Section = 'recent' | IconGroup;
 
@@ -41,4 +41,28 @@ export function rowOffsets(rows: readonly GridRow[]): number[] {
     next += ROW_HEIGHT[kind];
     return offset;
   });
+}
+
+/** Where the list is. `end` is as far down as it can go. */
+interface Scroll {
+  y: number;
+  end: number;
+}
+
+/**
+ * The group to mark. The last ones can be too short to reach the top, so the end of the list
+ * counts as the last group, and one that was just tapped counts until the list moves on.
+ */
+export function sectionAt(
+  rows: readonly GridRow[],
+  offsets: readonly number[],
+  { y, end }: Scroll,
+  tapped: Section | null,
+): Section | undefined {
+  const start = offsets[rows.findIndex(({ section }) => section === tapped)];
+  if (tapped && start !== undefined && Math.abs(Math.min(start, end) - y) < 1) return tapped;
+  if (end > 0 && y >= end - 1) return rows.at(-1)?.section;
+  // A row counts until half of it is gone.
+  const top = rows.findIndex(({ kind }, at) => (offsets[at] ?? 0) + ROW_HEIGHT[kind] / 2 > y);
+  return rows[Math.max(top, 0)]?.section;
 }
