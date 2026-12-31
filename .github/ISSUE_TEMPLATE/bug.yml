@@ -31,7 +31,7 @@ body:
     attributes:
       label: Daystrip version
       description: In your phone's settings, under Apps, then Daystrip.
-      placeholder: 0.4.0
+      placeholder: 0.4.1
     validations:
       required: true
   - type: checkboxes

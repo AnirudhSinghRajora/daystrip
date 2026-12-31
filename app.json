@@ -2,7 +2,7 @@
   "expo": {
     "name": "Daystrip",
     "slug": "daystrip",
-    "version": "0.4.0",
+    "version": "0.4.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "io.github.anirudhsinghrajora.daystrip",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#F6BC3B",
         "foregroundImage": "./assets/android-icon-foreground.png",

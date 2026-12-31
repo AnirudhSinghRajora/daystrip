@@ -1,0 +1,1 @@
+• When choosing an icon, the last groups are now marked when you tap them or scroll to the end.

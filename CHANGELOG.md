@@ -2,7 +2,7 @@
 
 What changed in each version, newest first. Versions follow [Semantic Versioning](https://semver.org): before 1.0, the middle number goes up for new features and the last one for fixes.
 
-## Not released yet
+## 0.4.1 (31 December 2026)
 
 - When choosing an icon, the last groups are now marked when you tap them or scroll to the end.
 
